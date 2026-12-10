@@ -66,7 +66,7 @@ public final class ApplePluginService extends Service {
             } else if (ENROLLMENT.contains(method)) {
                 enrollment(method, args, reply);
             } else switch (method) {
-                case "appleAuthWatchStatus" -> reply.accept(status(savedOnWatch() ? "WATCH_ACCOUNT_SAVED" : "WATCH_ACCOUNT_PENDING"));
+                case "appleAuthWatchStatus" -> reply.accept(status(watchAccountStatus()));
                 case "appleAuthWatchEnableKeychain" -> startKeychain(reply);
                 case "getWatchAppInstallStatus" -> reply.accept(installationStatus());
                 case "installWatchApp", "cancelWatchAppInstall" -> reply.accept(install(method, args));
@@ -83,8 +83,19 @@ public final class ApplePluginService extends Service {
     }
 
     private boolean savedOnWatch() {
-        String pair = PluginWatchLink.currentPairing();
+        return savedOnWatch(PluginWatchLink.currentPairing());
+    }
+
+    private boolean savedOnWatch(String pair) {
         return pair != null && pair.equals(getSharedPreferences("watch_apple_account", MODE_PRIVATE).getString("savedPair", null));
+    }
+
+    private String watchAccountStatus() {
+        Bundle link = PluginWatchLink.context();
+        if (savedOnWatch(link.getString("pair"))) return "WATCH_ACCOUNT_SAVED";
+        if (link.getString("epoch") == null) return "WATCH_NOT_CONNECTED";
+        if (checking || signIn.isBusy()) return "WATCH_SIGN_IN_IN_PROGRESS";
+        return "WATCH_ACCOUNT_PENDING";
     }
 
     private void startWatchSignIn(String method, Bundle supplied, Consumer<Bundle> reply) {

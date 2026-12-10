@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+import '../../providers/watch_connection_provider.dart';
 import '../../widgets/ios_list_section.dart';
 import '../../widgets/ios_list_tile.dart';
 import '../../services/apple_plugin_client.dart';
@@ -6,7 +10,6 @@ import '../../l10n/strings.dart';
 import '../../theme/ios_colors.dart';
 import 'find_items_recovery_screen.dart';
 
-/// Watch authorization has its own proxied session and verification-code entry.
 class AppleAccountScreen extends StatefulWidget {
   const AppleAccountScreen({super.key, this.signingMode = false});
   final bool signingMode;
@@ -18,85 +21,135 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _code = TextEditingController();
-  final _trustPassword = TextEditingController();
-  final _trustCode = TextEditingController();
+  WatchConnectionProvider? _connection;
+  String? _pairId;
+  bool? _connected;
   bool _loaded = false;
+  bool _busy = false;
+  bool _refreshOnConnectionChange = false;
   String _status = 'NOT_PREPARED';
   String _watchStatus = 'WATCH_ACCOUNT_PENDING';
-  bool _busy = false;
-  bool _useWatchPassword = false;
-  bool _trustEntry = false;
-  bool _trustCodeRequested = false;
-  String _trustStatus = 'TRUST_PENDING';
+  String? _watchAttempt;
+  String? _keychainStatus;
+  String _recoveryStatus = 'CHECKING';
+
+  bool get _signedIn =>
+      _status == 'ANDROID_AUTHENTICATED_WATCH_PENDING' ||
+      _status == 'DEVELOPER_AUTHENTICATED';
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_loaded) {
-      _loaded = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+    if (_loaded) return;
+    _loaded = true;
+    if (!widget.signingMode) {
+      _connection = context.read<WatchConnectionProvider?>();
+      _pairId = _connection?.state.pairId;
+      _connected = _connection?.state.connected;
+      _connection?.addListener(_connectionChanged);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(
           _send(
             widget.signingMode ? 'appleAuthDeveloperStatus' : 'appleAuthStatus',
-          );
-        }
+          ),
+        );
+      }
+    });
+  }
+
+  void _connectionChanged() {
+    final state = _connection!.state;
+    final pairChanged = _pairId != state.pairId;
+    if (!pairChanged && _connected == state.connected) return;
+    _pairId = state.pairId;
+    _connected = state.connected;
+    if (pairChanged) {
+      setState(() {
+        _watchAttempt = null;
+        _keychainStatus = null;
       });
     }
+    if (_signedIn && ModalRoute.of(context)?.isCurrent == true) {
+      if (_busy) {
+        _refreshOnConnectionChange = true;
+      } else {
+        unawaited(_send('appleAuthStatus'));
+      }
+    }
+  }
+
+  Future<void> _loadSetupStatus() async {
+    // These operations read local pairing and recovery state.
+    final results = await Future.wait([
+      ApplePluginClient.appleAuthentication('appleAuthWatchStatus'),
+      ApplePluginClient.appleAuthentication('appleAuthRecoveryStatus'),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _watchStatus = results[0];
+      _recoveryStatus = results[1];
+      if (_watchStatus == 'WATCH_ACCOUNT_SAVED' ||
+          _watchStatus == 'WATCH_ACCOUNT_PENDING' &&
+              _watchAttempt == 'WATCH_NOT_CONNECTED') {
+        _watchAttempt = null;
+      }
+    });
   }
 
   Future<void> _send(String method, [Map<String, dynamic>? args]) async {
     if (_busy) return;
+    final keychainOperation = method == 'appleAuthWatchEnableKeychain';
+    final watchOperation = method.startsWith('appleAuthWatchBuddy');
+    final pair = _pairId;
     setState(() => _busy = true);
     try {
       final result = await ApplePluginClient.appleAuthentication(method, args);
-      if (method.startsWith('appleAuthTrust')) {
-        if (mounted) {
+      if (!mounted) return;
+      if (keychainOperation) {
+        if (pair == _pairId) setState(() => _keychainStatus = result);
+      } else if (watchOperation) {
+        if (pair == _pairId) {
           setState(() {
-            _trustStatus = result;
-            if (method == 'appleAuthTrustRequestCode' &&
-                result == 'TRUST_AUTH_TWO_FACTOR_REQUIRED') {
-              _trustCodeRequested = true;
+            if (result == 'WATCH_ACCOUNT_SAVED') {
+              _watchStatus = result;
+              _watchAttempt = null;
+            } else {
+              _watchAttempt = result;
             }
           });
         }
-      } else if (method == 'appleAuthWatchSignIn' ||
-          method == 'appleAuthWatchEnableKeychain' ||
-          method.startsWith('appleAuthWatchBuddy')) {
-        if (mounted) setState(() => _watchStatus = result);
       } else {
-        if (mounted) setState(() => _status = result);
-        if (result == 'ANDROID_AUTHENTICATED_WATCH_PENDING' ||
-            result == 'DEVELOPER_AUTHENTICATED') {
-          if (widget.signingMode) {
-            if (mounted &&
-                (method == 'appleAuthLogin' ||
-                    method == 'appleAuthVerifyCode')) {
-              Navigator.of(context).pop(true);
-            }
-          } else {
-            final watch = await ApplePluginClient.appleAuthentication(
-              'appleAuthWatchStatus',
-            );
-            if (mounted) setState(() => _watchStatus = watch);
-          }
+        setState(() => _status = result);
+        if (_signedIn &&
+            widget.signingMode &&
+            (method == 'appleAuthLogin' || method == 'appleAuthVerifyCode')) {
+          Navigator.of(context).pop(true);
         }
       }
+      if (_signedIn && !widget.signingMode) await _loadSetupStatus();
     } catch (_) {
       if (mounted) {
         setState(() {
-          if (method.startsWith('appleAuthTrust')) {
-            _trustStatus = 'TRUST_AUTH_FAILED';
-          } else if (method == 'appleAuthWatchSignIn' ||
-              method == 'appleAuthWatchEnableKeychain' ||
-              method.startsWith('appleAuthWatchBuddy')) {
-            _watchStatus = 'WATCH_SIGN_IN_FAILED';
+          if (keychainOperation) {
+            _keychainStatus = 'KEYCHAIN_SYNC_UNAVAILABLE';
+          } else if (watchOperation) {
+            _watchAttempt = 'WATCH_SIGN_IN_FAILED';
           } else {
             _status = 'UNAVAILABLE';
           }
         });
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      args?.clear();
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_refreshOnConnectionChange) {
+          _refreshOnConnectionChange = false;
+          if (_signedIn) unawaited(_send('appleAuthStatus'));
+        }
+      }
     }
   }
 
@@ -120,14 +173,6 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     _send('appleAuthWatchBuddyStart');
   }
 
-  void _signInWatchWithPassword() {
-    if (_password.text.isEmpty) return;
-    final args = {'password': _password.text};
-    _password.clear();
-    _code.clear();
-    _send('appleAuthWatchBuddyStart', args);
-  }
-
   void _verifyWatch() {
     if (!RegExp(r'^\d{6}$').hasMatch(_code.text)) return;
     final args = {'verificationCode': _code.text};
@@ -135,47 +180,60 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     _send('appleAuthWatchBuddyVerifyCode', args);
   }
 
-  void _checkTrust() {
-    if (_trustPassword.text.isEmpty) return;
-    final args = {'password': _trustPassword.text};
-    _trustPassword.clear();
-    _trustCode.clear();
-    _trustCodeRequested = false;
-    _send('appleAuthTrustStart', args);
+  Future<void> _openRecovery() async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute<void>(builder: (_) => const FindItemsRecoveryScreen()),
+    );
+    if (mounted) await _send('appleAuthStatus');
   }
 
-  void _verifyTrust() {
-    if (!RegExp(r'^\d{6}$').hasMatch(_trustCode.text)) return;
-    final args = {'verificationCode': _trustCode.text};
-    _trustCode.clear();
-    _send('appleAuthTrustVerifyCode', args);
+  String get _watchMessage {
+    if (_watchStatus == 'WATCH_ACCOUNT_SAVED') return 'Signed in on Watch';
+    if (_watchStatus == 'WATCH_SIGN_IN_IN_PROGRESS' ||
+        _busy &&
+            _watchAttempt == null &&
+            _watchStatus == 'WATCH_ACCOUNT_PENDING') {
+      return 'Checking Watch account…';
+    }
+    if (_watchStatus == 'WATCH_NOT_CONNECTED' ||
+        _watchAttempt == 'WATCH_NOT_CONNECTED') {
+      return 'Connect Watch to check sign-in';
+    }
+    if (_watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED') {
+      return 'Apple verification code required';
+    }
+    if (_watchAttempt?.startsWith('WATCH_BUDDY_REFUSED_') ?? false) {
+      return 'Apple refused Watch sign-in';
+    }
+    return switch (_watchAttempt ?? _watchStatus) {
+      'WATCH_ACCOUNT_PENDING' => 'Sign-in pending',
+      'WATCH_BUDDY_EXPIRED' => 'Watch authorization expired',
+      'WATCH_CONTEXT_UNAVAILABLE' => 'Watch authorization unavailable',
+      'WATCH_PASSWORD_SOURCE_UNAVAILABLE' ||
+      'WATCH_PASSWORD_REQUIRED' ||
+      'WATCH_ANDROID_SIGN_IN_REQUIRED' => 'Apple authorization required',
+      'UNAVAILABLE' || 'TIMEOUT' => 'Watch account status unavailable',
+      _ => 'Watch sign-in did not complete',
+    };
   }
 
-  String get _trustMessage {
-    if (_trustStatus == 'TRUST_AUTH_TWO_FACTOR_REQUIRED') {
-      return 'Enter the six-digit code from your trusted Apple device.';
-    }
-    if (_trustStatus == 'TRUST_RECOVERY_CHECKED') {
-      return 'Apple accepted fresh authorization and recovery information was read. Watch encrypted-data enrollment is still pending; this does not enable Find Items yet.';
-    }
-    if (_trustStatus.startsWith('TRUST_AUTH_REFUSED_') ||
-        _trustStatus.startsWith('TRUST_RECOVERY_REFUSED_')) {
-      return 'Apple refused the encrypted-data check ($_trustStatus). Your saved sign-in and Watch account are retained.';
-    }
-    if (_trustStatus == 'TRUST_AUTH_FAILED' ||
-        _trustStatus == 'TRUST_PASSWORD_REQUIRED') {
-      return 'Encrypted-data check did not complete. Your saved sign-in and Watch account are retained.';
-    }
-    return 'Use fresh Apple authorization to check recovery access for encrypted item data. Enter your Apple Account password; device-passcode recovery is a separate step and is not started here.';
-  }
+  String get _recoveryMessage => switch (_recoveryStatus) {
+    'CHECKING' => 'Checking saved recovery…',
+    'RECOVERY_DEVICE_REQUIRED' => 'Trusted device passcode required',
+    'RECOVERY_APPLE_CODE_REQUIRED' => 'Apple verification code required',
+    'RECOVERY_VERIFIED' => 'Recovery verified. Check Watch enrollment.',
+    'RECOVERY_REPLY_PENDING' => 'Saved recovery needs verification',
+    'RECOVERY_AUTH_REQUIRED' => 'Recovery authorization required',
+    'BUSY' => 'Recovery in progress',
+    _ => 'Recovery status unavailable',
+  };
 
   @override
   void dispose() {
     _username.dispose();
     _password.dispose();
     _code.dispose();
-    _trustPassword.dispose();
-    _trustCode.dispose();
+    _connection?.removeListener(_connectionChanged);
     ApplePluginClient.appleAuthentication(
       widget.signingMode ? 'appleAuthDeveloperCancel' : 'appleAuthCancel',
     ).catchError((_) => 'UNAVAILABLE');
@@ -189,15 +247,6 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     }
     if (widget.signingMode && _status == 'ACCOUNT_STORAGE_UNAVAILABLE') {
       return 'The saved Apple Account could not be opened. Prepare sign-in again to refresh it.';
-    }
-    if (_trustEntry && _trustStatus != 'TRUST_PENDING') {
-      if (_trustStatus == 'TRUST_AUTH_TWO_FACTOR_REQUIRED') {
-        return 'Encrypted-data check needs verification. Enter the code below.';
-      }
-      if (_trustStatus == 'TRUST_RECOVERY_CHECKED') {
-        return 'Encrypted-data check complete. Watch setup for Find Items is still pending.';
-      }
-      return 'Encrypted-data check did not complete. See Encrypted data below.';
     }
     if (_status.startsWith('APPLE_REFUSED')) {
       return 'Apple refused authentication (${_status.substring('APPLE_REFUSED'.length).replaceFirst('_', '')}).';
@@ -214,9 +263,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
       'TWO_FACTOR_REQUIRED' =>
         'Enter the six-digit code shown on your trusted Apple device. You can request a code below.',
       'ANDROID_AUTHENTICATED_WATCH_PENDING' =>
-        _watchStatus == 'WATCH_ACCOUNT_SAVED'
-            ? 'Android sign-in is saved. Watch accepted and saved your Apple Account. Check encrypted-data access below for Find Items setup.'
-            : 'Your Apple Account is saved securely on Android. Complete the separate Watch sign-in below. Find Items still needs verification.',
+        'Your Apple Account is saved securely on Android.',
       'ACCOUNT_STORAGE_UNAVAILABLE' =>
         'The saved Apple Account could not be opened. Remove the saved sign-in before signing in again.',
       'LOCAL_DEVICE_DATA_FAILED' =>
@@ -250,11 +297,11 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     final localized = Strings.of(context);
     final verify = _status == 'TWO_FACTOR_REQUIRED';
     final ready = _status == 'DEVICE_READY';
-    final signedIn = const {
-      'DEVELOPER_AUTHENTICATED',
-      'ANDROID_AUTHENTICATED_WATCH_PENDING',
-    }.contains(_status);
-    final watchVerify = _watchStatus == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED';
+    final signedIn = _signedIn;
+    final watchVerify = _watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED';
+    final watchSaved = _watchStatus == 'WATCH_ACCOUNT_SAVED';
+    final canSignInWatch =
+        !watchSaved && !watchVerify && _watchStatus == 'WATCH_ACCOUNT_PENDING';
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: Text(Strings.of(context).applePluginAccount),
@@ -277,69 +324,52 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
                   ),
                 ],
               ),
-            if (!widget.signingMode &&
-                const {
-                  'WATCH_ACCOUNT_SAVED',
-                  'KEYCHAIN_SYNC_ENABLED',
-                  'KEYCHAIN_SYNC_UNAVAILABLE',
-                  'KEYCHAIN_SYNC_TIMEOUT',
-                }.contains(_watchStatus))
+            if (!signedIn || widget.signingMode)
               IosListSection(
+                header: 'One Apple Account',
+                footer:
+                    'Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.',
                 children: [
-                  IosListTile(
-                    title: localized.applePluginEnableKeychain,
-                    onTap: _busy
-                        ? null
-                        : () => _send('appleAuthWatchEnableKeychain'),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          signedIn
+                              ? 'Apple Account saved'
+                              : 'Sign in with Apple Account',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(_message, key: const Key('apple-auth-status')),
+                        if (_busy)
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CupertinoActivityIndicator(),
+                          ),
+                        if (!_busy && widget.signingMode && signedIn)
+                          CupertinoButton.filled(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            child: const Text('Use saved sign-in'),
+                          ),
+                        if (!_busy && !verify && !ready)
+                          CupertinoButton(
+                            onPressed: () => _send('appleAuthDeveloperPrepare'),
+                            child: Text(
+                              signedIn
+                                  ? 'Refresh Apple sign-in'
+                                  : 'Continue to sign in',
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-
-            IosListSection(
-              header: 'One Apple Account',
-              footer:
-                  'Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.',
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        signedIn
-                            ? 'Apple Account saved'
-                            : 'Sign in with Apple Account',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(_message, key: const Key('apple-auth-status')),
-                      if (_busy)
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: CupertinoActivityIndicator(),
-                        ),
-                      if (!_busy && widget.signingMode && signedIn)
-                        CupertinoButton.filled(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: const Text('Use saved sign-in'),
-                        ),
-                      if (!_busy && !verify && !ready)
-                        CupertinoButton(
-                          onPressed: () => _send('appleAuthDeveloperPrepare'),
-                          child: Text(
-                            signedIn
-                                ? 'Refresh Apple sign-in'
-                                : 'Continue to sign in',
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
             if (ready)
               IosListSection(
                 header: 'Sign in',
@@ -409,295 +439,120 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
                   ),
                 ],
               ),
-            if ((!widget.signingMode && signedIn) ||
-                verify ||
-                (!widget.signingMode &&
-                    _status == 'ACCOUNT_STORAGE_UNAVAILABLE'))
+            if (!widget.signingMode && signedIn)
               IosListSection(
-                header: widget.signingMode
-                    ? 'Account actions'
-                    : 'Watch and encrypted data',
+                header: 'Apple Account setup',
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!widget.signingMode &&
-                            signedIn &&
-                            _watchStatus != 'WATCH_ACCOUNT_SAVED') ...[
-                          const Text(
-                            'Sign in on Watch',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Authorize this Watch with Apple, then save its account over the encrypted paired connection. Enter any verification code here when requested.',
-                          ),
-                          const SizedBox(height: 16),
-                          if (!watchVerify)
-                            CupertinoButton.filled(
-                              onPressed: _busy ? null : _signInWatch,
-                              child: Text(
-                                Strings.of(context).applePluginSignInOnWatch,
-                              ),
-                            ),
-                          if (!watchVerify)
-                            CupertinoButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      _password.clear();
-                                      setState(
-                                        () => _useWatchPassword =
-                                            !_useWatchPassword,
-                                      );
-                                    },
-                              child: Text(
-                                _useWatchPassword
-                                    ? 'Cancel password entry'
-                                    : 'Use password on Watch',
-                              ),
-                            ),
-                          if (_useWatchPassword && !watchVerify) ...[
-                            const Text(
-                              'Use your regular Apple Account password to authorize this Watch with Apple. Your password is discarded after this attempt.',
-                            ),
-                            const SizedBox(height: 12),
-                            CupertinoTextField(
-                              key: const Key('watch-apple-password'),
-                              controller: _password,
-                              placeholder: Strings.of(
-                                context,
-                              ).applePluginAccountPassword,
-                              obscureText: true,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              enabled: !_busy,
-                            ),
-                            CupertinoButton.filled(
-                              onPressed: _busy
-                                  ? null
-                                  : _signInWatchWithPassword,
-                              child: const Text('Sign in with password'),
-                            ),
-                          ],
-                          if (watchVerify) ...[
-                            const Text(
-                              'Enter the six-digit code shown on your trusted Apple device to complete Watch authorization.',
-                            ),
-                            CupertinoTextField(
-                              key: const Key('watch-apple-verification-code'),
-                              controller: _code,
-                              placeholder: Strings.of(
-                                context,
-                              ).applePluginVerificationCode,
-                              keyboardType: TextInputType.number,
-                              maxLength: 6,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              enabled: !_busy,
-                            ),
-                            CupertinoButton.filled(
-                              onPressed: _busy ? null : _verifyWatch,
-                              child: const Text('Verify Watch code'),
-                            ),
-                            CupertinoButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () =>
-                                        _send('appleAuthWatchBuddyRequestCode'),
-                              child: const Text('Request Watch code'),
-                            ),
-                            CupertinoButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      _code.clear();
-                                      setState(
-                                        () => _watchStatus =
-                                            'WATCH_ACCOUNT_PENDING',
-                                      );
-                                      _send('appleAuthCancel');
-                                    },
-                              child: const Text('Cancel Watch sign-in'),
-                            ),
-                          ],
-                          if (_watchStatus == 'WATCH_CONTEXT_UNAVAILABLE')
-                            const Text(
-                              'Fresh Watch authentication data could not be read. Watch sign-in has not started.',
-                            ),
-                          if (_watchStatus == 'WATCH_BUDDY_EXPIRED')
-                            const Text(
-                              'Watch authorization expired. Start Watch sign-in again.',
-                            ),
-                          if (_watchStatus.startsWith('WATCH_BUDDY_REFUSED_'))
-                            Text(
-                              'Apple refused Watch authorization (${_watchStatus.substring('WATCH_BUDDY_REFUSED_'.length)}). Your Android sign-in is still saved.',
-                            ),
-                          if (_watchStatus == 'WATCH_BUDDY_FAILED')
-                            const Text(
-                              'Watch authorization did not complete. Your Android sign-in is still saved.',
-                            ),
-                          if (_watchStatus == 'WATCH_BUDDY_SIGN_IN_FAILED')
-                            const Text(
-                              'Apple authorization completed, but Watch did not save its account. Your Android sign-in is still saved.',
-                            ),
-                          if (_watchStatus ==
-                                  'WATCH_PASSWORD_SOURCE_UNAVAILABLE' ||
-                              _watchStatus == 'WATCH_PASSWORD_REQUIRED')
-                            const Text(
-                              'Watch password sign-in could not be prepared. Your saved Android sign-in is retained.',
-                            ),
-                          if (_watchStatus == 'WATCH_NOT_CONNECTED')
-                            const Text(
-                              'Reconnect Watch, then try Watch sign-in again.',
-                            ),
-                          if (_watchStatus == 'WATCH_SETUP_TOKEN_UNAVAILABLE' ||
-                              _watchStatus == 'WATCH_ANDROID_SIGN_IN_REQUIRED')
-                            const Text(
-                              'A Watch setup token could not be prepared from the saved Android sign-in. Watch sign-in was not started.',
-                            ),
-                          if (_watchStatus.startsWith(
-                            'WATCH_SETUP_TOKEN_REFUSED_',
-                          ))
-                            Text(
-                              'Apple refused the Watch setup-token request (${_watchStatus.substring('WATCH_SETUP_TOKEN_REFUSED_'.length)}). Watch sign-in was not started. Your saved Android sign-in is retained.',
-                            ),
-                          if (_watchStatus ==
-                              'WATCH_SIGN_IN_FAILED_SETUP_TOKEN')
-                            const Text(
-                              'Apple issued the setup token, but Watch sign-in did not complete. Android sign-in is still saved.',
-                            ),
-                          if (_watchStatus ==
-                                  'WATCH_ACCOUNT_PREFLIGHT_TIMEOUT' ||
-                              _watchStatus == 'WATCH_ACCOUNT_PREFLIGHT_FAILED')
-                            const Text(
-                              'Watch did not answer its account check. Watch sign-in has not started. Android sign-in is still saved.',
-                            ),
-                          if (_watchStatus == 'WATCH_SIGN_IN_FAILED' ||
-                              _watchStatus == 'WATCH_SIGN_IN_TIMEOUT')
-                            const Text(
-                              'Watch sign-in did not complete. Android sign-in is still saved.',
-                            ),
-                        ],
-                        if (!widget.signingMode && signedIn) ...[
-                          const SizedBox(height: 20),
-                          const Text(
-                            'Encrypted data',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _trustMessage,
-                            key: const Key('apple-trust-status'),
-                          ),
-                          CupertinoButton(
-                            onPressed: _busy
-                                ? null
-                                : () => Navigator.of(context).push(
-                                    CupertinoPageRoute<void>(
-                                      builder: (_) =>
-                                          const FindItemsRecoveryScreen(),
-                                    ),
-                                  ),
-                            child: const Text('Recover Find Items access'),
-                          ),
-                          if (!_trustEntry)
-                            CupertinoButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () => setState(() => _trustEntry = true),
-                              child: const Text('Check encrypted-data access'),
-                            ),
-                          if (_trustEntry &&
-                              _trustStatus != 'TRUST_RECOVERY_CHECKED') ...[
-                            const SizedBox(height: 12),
-                            if (_trustStatus !=
-                                'TRUST_AUTH_TWO_FACTOR_REQUIRED') ...[
-                              CupertinoTextField(
-                                key: const Key('apple-trust-password'),
-                                controller: _trustPassword,
-                                placeholder: Strings.of(
-                                  context,
-                                ).applePluginAccountPassword,
-                                obscureText: true,
-                                autocorrect: false,
-                                enableSuggestions: false,
-                                enabled: !_busy,
-                              ),
-                              CupertinoButton.filled(
-                                onPressed: _busy ? null : _checkTrust,
-                                child: const Text('Authorize and check'),
-                              ),
-                            ] else ...[
-                              CupertinoTextField(
-                                key: const Key('apple-trust-code'),
-                                controller: _trustCode,
-                                placeholder: Strings.of(
-                                  context,
-                                ).applePluginVerificationCode,
-                                keyboardType: TextInputType.number,
-                                maxLength: 6,
-                                autocorrect: false,
-                                enableSuggestions: false,
-                                enabled: !_busy,
-                              ),
-                              CupertinoButton.filled(
-                                onPressed: _busy ? null : _verifyTrust,
-                                child: const Text('Verify encrypted-data code'),
-                              ),
-                              CupertinoButton(
-                                onPressed: _busy || _trustCodeRequested
-                                    ? null
-                                    : () => _send('appleAuthTrustRequestCode'),
-                                child: const Text(
-                                  'Request encrypted-data code',
-                                ),
-                              ),
-                            ],
-                            CupertinoButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () {
-                                      _trustPassword.clear();
-                                      _trustCode.clear();
-                                      setState(() => _trustEntry = false);
-                                      _send('appleAuthTrustCancel');
-                                    },
-                              child: const Text('Cancel encrypted-data check'),
-                            ),
-                          ],
-                        ],
-                        if (!_busy && verify)
-                          CupertinoButton(
-                            onPressed: () => _send(
-                              widget.signingMode
-                                  ? 'appleAuthDeveloperCancel'
-                                  : 'appleAuthCancel',
-                            ),
-                            child: const Text('Cancel sign-in'),
-                          ),
-                        if (!_busy &&
-                            !widget.signingMode &&
-                            (signedIn ||
-                                _status == 'ACCOUNT_STORAGE_UNAVAILABLE'))
-                          CupertinoButton(
-                            onPressed: () {
-                              _password.clear();
-                              _send('appleAuthSignOut');
-                            },
-                            child: const Text('Remove saved Android sign-in'),
-                          ),
-                      ],
-                    ),
+                  const IosListTile(
+                    title: 'Android account',
+                    subtitle: 'Signed in on Android',
+                    trailing: Icon(CupertinoIcons.check_mark),
                   ),
+                  IosListTile(
+                    title: 'Watch account',
+                    subtitle: _watchMessage,
+                    trailing: watchSaved
+                        ? const Icon(CupertinoIcons.check_mark)
+                        : null,
+                  ),
+                  IosListTile(
+                    title: 'Find Items',
+                    subtitle: _recoveryMessage,
+                    enabled: !_busy,
+                    onTap: _openRecovery,
+                  ),
+                  if (canSignInWatch)
+                    IosListTile(
+                      title: _watchAttempt == null
+                          ? localized.applePluginSignInOnWatch
+                          : 'Retry Watch sign-in',
+                      enabled: !_busy,
+                      onTap: _signInWatch,
+                    ),
+                  if (watchVerify) ...[
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: CupertinoTextField(
+                        key: const Key('watch-apple-verification-code'),
+                        controller: _code,
+                        placeholder: localized.applePluginVerificationCode,
+                        keyboardType: TextInputType.number,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: 6,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        enabled: !_busy,
+                      ),
+                    ),
+                    IosListTile(
+                      title: 'Verify Watch code',
+                      enabled: !_busy,
+                      onTap: _verifyWatch,
+                    ),
+                    IosListTile(
+                      title: 'Request Watch code',
+                      enabled: !_busy,
+                      onTap: () => _send('appleAuthWatchBuddyRequestCode'),
+                    ),
+                    IosListTile(
+                      title: 'Cancel Watch sign-in',
+                      enabled: !_busy,
+                      onTap: () {
+                        _code.clear();
+                        setState(() => _watchAttempt = null);
+                        _send('appleAuthCancel');
+                      },
+                    ),
+                  ],
+                  if (watchSaved)
+                    IosListTile(
+                      title: localized.applePluginEnableKeychain,
+                      subtitle: switch (_keychainStatus) {
+                        null => null,
+                        'KEYCHAIN_SYNC_ENABLED' => 'Keychain enabled',
+                        _ => 'Keychain setup did not complete',
+                      },
+                      enabled: !_busy,
+                      onTap: () => _send('appleAuthWatchEnableKeychain'),
+                    ),
+                  IosListTile(
+                    title: 'Refresh setup status',
+                    enabled: !_busy,
+                    onTap: () => _send('appleAuthStatus'),
+                  ),
+                ],
+              ),
+            if (verify ||
+                (!widget.signingMode &&
+                    (signedIn || _status == 'ACCOUNT_STORAGE_UNAVAILABLE')))
+              IosListSection(
+                children: [
+                  if (!widget.signingMode && signedIn)
+                    IosListTile(
+                      title: 'Refresh Android sign-in',
+                      enabled: !_busy,
+                      onTap: () => _send('appleAuthDeveloperPrepare'),
+                    ),
+                  if (verify)
+                    IosListTile(
+                      title: 'Cancel sign-in',
+                      enabled: !_busy,
+                      onTap: () => _send(
+                        widget.signingMode
+                            ? 'appleAuthDeveloperCancel'
+                            : 'appleAuthCancel',
+                      ),
+                    ),
+                  if (!widget.signingMode &&
+                      (signedIn || _status == 'ACCOUNT_STORAGE_UNAVAILABLE'))
+                    IosListTile(
+                      title: 'Remove saved Android sign-in',
+                      enabled: !_busy,
+                      onTap: () {
+                        _password.clear();
+                        _send('appleAuthSignOut');
+                      },
+                    ),
                 ],
               ),
           ],

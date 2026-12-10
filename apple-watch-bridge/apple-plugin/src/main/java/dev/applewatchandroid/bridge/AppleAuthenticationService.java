@@ -26,7 +26,7 @@ public final class AppleAuthenticationService extends Service {
     private AppleWatchTrustSession watchTrustSession;
     private volatile AppleWatchEnrollment watchEnrollment;
     private static final Set<String> ENROLL_METHODS=Set.of("appleAuthWatchEnrollStart","appleAuthWatchEnrollVerifyCode","appleAuthWatchEnrollRequestCode","appleAuthWatchEnrollClose","appleAuthWatchEnrollStatus","appleAuthWatchEnrollNativePrepare","appleAuthWatchEnrollNativePacket");
-    private static final Set<String> RECOVERY_METHODS=Set.of("appleAuthRecoveryStart","appleAuthRecoveryVerifyCode","appleAuthRecoveryRequestCode","appleAuthRecoveryVerifyDevice","appleAuthRecoveryStatus","appleAuthRecoveryClose","appleAuthRecoveryCancel");
+    private static final Set<String> RECOVERY_METHODS=Set.of("appleAuthRecoveryStart","appleAuthRecoveryVerifyCode","appleAuthRecoveryRequestCode","appleAuthRecoveryVerifyDevice","appleAuthRecoveryClose","appleAuthRecoveryCancel");
     private String watchBuddyUsername,watchBuddyAltDsid;
     private int watchBuddyRequestCount;
     private AppleAccountStore accountStore;private boolean savedAccount;
@@ -42,6 +42,10 @@ public final class AppleAuthenticationService extends Service {
             }
             if("appleAuthDeveloperStatus".equals(method)){
                 Messenger recipient=message.replyTo;worker.execute(()->{String status=developerCurrent();main.post(()->send(recipient,id,status));});return;
+            }
+            if("appleAuthRecoveryStatus".equals(method)){
+                data.clear();Messenger recipient=message.replyTo;
+                worker.execute(()->{Bundle result=recoveryStatus();main.post(()->send(recipient,id,result));});return;
             }
             boolean recoveryClose="appleAuthRecoveryClose".equals(method)||"appleAuthRecoveryCancel".equals(method)||"appleAuthWatchEnrollClose".equals(method);
             if(recoveryClose||"appleAuthCancel".equals(method)||"appleAuthSignOut".equals(method)) {
@@ -394,6 +398,16 @@ public final class AppleAuthenticationService extends Service {
         finally{if(frame!=null)Arrays.fill(frame,(byte)0);arguments.clear();}
     }
     private void closeRecovery(){var pending=findItemsRecovery;findItemsRecovery=null;if(pending!=null)pending.close();}
+    private Bundle recoveryStatus() {
+        // Loading a service profile can renew it over the network. Status only needs the saved account.
+        try(var saved=accountSessions.account()) {
+            if(saved!=null)return findItemsRecovery==null
+                    ?AppleFindItemsRecovery.cachedStatus(this,saved.accountIdentifier()):findItemsRecovery.status();
+            Bundle result=new Bundle();result.putString("status","RECOVERY_ACCOUNT_REQUIRED");return result;
+        }catch(Exception failure) {
+            Bundle result=new Bundle();result.putString("status","RECOVERY_FAILED");return result;
+        }
+    }
     private Bundle recoveryStep(String method,char[] password,char[] code,char[] deviceCode,String choice) {
         Bundle result=new Bundle();
         try {
@@ -406,8 +420,7 @@ public final class AppleAuthenticationService extends Service {
                     if(saved==null)result.putString("status","RECOVERY_ACCOUNT_REQUIRED");
                     else if("appleAuthRecoveryStart".equals(method)) {
                         findItemsRecovery=new AppleFindItemsRecovery(this,saved);result=findItemsRecovery.start(password);
-                    } else if("appleAuthRecoveryStatus".equals(method))result=findItemsRecovery==null?AppleFindItemsRecovery.cachedStatus(this,saved.accountIdentifier()):findItemsRecovery.status();
-                    else if(findItemsRecovery==null)result.putString("status","RECOVERY_AUTH_REQUIRED");
+                    } else if(findItemsRecovery==null)result.putString("status","RECOVERY_AUTH_REQUIRED");
                     else result=switch(method) {
                         case "appleAuthRecoveryVerifyCode" -> findItemsRecovery.verifyAppleCode(code);
                         case "appleAuthRecoveryRequestCode" -> findItemsRecovery.requestAppleCode();
