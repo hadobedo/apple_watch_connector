@@ -1,0 +1,7 @@
+Local Mac proof emulator and Java JNI wrapper: Copyright (c) 2026 sacca.
+Source: https://github.com/sacca97/os-findmy-e
+Revision: d4d2a832baf47d1cf43d989879950ac2aec45f47
+GPL-2.0-only. Full license: mac-apple-proof-LICENSE.txt.
+Source, local modifications and dependency notices: apple-watch-bridge/mac-apple-proof/.
+Unicorn: GPL-2.0; dependency notices are retained in THIRD_PARTY_LICENSES.
+Apple CoreADI is not part of this APK or covered by this license.

@@ -17,3 +17,6 @@ dependencyResolutionManagement {
 rootProject.name = "AppleWatchBridge"
 include(":core", ":protocol-runtime", ":hidl-stubs", ":hal", ":app")
 include(":plugin-api")
+if (gradle.startParameter.projectProperties.get("withApplePlugin") == "true") {
+    include(":apple-plugin")
+}

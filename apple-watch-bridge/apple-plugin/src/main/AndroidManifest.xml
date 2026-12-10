@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="dev.applewatchandroid.bridge.permission.PLUGIN_IPC" />
+    <queries>
+        <package android:name="dev.applewatchandroid.bridge" />
+        <package android:name="dev.applewatchandroid.companion.apple_watch_companion" />
+    </queries>
+    <application android:name="dev.applewatchandroid.bridge.PluginWatchLink" android:allowBackup="false" android:label="AWC Apple Services"
+        android:networkSecurityConfig="@xml/apple_auth_network_security"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <service android:name="dev.applewatchandroid.bridge.PluginConnectionService" android:exported="true"
+            android:permission="dev.applewatchandroid.bridge.permission.PLUGIN_IPC" />
+        <service android:name="dev.applewatchandroid.bridge.ApplePluginService" android:exported="true"
+            android:permission="dev.applewatchandroid.bridge.permission.COMPANION_IPC" />
+        <service android:name="dev.applewatchandroid.bridge.AppleAuthenticationService"
+            android:exported="false" android:process=":apple_auth" />
+        <service android:name="dev.applewatchandroid.bridge.WatchDeveloperInstallService"
+            android:exported="false" />
+        <activity android:name="dev.applewatchandroid.bridge.MacAdiImportActivity" android:exported="true"
+            android:permission="dev.applewatchandroid.bridge.permission.COMPANION_IPC" />
+        <activity android:name="dev.applewatchandroid.bridge.WatchAppInstallActivity"
+            android:exported="true" android:permission="dev.applewatchandroid.bridge.permission.COMPANION_IPC" />
+    </application>
+</manifest>

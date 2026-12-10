@@ -1,0 +1,13 @@
+This signer uses apple-codesign-quick by Dadoum and contributors, licensed
+LGPL-2.1-or-later, pinned to apple-crates91fad87099663252dec23e4b5332a8ca979986f4.
+https://github.com/Dadoum/apple-crates
+
+The upstream public Apple certificate assets are retained unchanged through the
+dependency; no private Apple/owner signing identity is included. Apple certificate
+authority reference: https://www.apple.com/certificateauthority/
+
+All direct/transitive Cargo packages, versions, source revisions and declared
+licenses are recorded in Cargo.lock and DEPENDENCY_LICENSES.json. Retain each
+package's own copyright/license notices when bundling its source or binary.
+The signer source is unmodified upstream code linked with this LGPL adapter.
+LICENSE-LGPL-2.1 and LICENSE-GPL-2 accompany this workspace.

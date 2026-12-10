@@ -1,0 +1,107 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "dev.applewatchandroid.bridge.appleplugin"
+    compileSdk 36
+    buildToolsVersion "36.1.0"
+    ndkVersion "28.2.13676358"
+
+    defaultConfig {
+        applicationId "dev.applewatchandroid.bridge.appleplugin"
+        minSdk 33
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+
+        testInstrumentationRunner "dev.applewatchandroid.bridge.AccountVaultInstrumentation"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            // Local test artifact. Shared signing policy gates distribution builds.
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        aidl false
+        buildConfig false
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+
+    externalNativeBuild {
+        cmake { path file("src/main/cpp/apple-auth/CMakeLists.txt"); version "3.22.1" }
+    }
+    defaultConfig {
+        externalNativeBuild { cmake { arguments "-DANDROID_STL=c++_static"; abiFilters "arm64-v8a" } }
+    }
+
+    // Direct, aligned APK loading from the root HAL process; no mutable .so copy.
+    packaging {
+        jniLibs { useLegacyPackaging = false }
+        resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+    }
+
+    lint {
+        abortOnError true
+        warningsAsErrors false
+    }
+}
+
+apply from: rootProject.file("gradle/android-signing.gradle")
+
+def macProofSource = file("mac-apple-proof")
+def macProofJni = layout.buildDirectory.dir("generated/macProofJni")
+tasks.register("buildMacAppleProof") {
+    inputs.files(fileTree(macProofSource) { include "src/**/*.rs", "Cargo.toml", "Cargo.lock", "build.rs", "build-android.py" })
+    outputs.file(macProofJni.map { new File(it.asFile, "arm64-v8a/libadi_core.so") })
+    doLast {
+        def cargo = providers.gradleProperty("cargoExecutable").getOrElse(
+            new File(System.getProperty("user.home"), ".cargo/bin/cargo").absolutePath)
+        exec {
+            commandLine "python3", new File(macProofSource, "build-android.py"),
+                "--ndk", new File(android.sdkDirectory, "ndk/${android.ndkVersion}"), "--cargo", cargo,
+                "--output", new File(macProofJni.get().asFile, "arm64-v8a/libadi_core.so")
+        }
+    }
+}
+android.sourceSets.main.jniLibs.srcDir(files(macProofJni).builtBy(tasks.named("buildMacAppleProof")))
+tasks.named("preBuild").configure { dependsOn("buildMacAppleProof") }
+
+def watchSigner = file("watch-app-signer")
+def watchSignerJni = layout.buildDirectory.dir("generated/watchSignerJni")
+tasks.register("buildWatchAppSigner") {
+    inputs.files(fileTree(watchSigner) { include "src/**/*.rs", "Cargo.toml", "Cargo.lock" })
+    outputs.file(watchSignerJni.map { new File(it.asFile, "arm64-v8a/libawc_watch_app_signer.so") })
+    doLast {
+        def cargo = providers.gradleProperty("cargoExecutable").getOrElse(new File(System.getProperty("user.home"), ".cargo/bin/cargo").absolutePath)
+        exec {
+            workingDir watchSigner
+            environment "ANDROID_NDK_HOME", new File(android.sdkDirectory, "ndk/${android.ndkVersion}").absolutePath
+            environment "ANDROID_NDK_ROOT", new File(android.sdkDirectory, "ndk/${android.ndkVersion}").absolutePath
+            commandLine cargo, "ndk", "--target", "arm64-v8a", "--platform", "26", "-o", watchSignerJni.get().asFile.absolutePath, "build", "--release", "--locked"
+        }
+    }
+}
+android.sourceSets.main.jniLibs.srcDir(files(watchSignerJni).builtBy(tasks.named("buildWatchAppSigner")))
+tasks.named("preBuild").configure { dependsOn("buildWatchAppSigner") }
+
+dependencies {
+    implementation project(":core")
+    implementation "org.bouncycastle:bcpkix-jdk18on:1.79"
+    implementation project(":plugin-api")
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.mockito:mockito-core:5.14.2"
+}

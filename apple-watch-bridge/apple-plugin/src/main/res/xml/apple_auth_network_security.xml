@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Apple's published roots supplement system trust only for Grand Slam authentication.
+         Sources and SHA-256 fingerprints: docs/android-apple-authentication.md. -->
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config>
+        <domain includeSubdomains="false">gsa.apple.com</domain>
+        <domain includeSubdomains="false">gsd.apple.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/apple_root_ca" />
+            <certificates src="@raw/apple_root_ca_g3" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

@@ -91,6 +91,7 @@ apple-watch-bridge/*/bin/
 *.aab
 *.ipa
 *.app/
+!/apple-watch-bridge/apple-plugin/watch-app-signer/tests/fixtures/Unsigned.app/
 *.log
 *.jsonl
 *.hprof

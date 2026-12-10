@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Header</key>
+	<dict>
+		<key>Version</key>
+		<string>1.0.1</string>
+	</dict>
+	<key>Request</key>
+	<dict>
+		<key>app</key>
+		<array>
+			<string>com.apple.gs.idms.plt</string>
+		</array>
+		<key>c</key>
+		<data>
+		AAECAwQFBgcICQoLDA0ODw==
+		</data>
+		<key>checksum</key>
+		<data>
+		wM2/x+AISw1SKLwiSVbs0rR4Kyn9ULMz+wbAxEdkCpQ=
+		</data>
+		<key>cpd</key>
+		<dict>
+			<key>X-Apple-I-Client-Time</key>
+			<string>2026-11-02T00:00:00Z</string>
+			<key>X-Apple-I-MD</key>
+			<string>synthetic-otp</string>
+			<key>X-Apple-I-MD-LU</key>
+			<string>synthetic-local-user</string>
+			<key>X-Apple-I-MD-M</key>
+			<string>synthetic-machine</string>
+			<key>X-Apple-I-MD-RINFO</key>
+			<string>17106176</string>
+			<key>X-Apple-I-TimeZone</key>
+			<string>UTC</string>
+			<key>X-Apple-Locale</key>
+			<string>en_US</string>
+			<key>X-MMe-Client-Info</key>
+			<string>synthetic-client-info</string>
+			<key>X-Mme-Device-Id</key>
+			<string>00000000-0000-0000-0000-000000000003</string>
+			<key>icscrec</key>
+			<true/>
+			<key>pbe</key>
+			<false/>
+			<key>prkgen</key>
+			<true/>
+			<key>svct</key>
+			<string>iCloud</string>
+		</dict>
+		<key>o</key>
+		<string>apptokens</string>
+		<key>t</key>
+		<string>synthetic-master</string>
+		<key>u</key>
+		<string>synthetic-alt-dsid</string>
+	</dict>
+</dict>
+</plist>

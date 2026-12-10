@@ -1,0 +1,3 @@
+Unsigned.app is the synthetic AWCInstallCheck watchOS test application from the fork's
+offline signing tests. The binary targets watchOS 10 and the fixture contains its
+application metadata and icon. The signer tests create their own test credentials.

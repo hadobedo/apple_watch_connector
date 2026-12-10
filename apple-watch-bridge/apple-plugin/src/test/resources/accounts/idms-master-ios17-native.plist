@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>GsIdmsToken</key>
+	<string>synthetic-gs-idms-token</string>
+	<key>adsid</key>
+	<string>synthetic-alt-dsid</string>
+	<key>c</key>
+	<data>
+	AAECAwQFBgcICQoLDA0ODw==
+	</data>
+	<key>sk</key>
+	<data>
+	AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+	</data>
+	<key>u</key>
+	<string>synthetic@example.invalid</string>
+</dict>
+</plist>
