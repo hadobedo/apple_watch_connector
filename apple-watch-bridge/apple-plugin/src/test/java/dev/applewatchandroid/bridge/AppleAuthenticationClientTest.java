@@ -38,7 +38,7 @@ public class AppleAuthenticationClientTest {
     private AppleAuthenticationClient.Reply reply(int http,Map<String,Object> fields){return new AppleAuthenticationClient.Reply(http,AppleAuthenticationPlist.encode(Map.of("Response",fields)));}
     final class Server implements AppleAuthenticationClient.Exchange {
         String expectedInfo=ANDROID_INFO,expectedAgent=AppleAuthenticationProfile.USER_AGENT;
-        final Map<String,Object> f;int calls,gsaCalls;boolean challenge2fa,badProof,implicitCode,passwordless;Map<?,?> challengeCpd;String implicitPayload="noPetEncrypted";
+        final Map<String,Object> f;int calls,gsaCalls;boolean challenge2fa,badProof,implicitCode,passwordless;byte[] requestCodeBody=new byte[0];Map<?,?> challengeCpd;String implicitPayload="noPetEncrypted";
         Server(Map<String,Object> f){this.f=f;}
         @Override public AppleAuthenticationClient.Reply execute(AppleAuthenticationClient.Endpoint endpoint,Map<String,String> headers,byte[] body) {
             calls++;
@@ -47,7 +47,7 @@ public class AppleAuthenticationClientTest {
             if(endpoint!=AppleAuthenticationClient.Endpoint.GSA) {
                 assertNull(body);assertTrue(headers.containsKey("X-Apple-Identity-Token"));
                 if(endpoint==AppleAuthenticationClient.Endpoint.VERIFY_CODE)assertEquals("123456",headers.get("security-code"));
-                return new AppleAuthenticationClient.Reply(200,new byte[0]);
+                return new AppleAuthenticationClient.Reply(200,endpoint==AppleAuthenticationClient.Endpoint.REQUEST_CODE?requestCodeBody:new byte[0]);
             }
             gsaCalls++;var request=(Map<?,?>)AppleAuthenticationPlist.decode(body).get("Request");
             assertEquals(f.get("username"),request.get("u"));assertTrue(((Map<?,?>)request.get("cpd")).containsKey("X-Apple-I-MD"));
@@ -98,10 +98,30 @@ public class AppleAuthenticationClientTest {
             assertEquals(AppleAuthenticationClient.State.TWO_FACTOR_REQUIRED,c.login((String)f.get("username"),((String)f.get("password")).toCharArray()));
             assertThrows(IllegalStateException.class,()->c.passwordEquivalentToken());
             assertThrows(IllegalStateException.class,()->c.accountForStorage());
-            c.requestTrustedDeviceCode();assertThrows(IllegalStateException.class,()->c.requestTrustedDeviceCode());
+            c.requestTrustedDeviceCode();c.requestTrustedDeviceCode();
             char[] code="123456".toCharArray();assertEquals(AppleAuthenticationClient.State.AUTHENTICATED,c.verifyTrustedDeviceCode(code));
             assertArrayEquals(new char[6],code);assertEquals(4,server.gsaCalls);
         }
+    }
+    @Test public void nonPlistTrustedDevicePushReplyKeepsLoginOpen() throws Exception {
+        var f=fixture();var server=new Server(f);server.challenge2fa=true;
+        server.requestCodeBody="<html><body>ok</body></html>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try(var c=new AppleAuthenticationClient(this::headers,server,()->0,random(f))) {
+            assertEquals(AppleAuthenticationClient.State.TWO_FACTOR_REQUIRED,c.login((String)f.get("username"),((String)f.get("password")).toCharArray()));
+            c.requestTrustedDeviceCode();
+            server.requestCodeBody="{\"trustedDeviceCount\":1}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            c.requestTrustedDeviceCode();
+            assertEquals(AppleAuthenticationClient.State.AUTHENTICATED,c.verifyTrustedDeviceCode("123456".toCharArray()));
+        }
+    }
+    @Test public void plistDetectionAcceptsPlistsOnly() {
+        java.util.function.Function<String,byte[]> b=x->x.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(AppleAuthenticationClient.looksLikePlist(b.apply("<?xml version=\"1.0\"?><plist><dict/></plist>")));
+        assertTrue(AppleAuthenticationClient.looksLikePlist(b.apply("bplist00")));
+        assertTrue(AppleAuthenticationClient.looksLikePlist(b.apply("\n<dict></dict>")));
+        assertFalse(AppleAuthenticationClient.looksLikePlist(b.apply("<html></html>")));
+        assertFalse(AppleAuthenticationClient.looksLikePlist(b.apply("{}")));
+        assertFalse(AppleAuthenticationClient.looksLikePlist(b.apply("   ")));
     }
     @Test public void verifiedWatchLoginRetainsItsIssuedPltWithoutAddingItToTheHostVault() throws Exception {
         var f=issuedFixture("valid");var server=new Server(f);

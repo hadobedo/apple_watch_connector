@@ -140,9 +140,9 @@ final class AppleAuthenticationClient implements AutoCloseable {
     }
     synchronized void requestTrustedDeviceCode() throws IOException {
         require(State.TWO_FACTOR_REQUIRED);
-        if(codeRequested)throw new IllegalStateException("A verification code was already requested");
-        try {twoFactor(Endpoint.REQUEST_CODE,null);codeRequested=true;}
-        catch(IOException|RuntimeException error){fail();throw error;}
+        // A failed or repeated code request must not end the pending login: the owner can still
+        // enter a code Apple already pushed to a trusted device, or ask again.
+        twoFactor(Endpoint.REQUEST_CODE,null);codeRequested=true;
     }
     synchronized State verifyTrustedDeviceCode(char[] code) throws IOException {
         try {
@@ -189,6 +189,9 @@ final class AppleAuthenticationClient implements AutoCloseable {
         try(var reply=exchange.execute(endpoint,headers,null)) {
             ensureAlive();if(reply.status<200 || reply.status>=300)throw new Failure(reply.status,null,operation);
             // Validate explicit plist errors; an empty success body is also used by this endpoint.
+            // The trusted-device push endpoint answers success with a body that is not always a
+            // plist; a 2xx status already confirms the push. Only validation replies are decoded.
+            if(reply.body().length!=0 && endpoint==Endpoint.REQUEST_CODE && !looksLikePlist(reply.body()))return;
             if(reply.body().length!=0) {
                 Map<String,Object> value=AppleAuthenticationPlist.decode(reply.body());
                 Object response=value.getOrDefault("Response",value);
@@ -197,6 +200,14 @@ final class AppleAuthenticationClient implements AutoCloseable {
                 IdsMessageProtectionIdentity.wipeValues(value);
             }
         }
+    }
+    static boolean looksLikePlist(byte[] body) {
+        int i=0;while(i<body.length && (body[i]==' '||body[i]=='\t'||body[i]=='\r'||body[i]=='\n'||(body[i]&0xff)==0xef||(body[i]&0xff)==0xbb||(body[i]&0xff)==0xbf))i++;
+        if(i>=body.length)return false;
+        if(body[i]=='b')return body.length-i>=6 && new String(body,i,6,StandardCharsets.US_ASCII).equals("bplist");
+        if(body[i]!='<')return false;
+        String head=new String(body,i,Math.min(256,body.length-i),StandardCharsets.UTF_8).toLowerCase(java.util.Locale.ROOT);
+        return head.startsWith("<?xml")&&!head.contains("<html") || head.startsWith("<!doctype plist") || head.startsWith("<plist") || head.startsWith("<dict");
     }
     private LinkedHashMap<String,String> headers() throws IOException {
         Map<String,String> supplied=anisette.headers();var headers=new LinkedHashMap<String,String>();

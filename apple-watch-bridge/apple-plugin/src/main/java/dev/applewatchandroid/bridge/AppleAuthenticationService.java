@@ -143,9 +143,17 @@ public final class AppleAuthenticationService extends Service {
                         closeDeveloperToken();
                         session=new AppleAuthenticationClient(loginProof,new AppleAuthenticationHttps(),SystemClock::elapsedRealtime,new SecureRandom());
                         result=label(session.login(username,password));
+                        if("TWO_FACTOR_REQUIRED".equals(result)) {
+                            // Ask Apple to push the code right away, as a native device does. A failed push
+                            // keeps the login open so the owner can still enter a code or request again.
+                            try{session.requestTrustedDeviceCode();}
+                            catch(Exception pushFailed){saveMetadata(pushFailed,"appleAuthAutoRequestCode");}
+                        }
                     } else if("appleAuthRequestCode".equals(method)) {
                         if(session==null)throw new IllegalStateException("No pending Apple login");
-                        session.requestTrustedDeviceCode();result="TWO_FACTOR_REQUIRED";
+                        try{session.requestTrustedDeviceCode();}
+                        catch(Exception pushFailed){saveMetadata(pushFailed,method);}
+                        result="TWO_FACTOR_REQUIRED";
                     } else {
                         if(session==null)throw new IllegalStateException("No pending Apple login");
                         result=label(session.verifyTrustedDeviceCode(code));
