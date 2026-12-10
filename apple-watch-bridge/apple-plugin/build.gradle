@@ -12,8 +12,8 @@ android {
         applicationId "dev.applewatchandroid.bridge.appleplugin"
         minSdk 33
         targetSdk 36
-        versionCode 5
-        versionName "0.1.4"
+        versionCode 6
+        versionName "0.1.5"
 
         testInstrumentationRunner "dev.applewatchandroid.bridge.AccountVaultInstrumentation"
     }

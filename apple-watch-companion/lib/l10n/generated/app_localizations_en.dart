@@ -3726,6 +3726,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get applePluginLibrariesDownloaded => 'Downloaded from Apple';
 
   @override
+  String get applePluginLibrariesFromAppleMusic => 'From installed Apple Music';
+
+  @override
   String get applePluginLibrariesUnverified => 'No verified download';
 
   @override

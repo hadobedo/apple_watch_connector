@@ -1127,6 +1127,7 @@
   "applePluginKeychainUnavailable": "Watch에서 iCloud 키체인을 켤 수 없습니다.",
   "applePluginLibrarySource": "Android 라이브러리 출처",
   "applePluginLibrariesDownloaded": "Apple에서 다운로드함",
+  "applePluginLibrariesFromAppleMusic": "설치된 Apple Music에서",
   "applePluginLibrariesUnverified": "확인된 다운로드 없음",
   "applePluginImportAdi": "CoreADI 가져오기",
   "applePluginAdiInvalid": "iTunes 12.8.3의 CoreADI 이미지를 선택하세요.",

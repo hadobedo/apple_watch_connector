@@ -16,8 +16,11 @@ final class AndroidAppleAnisette implements AppleAuthenticationClient.Anisette {
         if(!Arrays.asList(Build.SUPPORTED_ABIS).contains("arm64-v8a"))throw new IOException("Local Apple authentication requires arm64");
         File root=new File(context.getNoBackupFilesDir(),"apple-auth"),libs=new File(root,"libraries"),state=new File(root,"provisioning");
         List<String> names=List.of("libc++_shared.so","libstoreservicescore.so","libCoreADI.so");
-        AdiLibraryFetcher.fetchInto(libs,"arm64-v8a",names);
         var manifest=AdiLibraryManifest.load(context);
+        // Prefer the user's installed Apple Music when it carries the reviewed library versions;
+        // whatever is still missing comes from the pinned CDN download as before.
+        AppleMusicInventory.copyPinnedFromInstalled(context,libs,manifest);
+        AdiLibraryFetcher.fetchInto(libs,"arm64-v8a",names);
         for(String name:names){String error=manifest.verify(new File(libs,name),"arm64-v8a");if(error!=null)throw new IOException(error);}
         System.loadLibrary("CoreFoundation");System.loadLibrary("mediaplatform");
         var identity=AdiDeviceIdentity.load(context);

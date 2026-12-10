@@ -6833,6 +6833,12 @@ abstract class AppLocalizations {
   /// **'Downloaded from Apple'**
   String get applePluginLibrariesDownloaded;
 
+  /// No description provided for @applePluginLibrariesFromAppleMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'From installed Apple Music'**
+  String get applePluginLibrariesFromAppleMusic;
+
   /// No description provided for @applePluginLibrariesUnverified.
   ///
   /// In en, this message translates to:

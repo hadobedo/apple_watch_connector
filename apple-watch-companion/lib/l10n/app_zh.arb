@@ -1127,6 +1127,7 @@
   "applePluginKeychainUnavailable": "无法在手表上启用 iCloud 钥匙串。",
   "applePluginLibrarySource": "Android 库来源",
   "applePluginLibrariesDownloaded": "已从 Apple 下载",
+  "applePluginLibrariesFromAppleMusic": "来自已安装的 Apple Music",
   "applePluginLibrariesUnverified": "没有已验证的下载",
   "applePluginImportAdi": "导入 CoreADI",
   "applePluginAdiInvalid": "请选择 iTunes 12.8.3 中的 CoreADI 映像。",

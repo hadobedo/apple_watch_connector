@@ -3732,6 +3732,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get applePluginLibrariesDownloaded => 'Загружено с сайта Apple';
 
   @override
+  String get applePluginLibrariesFromAppleMusic =>
+      'Из установленного Apple Music';
+
+  @override
   String get applePluginLibrariesUnverified => 'Нет проверенной загрузки';
 
   @override

@@ -3632,6 +3632,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginLibrariesDownloaded => 'Apple에서 다운로드함';
 
   @override
+  String get applePluginLibrariesFromAppleMusic => '설치된 Apple Music에서';
+
+  @override
   String get applePluginLibrariesUnverified => '확인된 다운로드 없음';
 
   @override

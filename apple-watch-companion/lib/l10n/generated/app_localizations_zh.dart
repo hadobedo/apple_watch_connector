@@ -3561,6 +3561,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginLibrariesDownloaded => '已从 Apple 下载';
 
   @override
+  String get applePluginLibrariesFromAppleMusic => '来自已安装的 Apple Music';
+
+  @override
   String get applePluginLibrariesUnverified => '没有已验证的下载';
 
   @override

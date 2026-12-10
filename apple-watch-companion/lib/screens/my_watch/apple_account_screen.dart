@@ -31,7 +31,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
   String _watchStatus = 'CHECKING';
   String? _watchAttempt;
   String? _keychainStatus;
-  bool? _downloadedLibraries;
+  String? _librarySource;
   String _recoveryStatus = 'CHECKING';
 
   bool get _signedIn =>
@@ -97,8 +97,8 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     if (!mounted || pair != _pairId || connected != _connected) return;
     setState(() {
       _watchStatus = results[0];
-      _downloadedLibraries = libraries['status'] == 'OK'
-          ? libraries['librarySource'] == 'DOWNLOAD'
+      _librarySource = libraries['status'] == 'OK'
+          ? (libraries['librarySource'] as String? ?? '')
           : null;
       if (results.length > 1) _recoveryStatus = results[1];
       if (_watchSignedIn ||
@@ -472,12 +472,14 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
               IosListSection(
                 header: 'Apple Account setup',
                 children: [
-                  if (_downloadedLibraries != null)
+                  if (_librarySource != null)
                     IosListTile(
                       title: localized.applePluginLibrarySource,
-                      subtitle: _downloadedLibraries!
-                          ? localized.applePluginLibrariesDownloaded
-                          : localized.applePluginLibrariesUnverified,
+                      subtitle: switch (_librarySource) {
+                        'APPLE_MUSIC' => localized.applePluginLibrariesFromAppleMusic,
+                        'DOWNLOAD' => localized.applePluginLibrariesDownloaded,
+                        _ => localized.applePluginLibrariesUnverified,
+                      },
                     ),
                   if (signedIn)
                     const IosListTile(

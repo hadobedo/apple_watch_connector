@@ -2837,6 +2837,7 @@
   "applePluginKeychainUnavailable": "Watch could not enable iCloud Keychain.",
   "applePluginLibrarySource": "Android library source",
   "applePluginLibrariesDownloaded": "Downloaded from Apple",
+  "applePluginLibrariesFromAppleMusic": "From installed Apple Music",
   "applePluginLibrariesUnverified": "No verified download",
   "applePluginImportAdi": "Import CoreADI",
   "applePluginAdiInvalid": "Choose the CoreADI image from iTunes 12.8.3.",
