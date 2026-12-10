@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
+import dev.applewatchandroid.bridge.appleauth.AppleMusicInventory;
 
 import java.nio.file.Files;
 import java.util.Arrays;
@@ -69,6 +70,8 @@ public final class ApplePluginService extends Service {
             } else switch (method) {
                 case "appleAuthWatchStatus" -> readAccountStatus(args.getBoolean("refresh"), reply);
                 case "appleAuthWatchEnableKeychain" -> startKeychain(reply);
+                case "appleAuthLibraryStatus" -> accountReads.execute(() ->
+                        reply.accept(AppleMusicInventory.read(this)));
                 case "getWatchAppInstallStatus" -> reply.accept(installationStatus());
                 case "installWatchApp", "cancelWatchAppInstall" -> reply.accept(install(method, args));
                 default -> {

@@ -15,6 +15,9 @@ public final class AdiLibraryManifest {
             return new AdiLibraryManifest(new JSONObject(new String(stream.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)));
         }catch(JSONException invalid){throw new IOException("Invalid Apple library manifest");}
     }
+    String expectedDigest(String name, String abi) throws JSONException {
+        return value.getJSONObject("libraries").getJSONObject(abi).getJSONObject(name).getString("sha256");
+    }
     public String verify(File file,String abi) {
         try {
             JSONObject record=value.getJSONObject("libraries").getJSONObject(abi).getJSONObject(file.getName());
