@@ -78,15 +78,6 @@ final class AppleBinaryPropertyList {
         return new Parser(encoded, maximumLength, true).parseRoot();
     }
 
-    /** Native NSDate value; distinct from a real number on the property-list wire. */
-    record CocoaDate(double secondsSince2001) {
-        CocoaDate {
-            if (!Double.isFinite(secondsSince2001)) {
-                throw new IllegalArgumentException("Binary plist date is not finite");
-            }
-        }
-    }
-
     static final class Uid {
         private final int value;
 
