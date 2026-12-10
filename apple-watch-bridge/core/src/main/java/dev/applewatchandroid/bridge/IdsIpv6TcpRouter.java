@@ -589,6 +589,11 @@ final class IdsIpv6TcpRouter
         return batches;
     }
 
+    synchronized long unacknowledgedSendBytes(long connectionId) {
+        requireUsable();
+        return requireEndpoint(connectionId).stream.unacknowledgedSendBytes();
+    }
+
     synchronized long unacknowledgedSendBytes() {
         if (closed) {
             return 0L;

@@ -848,6 +848,11 @@ final class IdsServiceConnectorCoordinator
         return packets;
     }
 
+    synchronized long unacknowledgedSendBytes(long connectionId) {
+        requireUsable();
+        return tcp.unacknowledgedSendBytes(connectionId);
+    }
+
     synchronized long unacknowledgedSendBytes() {
         if (closed) {
             return 0L;
