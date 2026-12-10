@@ -28,7 +28,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
   bool _busy = false;
   bool _refreshOnConnectionChange = false;
   String _status = 'NOT_PREPARED';
-  String _watchStatus = 'WATCH_ACCOUNT_PENDING';
+  String _watchStatus = 'CHECKING';
   String? _watchAttempt;
   String? _keychainStatus;
   String _recoveryStatus = 'CHECKING';
@@ -65,13 +65,14 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     if (!pairChanged && _connected == state.connected) return;
     _pairId = state.pairId;
     _connected = state.connected;
-    if (pairChanged) {
+    if (pairChanged || !state.connected) {
       setState(() {
+        _watchStatus = state.connected ? 'CHECKING' : 'WATCH_NOT_CONNECTED';
         _watchAttempt = null;
         _keychainStatus = null;
       });
     }
-    if (_signedIn && ModalRoute.of(context)?.isCurrent == true) {
+    if (ModalRoute.of(context)?.isCurrent == true) {
       if (_busy) {
         _refreshOnConnectionChange = true;
       } else {
@@ -80,25 +81,33 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     }
   }
 
-  Future<void> _loadSetupStatus() async {
-    // These operations read local pairing and recovery state.
+  Future<void> _loadSetupStatus(bool refresh) async {
+    final pair = _pairId;
+    final connected = _connected;
     final results = await Future.wait([
-      ApplePluginClient.appleAuthentication('appleAuthWatchStatus'),
-      ApplePluginClient.appleAuthentication('appleAuthRecoveryStatus'),
+      ApplePluginClient.appleAuthentication(
+        'appleAuthWatchStatus',
+        refresh ? {'refresh': true} : null,
+      ),
+      if (_signedIn)
+        ApplePluginClient.appleAuthentication('appleAuthRecoveryStatus'),
     ]);
-    if (!mounted) return;
+    if (!mounted || pair != _pairId || connected != _connected) return;
     setState(() {
       _watchStatus = results[0];
-      _recoveryStatus = results[1];
-      if (_watchStatus == 'WATCH_ACCOUNT_SAVED' ||
-          _watchStatus == 'WATCH_ACCOUNT_PENDING' &&
-              _watchAttempt == 'WATCH_NOT_CONNECTED') {
+      if (results.length > 1) _recoveryStatus = results[1];
+      if (_watchSignedIn ||
+          _watchCanRetry && _watchAttempt == 'WATCH_NOT_CONNECTED') {
         _watchAttempt = null;
       }
     });
   }
 
-  Future<void> _send(String method, [Map<String, dynamic>? args]) async {
+  Future<void> _send(
+    String method, [
+    Map<String, dynamic>? args,
+    bool refresh = false,
+  ]) async {
     if (_busy) return;
     final keychainOperation = method == 'appleAuthWatchEnableKeychain';
     final watchOperation = method.startsWith('appleAuthWatchBuddy');
@@ -112,7 +121,8 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
       } else if (watchOperation) {
         if (pair == _pairId) {
           setState(() {
-            if (result == 'WATCH_ACCOUNT_SAVED') {
+            if (result == 'WATCH_ACCOUNT_SAVED' ||
+                result == 'WATCH_ACCOUNT_SIGNED_IN') {
               _watchStatus = result;
               _watchAttempt = null;
             } else {
@@ -128,7 +138,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
           Navigator.of(context).pop(true);
         }
       }
-      if (_signedIn && !widget.signingMode) await _loadSetupStatus();
+      if (!widget.signingMode) await _loadSetupStatus(refresh);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -147,7 +157,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
         setState(() => _busy = false);
         if (_refreshOnConnectionChange) {
           _refreshOnConnectionChange = false;
-          if (_signedIn) unawaited(_send('appleAuthStatus'));
+          unawaited(_send('appleAuthStatus'));
         }
       }
     }
@@ -187,9 +197,19 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     if (mounted) await _send('appleAuthStatus');
   }
 
+  bool get _watchSignedIn =>
+      _watchStatus == 'WATCH_ACCOUNT_SAVED' ||
+      _watchStatus == 'WATCH_ACCOUNT_SIGNED_IN';
+  bool get _watchCanRetry => const {
+    'WATCH_ACCOUNT_SIGNED_OUT',
+    'WATCH_ACCOUNT_UNKNOWN',
+    'WATCH_ACCOUNT_PENDING',
+  }.contains(_watchStatus);
+
   String get _watchMessage {
-    if (_watchStatus == 'WATCH_ACCOUNT_SAVED') return 'Signed in on Watch';
-    if (_watchStatus == 'WATCH_SIGN_IN_IN_PROGRESS' ||
+    if (_watchSignedIn) return 'Signed in on Watch';
+    if (_watchStatus == 'CHECKING' ||
+        _watchStatus == 'WATCH_SIGN_IN_IN_PROGRESS' ||
         _busy &&
             _watchAttempt == null &&
             _watchStatus == 'WATCH_ACCOUNT_PENDING') {
@@ -206,7 +226,9 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
       return 'Apple refused Watch sign-in';
     }
     return switch (_watchAttempt ?? _watchStatus) {
-      'WATCH_ACCOUNT_PENDING' => 'Sign-in pending',
+      'WATCH_ACCOUNT_PENDING' ||
+      'WATCH_ACCOUNT_UNKNOWN' => 'Watch sign-in unknown',
+      'WATCH_ACCOUNT_SIGNED_OUT' => 'Signed out on Watch',
       'WATCH_BUDDY_EXPIRED' => 'Watch authorization expired',
       'WATCH_CONTEXT_UNAVAILABLE' => 'Watch authorization unavailable',
       'WATCH_PASSWORD_SOURCE_UNAVAILABLE' ||
@@ -298,10 +320,12 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     final verify = _status == 'TWO_FACTOR_REQUIRED';
     final ready = _status == 'DEVICE_READY';
     final signedIn = _signedIn;
-    final watchVerify = _watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED';
+    final watchVerify =
+        signedIn &&
+        !_watchSignedIn &&
+        _watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED';
     final watchSaved = _watchStatus == 'WATCH_ACCOUNT_SAVED';
-    final canSignInWatch =
-        !watchSaved && !watchVerify && _watchStatus == 'WATCH_ACCOUNT_PENDING';
+    final canSignInWatch = signedIn && !watchVerify && _watchCanRetry;
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: Text(Strings.of(context).applePluginAccount),
@@ -439,28 +463,30 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
                   ),
                 ],
               ),
-            if (!widget.signingMode && signedIn)
+            if (!widget.signingMode)
               IosListSection(
                 header: 'Apple Account setup',
                 children: [
-                  const IosListTile(
-                    title: 'Android account',
-                    subtitle: 'Signed in on Android',
-                    trailing: Icon(CupertinoIcons.check_mark),
-                  ),
+                  if (signedIn)
+                    const IosListTile(
+                      title: 'Android account',
+                      subtitle: 'Signed in on Android',
+                      trailing: Icon(CupertinoIcons.check_mark),
+                    ),
                   IosListTile(
                     title: 'Watch account',
                     subtitle: _watchMessage,
-                    trailing: watchSaved
+                    trailing: _watchSignedIn
                         ? const Icon(CupertinoIcons.check_mark)
                         : null,
                   ),
-                  IosListTile(
-                    title: 'Find Items',
-                    subtitle: _recoveryMessage,
-                    enabled: !_busy,
-                    onTap: _openRecovery,
-                  ),
+                  if (signedIn)
+                    IosListTile(
+                      title: 'Find Items',
+                      subtitle: _recoveryMessage,
+                      enabled: !_busy,
+                      onTap: _openRecovery,
+                    ),
                   if (canSignInWatch)
                     IosListTile(
                       title: _watchAttempt == null
@@ -504,7 +530,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
                       },
                     ),
                   ],
-                  if (watchSaved)
+                  if (signedIn && watchSaved)
                     IosListTile(
                       title: localized.applePluginEnableKeychain,
                       subtitle: switch (_keychainStatus) {
@@ -518,7 +544,7 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
                   IosListTile(
                     title: 'Refresh setup status',
                     enabled: !_busy,
-                    onTap: () => _send('appleAuthStatus'),
+                    onTap: () => _send('appleAuthStatus', null, true),
                   ),
                 ],
               ),

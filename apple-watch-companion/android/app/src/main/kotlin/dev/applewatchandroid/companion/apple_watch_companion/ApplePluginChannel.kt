@@ -112,6 +112,7 @@ internal class ApplePluginChannel(private val activity: Activity, engine: Flutte
                     "recoveryOption", "installJob", "teamId")) {
                 call.argument<String>(key)?.takeIf { it.length <= 16_384 }?.let { putString(key, it) }
             }
+            if (call.method == "appleAuthWatchStatus") putBoolean("refresh", call.argument<Boolean>("refresh") == true)
             putBoolean("developerModeAcknowledged", call.argument<Boolean>("developerModeAcknowledged") == true)
         }
         val request = Pending(result, data)

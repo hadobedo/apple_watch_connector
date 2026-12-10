@@ -39,7 +39,7 @@ public class NativeAccountIdentityTest {
         char[] master;try(var account=source()){master=NativeIdmsIdentity.masterToken(account);}
         String command=NativeAccountInstallCodec.identity(ID,USER,ALT,master);assertArrayEquals(new char[master.length],master);
         assertFalse(OperationalCommandPolicy.isAllowed(command));byte[] bytes=NativeAccountInstallCodec.payload(command,ID);
-        var root=(Map<?,?>)AppleBinaryPropertyList.decode(bytes);var reader=new NativeAccountSyncCodec.Reader((List<?>)root.get("$objects"));
+        var root=(Map<?,?>)AppleBinaryPropertyList.decode(bytes);var reader=new WatchAccountQuery.Reader((List<?>)root.get("$objects"));
         var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));var payload=reader.dictionary(message.get("pld"));
         assertEquals("new",reader.value(payload.get("cmd")));var account=reader.object(payload.get("acc"),"ACAccount");
         assertEquals("com.apple.account.idms",reader.value(reader.object(account.get("accountType"),"ACAccountType").get("identifier")));
@@ -84,10 +84,10 @@ public class NativeAccountIdentityTest {
         UUID existing=UUID.fromString("00000000-0000-0000-0000-000000000004");
         state.observe(new NativeAccountSyncCodec.Status(ID,true,3,0,0,1,List.of(NativeIdmsIdentity.scope(USER,ALT)),existing),0);
         byte[] updated=state.begin(ID,1000,1,command,bytes);
-        var root=(Map<?,?>)AppleBinaryPropertyList.decode(updated);var reader=new NativeAccountSyncCodec.Reader((List<?>)root.get("$objects"));
+        var root=(Map<?,?>)AppleBinaryPropertyList.decode(updated);var reader=new WatchAccountQuery.Reader((List<?>)root.get("$objects"));
         var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));var data=reader.dictionary(message.get("pld"));
         var account=reader.object(data.get("acc"),"ACAccount");
-        assertEquals("changed",reader.value(data.get("cmd")));assertEquals(existing,NativeAccountSyncCodec.uuid(reader.value(account.get("identifier"))));
+        assertEquals("changed",reader.value(data.get("cmd")));assertEquals(existing,WatchAccountQuery.uuid(reader.value(account.get("identifier"))));
         assertTrue(NativeAccountInstallCodec.isIdentityRefresh(updated));assertFalse(NativeAccountInstallCodec.isIdentityRefresh(bytes));
         assertEquals(NativeIdmsIdentity.scope(USER,ALT),NativeAccountInstallCodec.identityScope(updated));
         assertFalse(OperationalCommandPolicy.isAllowed(NativeAccountInstallCodec.IDENTITY+Base64.getEncoder().encodeToString(updated)));

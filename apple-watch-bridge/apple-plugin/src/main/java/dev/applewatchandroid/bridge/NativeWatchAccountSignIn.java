@@ -80,7 +80,7 @@ final class NativeWatchAccountSignIn implements AutoCloseable {
             answerAnisette(payload);
             return;
         }
-        if (!NativeAccountSyncCodec.TOPIC.equals(topic)) return;
+        if (!WatchAccountQuery.TOPIC.equals(topic)) return;
         long now = android.os.SystemClock.elapsedRealtime();
         try {
             switch (phase) {
@@ -154,7 +154,7 @@ final class NativeWatchAccountSignIn implements AutoCloseable {
 
     private void send(byte[] payload, int priority) {
         try {
-            if (!PluginWatchLink.send(epoch, NativeAccountSyncCodec.TOPIC, IdsSocketPairCodec.COMMAND_DATA,
+            if (!PluginWatchLink.send(epoch, WatchAccountQuery.TOPIC, IdsSocketPairCodec.COMMAND_DATA,
                     -1, null, null, false, 0, priority, payload)) finish("WATCH_NOT_CONNECTED");
         } finally { Arrays.fill(payload, (byte) 0); }
     }

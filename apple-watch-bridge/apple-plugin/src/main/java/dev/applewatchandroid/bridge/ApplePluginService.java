@@ -26,6 +26,7 @@ public final class ApplePluginService extends Service {
             "appleAuthWatchBuddyRequestCode");
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Messenger endpoint = new Messenger(new Handler(Looper.getMainLooper(), this::receive));
+    private final java.util.concurrent.ExecutorService accountReads = java.util.concurrent.Executors.newSingleThreadExecutor();
     private AppleAuthenticationBroker auth;
     private NativeWatchAccountSignIn signIn;
     private final WatchBuddyContextRead buddy = new WatchBuddyContextRead();
@@ -66,7 +67,7 @@ public final class ApplePluginService extends Service {
             } else if (ENROLLMENT.contains(method)) {
                 enrollment(method, args, reply);
             } else switch (method) {
-                case "appleAuthWatchStatus" -> reply.accept(status(watchAccountStatus()));
+                case "appleAuthWatchStatus" -> readAccountStatus(args.getBoolean("refresh"), reply);
                 case "appleAuthWatchEnableKeychain" -> startKeychain(reply);
                 case "getWatchAppInstallStatus" -> reply.accept(installationStatus());
                 case "installWatchApp", "cancelWatchAppInstall" -> reply.accept(install(method, args));
@@ -90,12 +91,39 @@ public final class ApplePluginService extends Service {
         return pair != null && pair.equals(getSharedPreferences("watch_apple_account", MODE_PRIVATE).getString("savedPair", null));
     }
 
-    private String watchAccountStatus() {
-        Bundle link = PluginWatchLink.context();
-        if (savedOnWatch(link.getString("pair"))) return "WATCH_ACCOUNT_SAVED";
-        if (link.getString("epoch") == null) return "WATCH_NOT_CONNECTED";
-        if (checking || signIn.isBusy()) return "WATCH_SIGN_IN_IN_PROGRESS";
-        return "WATCH_ACCOUNT_PENDING";
+    private void readAccountStatus(boolean refresh, Consumer<Bundle> reply) {
+        Bundle scope = PluginWatchLink.context();
+        if (scope.getString("epoch") == null) { reply.accept(status("WATCH_NOT_CONNECTED")); return; }
+        String epoch = scope.getString("epoch");
+        accountReads.execute(() -> {
+            Bundle observed = PluginWatchLink.watchAccountStatus(epoch, refresh);
+            main.post(() -> {
+                if (!epoch.equals(PluginWatchLink.context().getString("epoch"))) {
+                    reply.accept(status("WATCH_NOT_CONNECTED"));
+                    return;
+                }
+                reply.accept(status(accountStatus(observed)));
+            });
+        });
+    }
+
+    private String accountStatus(Bundle link) {
+        boolean saved = savedOnWatch(link.getString("pair"));
+        if (saved) {
+            var preferences = getSharedPreferences("watch_apple_account", MODE_PRIVATE);
+            // Successful installation can follow the account-list preflight in the same epoch.
+            String epoch = link.getString("epoch");
+            if (epoch != null && epoch.equals(preferences.getString("savedEpoch", null))
+                    && preferences.getLong("savedAt", 0) > link.getLong("watchAccountSeen", 0)) return "WATCH_ACCOUNT_SAVED";
+        }
+        if ("SIGNED_IN".equals(link.getString("watchAccountState")))
+            return saved ? "WATCH_ACCOUNT_SAVED" : "WATCH_ACCOUNT_SIGNED_IN";
+        if (signIn.isBusy()) return "WATCH_SIGN_IN_IN_PROGRESS";
+        return "SIGNED_OUT".equals(link.getString("watchAccountState")) ? "WATCH_ACCOUNT_SIGNED_OUT" : "WATCH_ACCOUNT_UNKNOWN";
+    }
+
+    private static boolean signedIn(String status) {
+        return "WATCH_ACCOUNT_SIGNED_IN".equals(status) || "WATCH_ACCOUNT_SAVED".equals(status);
     }
 
     private void startWatchSignIn(String method, Bundle supplied, Consumer<Bundle> reply) {
@@ -104,8 +132,27 @@ public final class ApplePluginService extends Service {
         String pair = context.getString("pair");
         UUID epoch = IdsExtensionFrame.uuid(context.getString("epoch"));
         if (pair == null || epoch == null) { reply.accept(status("WATCH_NOT_CONNECTED")); return; }
+        String cached = accountStatus(context);
+        if (signedIn(cached)) { reply.accept(status(cached)); return; }
         int attempt = ++generation;
         checking = true;
+        Bundle arguments = new Bundle(supplied);
+        readAccountStatus(true, result -> {
+            try {
+                String state = result.getString("status");
+                if (attempt != generation) { reply.accept(status("CANCELLED")); return; }
+                if (signedIn(state) || !epoch.equals(PluginWatchLink.readyEpoch())) {
+                    checking = false;
+                    reply.accept(signedIn(state) ? result : status("WATCH_NOT_CONNECTED"));
+                    return;
+                }
+                continueWatchSignIn(method, arguments, reply, attempt, pair, epoch);
+            } finally { arguments.clear(); }
+        });
+    }
+
+    private void continueWatchSignIn(String method, Bundle supplied, Consumer<Bundle> reply, int attempt,
+            String pair, UUID epoch) {
         String suppliedPassword = supplied.getString("password");
         if (WATCH_BUDDY.contains(method)) {
             Bundle arguments = new Bundle();
@@ -117,6 +164,13 @@ public final class ApplePluginService extends Service {
                     checking = false;
                     arguments.clear();
                     reply.accept(status(scope.getString("status", "WATCH_CONTEXT_UNAVAILABLE")));
+                    return;
+                }
+                String state = accountStatus(PluginWatchLink.context());
+                if (signedIn(state) || !epoch.equals(PluginWatchLink.readyEpoch())) {
+                    checking = false;
+                    arguments.clear();
+                    reply.accept(status(signedIn(state) ? state : "WATCH_NOT_CONNECTED"));
                     return;
                 }
                 arguments.putAll(scope);
@@ -138,6 +192,8 @@ public final class ApplePluginService extends Service {
         if (attempt != generation) { reply.accept(status("CANCELLED")); return; }
         checking = false;
         String outcome = result.getString("status", "WATCH_SETUP_TOKEN_UNAVAILABLE");
+        String state = accountStatus(PluginWatchLink.context());
+        if (signedIn(state)) { reply.accept(status(state)); return; }
         boolean passwordMode = "WATCH_PASSWORD_READY".equals(outcome);
         if (!passwordMode && !"WATCH_SETUP_READY".equals(outcome)) { reply.accept(status(outcome)); return; }
         if (!epoch.equals(PluginWatchLink.readyEpoch()) || !pair.equals(PluginWatchLink.currentPairing())) {
@@ -153,7 +209,8 @@ public final class ApplePluginService extends Service {
             signIn.start(result.getString("watchAccountName"), result.getString("watchAltDsid"), credential,
                     result.getCharArray("watchIdentityToken"), companion, !passwordMode, saved -> {
                         if ("WATCH_ACCOUNT_SAVED".equals(saved))
-                            getSharedPreferences("watch_apple_account", MODE_PRIVATE).edit().putString("savedPair", pair).apply();
+                            getSharedPreferences("watch_apple_account", MODE_PRIVATE).edit().putString("savedPair", pair)
+                                    .putString("savedEpoch", epoch.toString()).putLong("savedAt", System.currentTimeMillis()).apply();
                         reply.accept(status(saved));
                     });
         } catch (IllegalArgumentException invalid) { reply.accept(status("WATCH_SIGN_IN_FIELDS_UNAVAILABLE")); }
@@ -191,7 +248,7 @@ public final class ApplePluginService extends Service {
     }
 
     private void keychainReply(Bundle event) {
-        if (!NativeAccountSyncCodec.TOPIC.equals(event.getString("topic"))) return;
+        if (!WatchAccountQuery.TOPIC.equals(event.getString("topic"))) return;
         if (!keychainEpoch.toString().equals(event.getString("epoch")) || !keychainPair.equals(event.getString("pair"))) {
             finishKeychain("WATCH_NOT_CONNECTED");
             return;
@@ -206,7 +263,7 @@ public final class ApplePluginService extends Service {
 
     private void sendKeychain(byte[] payload) {
         try {
-            if (!PluginWatchLink.send(keychainEpoch, NativeAccountSyncCodec.TOPIC, IdsSocketPairCodec.COMMAND_DATA,
+            if (!PluginWatchLink.send(keychainEpoch, WatchAccountQuery.TOPIC, IdsSocketPairCodec.COMMAND_DATA,
                     -1, null, null, false, 0, NativeKeychainSync.isEnable(payload) ? 1 : 2, payload))
                 finishKeychain("WATCH_NOT_CONNECTED");
         } finally { Arrays.fill(payload, (byte) 0); }
@@ -275,6 +332,7 @@ public final class ApplePluginService extends Service {
 
     @Override public void onDestroy() {
         cancelWatchFlows();
+        accountReads.shutdownNow();
         auth.close();
         super.onDestroy();
     }

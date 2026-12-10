@@ -22,7 +22,7 @@ final class NativeAccountInstallCodec {
         Companion {
             if(device==null || clientInfo==null || clientInfo.isBlank() || clientInfo.length()>4096
                     || clientInfo.chars().anyMatch(c->c<32 || c>126))throw invalid();
-            NativeAccountSyncCodec.uuid(device);
+            WatchAccountQuery.uuid(device);
         }
     }
     private static final class Template { static final byte[] BYTES=template(); }
@@ -88,7 +88,7 @@ final class NativeAccountInstallCodec {
             for(String slot:slots) {
                 int index=original.indexOf(slot);if(index<0 || !(values.get(index) instanceof String value))throw invalid();
                 if(slot.equals(MESSAGE) || slot.equals(ACCOUNT) || slot.equals(DEVICE)) {
-                    UUID id=NativeAccountSyncCodec.uuid(value);
+                    UUID id=WatchAccountQuery.uuid(value);
                     if(slot.equals(MESSAGE) && expectedRequest!=null && !expectedRequest.equals(id))throw invalid();
                 } else if(slot.equals(CLIENT))new Companion(value,UUID.fromString(DEVICE));
                 else if(value.isBlank() || value.length()>(slot.equals(USER)?320:slot.equals(ALT)?1024:slot.equals(MASTER)?60_000:slot.equals(PLT)?32768:16384))throw invalid();
@@ -102,7 +102,7 @@ final class NativeAccountInstallCodec {
     static NativeIdmsIdentity.Scope identityScope(byte[] payload) {
         var root=decode(payload);
         try {
-            var reader=new NativeAccountSyncCodec.Reader(objects(root));
+            var reader=new WatchAccountQuery.Reader(objects(root));
             var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
             var account=reader.object(reader.dictionary(message.get("pld")).get("acc"),"ACAccount");
             return NativeIdmsIdentity.scope((String)reader.value(account.get("username")),
@@ -118,7 +118,7 @@ final class NativeAccountInstallCodec {
             archive=decode(verified);var values=objects(archive);var original=objects(decode(IdentityTemplate.BYTES));
             values.set(original.indexOf(ACCOUNT),identifier.toString().toUpperCase(Locale.ROOT));
             values.set(original.indexOf("new"),"changed");
-            var reader=new NativeAccountSyncCodec.Reader(values);
+            var reader=new WatchAccountQuery.Reader(values);
             var message=reader.dictionary(((Map<?,?>)archive.get("$top")).get("root"));
             var account=reader.object(reader.dictionary(message.get("pld")).get("acc"),"ACAccount");
             for(String key:List.of("dirtyProperties","dirtyAccountProperties","dirtyDataclassProperties")) {
@@ -135,7 +135,7 @@ final class NativeAccountInstallCodec {
     static boolean isIdentityRefresh(byte[] payload) {
         var archive=decode(payload);
         try {
-            var values=objects(archive);var reader=new NativeAccountSyncCodec.Reader(values);
+            var values=objects(archive);var reader=new WatchAccountQuery.Reader(values);
             var message=reader.dictionary(((Map<?,?>)archive.get("$top")).get("root"));
             var body=reader.dictionary(message.get("pld"));
             if(!body.containsKey("cmd") || !"changed".equals(reader.value(body.get("cmd"))))return false;
@@ -167,10 +167,10 @@ final class NativeAccountInstallCodec {
                     || !"NSKeyedArchiver".equals(root.get("$archiver"))
                     || !(root.get("$objects") instanceof List<?> objects) || objects.isEmpty() || objects.size()>4096
                     || !"$null".equals(objects.get(0)) || !(root.get("$top") instanceof Map<?,?> top))throw invalid();
-            var reader=new NativeAccountSyncCodec.Reader(objects);var message=reader.dictionary(top.get("root"));
+            var reader=new WatchAccountQuery.Reader(objects);var message=reader.dictionary(top.get("root"));
             if(!Boolean.TRUE.equals(reader.value(message.get("irp"))) || !Boolean.FALSE.equals(reader.value(message.get("nrp"))))throw invalid();
-            NativeAccountSyncCodec.uuid(reader.value(message.get("idn")));var payload=reader.dictionary(message.get("pld"));
-            UUID request=NativeAccountSyncCodec.uuid(reader.value(payload.get("sid")));
+            WatchAccountQuery.uuid(reader.value(message.get("idn")));var payload=reader.dictionary(message.get("pld"));
+            UUID request=WatchAccountQuery.uuid(reader.value(payload.get("sid")));
             if(!(reader.value(payload.get("suc")) instanceof Boolean success))throw invalid();
             Long code=null;var errors=new ArrayList<ErrorInfo>();
             if(!success && payload.containsKey("err") && reader.value(payload.get("err"))!=null) {
@@ -180,7 +180,7 @@ final class NativeAccountInstallCodec {
             return new Reply(request,success,code,List.copyOf(errors));
         } finally{IdsMessageProtectionIdentity.wipeValues(decoded);}
     }
-    private static void errorMetadata(NativeAccountSyncCodec.Reader reader,Map<?,?> error,List<ErrorInfo> errors) {
+    private static void errorMetadata(WatchAccountQuery.Reader reader,Map<?,?> error,List<ErrorInfo> errors) {
         if(errors.size()>=4)return;
         Object domain=error.containsKey("NSDomain")?reader.value(error.get("NSDomain")):null;
         String safeDomain=domain instanceof String text && Set.of("com.apple.AuthKit","AKAuthenticationError",

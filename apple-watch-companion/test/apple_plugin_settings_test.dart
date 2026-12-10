@@ -65,7 +65,7 @@ void main() {
         'status': switch (call.method) {
           'appleAuthStatus' => 'ANDROID_AUTHENTICATED_WATCH_PENDING',
           'appleAuthWatchStatus' =>
-            connected ? 'WATCH_ACCOUNT_SAVED' : 'WATCH_NOT_CONNECTED',
+            connected ? 'WATCH_ACCOUNT_SIGNED_IN' : 'WATCH_NOT_CONNECTED',
           'appleAuthRecoveryStatus' => 'RECOVERY_DEVICE_REQUIRED',
           _ => fail('Unexpected request'),
         },
@@ -94,6 +94,8 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(find.text('Signed in on Watch'), findsOneWidget);
+    expect(find.text('Sign in on Watch'), findsNothing);
+    expect(find.text('Enable Keychain'), findsNothing);
     const statusReads = [
       'appleAuthStatus',
       'appleAuthWatchStatus',
@@ -107,6 +109,47 @@ void main() {
     bridge.dispose();
     unawaited(events.close());
   });
+
+  testWidgets(
+    'explicit refresh replaces unknown with signed in without starting sign-in',
+    (tester) async {
+      var explicit = false;
+      messenger.setMockMethodCallHandler(platform, (call) async {
+        return {
+          'status': switch (call.method) {
+            'appleAuthStatus' => 'ANDROID_AUTHENTICATED_WATCH_PENDING',
+            'appleAuthRecoveryStatus' => 'RECOVERY_AUTH_REQUIRED',
+            'appleAuthWatchStatus' =>
+              (explicit = call.arguments?['refresh'] == true)
+                  ? 'WATCH_ACCOUNT_SIGNED_IN'
+                  : 'WATCH_ACCOUNT_UNKNOWN',
+            _ => fail('Unexpected request'),
+          },
+        };
+      });
+      await tester.pumpWidget(
+        const CupertinoApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AppleAccountScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(explicit, isFalse);
+      expect(find.text('Watch sign-in unknown'), findsOneWidget);
+      expect(find.text('Sign in on Watch'), findsOneWidget);
+      await tester.tap(find.text('Refresh setup status'));
+      await tester.pumpAndSettle();
+      expect(explicit, isTrue);
+      expect(find.text('Signed in on Watch'), findsOneWidget);
+      expect(find.text('Sign in on Watch'), findsNothing);
+      messenger.setMockMethodCallHandler(
+        platform,
+        (_) async => {'status': 'OK'},
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('keeps a Watch refusal visible during a local status refresh', (
     tester,

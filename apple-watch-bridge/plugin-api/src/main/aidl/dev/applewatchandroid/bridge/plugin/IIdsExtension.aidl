@@ -10,4 +10,5 @@ interface IIdsExtension {
     void unregister(IIdsHandler handler);
     boolean send(String epoch, in Bundle message);
     boolean requestWatchRegistry(String epoch, String requestId);
+    Bundle watchAccountStatus(String epoch, boolean refresh);
 }

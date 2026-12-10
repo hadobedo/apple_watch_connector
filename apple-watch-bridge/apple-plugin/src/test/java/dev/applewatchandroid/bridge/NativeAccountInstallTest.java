@@ -15,7 +15,7 @@ public class NativeAccountInstallTest {
         assertArrayEquals(new char[password.length],password);
         byte[] bytes=NativeAccountInstallCodec.payload(command,ID);
         var root=(Map<?,?>)AppleBinaryPropertyList.decode(bytes);var objects=(List<?>)root.get("$objects");
-        var reader=new NativeAccountSyncCodec.Reader(objects);var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
+        var reader=new WatchAccountQuery.Reader(objects);var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
         // ACRemoteDeviceCommandAddAccount is "new" on both Watch 21S71 and iOS 17.
         // "add-account" serializes but has no dispatcher branch or completion callback.
         var payload=reader.dictionary(message.get("pld"));assertEquals("new",reader.value(payload.get("cmd")));
@@ -59,14 +59,14 @@ public class NativeAccountInstallTest {
         String command=accountCommand(ID,"synthetic@example.invalid",secret.toCharArray());
         byte[] nativePayload = NativeAccountInstallCodec.payload(command, ID);
         Map<?, ?> root;
-        try (var frame = new IdsExtensionFrame(epoch, NativeAccountSyncCodec.TOPIC,
+        try (var frame = new IdsExtensionFrame(epoch, WatchAccountQuery.TOPIC,
                 IdsSocketPairCodec.COMMAND_DATA, -1, ID, null, false, 0, 2, nativePayload);
                 var restored = IdsExtensionFrame.decode(frame.encode())) {
             assertEquals(epoch, restored.epoch());
             assertFalse(restored.toString().contains(secret));
             root = (Map<?, ?>) AppleBinaryPropertyList.decode(restored.payload());
         }
-        var reader=new NativeAccountSyncCodec.Reader((List<?>)root.get("$objects"));
+        var reader=new WatchAccountQuery.Reader((List<?>)root.get("$objects"));
         var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));var payload=reader.dictionary(message.get("pld"));
         var account=reader.object(payload.get("acc"),"ACAccount");var credential=reader.object(account.get("credential"),"ACAccountCredential");
         assertEquals(secret,reader.value(reader.dictionary(credential.get("credentialItems")).get("password")));

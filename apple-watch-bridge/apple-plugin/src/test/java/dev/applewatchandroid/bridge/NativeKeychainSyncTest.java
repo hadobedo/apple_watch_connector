@@ -6,11 +6,18 @@ import static org.junit.Assert.*;
 
 public class NativeKeychainSyncTest {
     private static final String KEYCHAIN="com.apple.Dataclass.KeychainSync";
+    @Test public void authenticatedAppleAccountConfirmsPresence() throws Exception {
+        var request = UUID.randomUUID();
+        var observed = WatchAccountQuery.inspect(status(request, false, false, false));
+        assertEquals(request, observed.id());
+        assertEquals(WatchAccountQuery.State.SIGNED_IN, observed.state());
+    }
+
     @Test public void enableRequiresFreshReadNativeSaveAndAnIndependentConfirmingRead() throws Exception {
         var session=new NativeKeychainSync();UUID request=UUID.randomUUID();byte[] read=session.begin(request,1000,1);
         var queued=session.receive(status(requestId(read),false,true,false),2);
         assertFalse(queued.terminal());assertTrue(NativeKeychainSync.isEnable(queued.outbound()));
-        var update=archive(queued.outbound());var reader=new NativeAccountSyncCodec.Reader(objects(update));
+        var update=archive(queued.outbound());var reader=new WatchAccountQuery.Reader(objects(update));
         var account=reader.object(body(update,reader).get("acc"),"ACAccount");
         assertNull(account.get("credential"));
         var enabled=reader.object(reader.object(account.get("trackedEnabledDataclasses"),"ACMutableTrackedSet").get("_underlyingSet"),"NSMutableSet");
@@ -49,7 +56,7 @@ public class NativeKeychainSyncTest {
         var session=new NativeKeychainSync();UUID request=UUID.randomUUID();var read=session.begin(request,1000,1);
         session.receive(status(requestId(read),false,true,false),2);var next=session.receive(saved(request,true),3);
         var root=archive(status(requestId(next.outbound()),true,true,false));var values=objects(root);
-        var reader=new NativeAccountSyncCodec.Reader(values);
+        var reader=new WatchAccountQuery.Reader(values);
         for(Object ref:reader.array(body(root,reader).get("res"))) {
             var account=reader.object(ref,"ACAccount");
             if(!"com.apple.account.AppleAccount".equals(reader.value(reader.object(account.get("accountType"),"ACAccountType").get("identifier"))))continue;
@@ -62,7 +69,7 @@ public class NativeKeychainSyncTest {
         var refused=session.receive(status(requestId(read),false,false,false),2);
         assertTrue(refused.terminal());assertFalse(refused.success());assertNull(refused.outbound());
         read=session.begin(UUID.randomUUID(),1000,3);
-        var unknown=archive(status(requestId(read),false,true,false));var reader=new NativeAccountSyncCodec.Reader(objects(unknown));
+        var unknown=archive(status(requestId(read),false,true,false));var reader=new WatchAccountQuery.Reader(objects(unknown));
         for(Object ref:reader.array(body(unknown,reader).get("res"))) {
             var account=reader.object(ref,"ACAccount");
             if(account.containsKey("trackedEnabledDataclasses")) {
@@ -86,17 +93,17 @@ public class NativeKeychainSyncTest {
         byte[] update=session.receive(status(requestId(read),false,true,false),2).outbound();
         var root=archive(update);var values=objects(root);int command=values.indexOf("changed");assertTrue(command>=0);values.set(command,"delete");
         assertFalse(NativeKeychainSync.isEnable(AppleBinaryPropertyList.encode(root)));
-        root=archive(update);var reader=new NativeAccountSyncCodec.Reader(objects(root));var account=reader.object(body(root,reader).get("acc"),"ACAccount");
+        root=archive(update);var reader=new WatchAccountQuery.Reader(objects(root));var account=reader.object(body(root,reader).get("acc"),"ACAccount");
         var altered=new LinkedHashMap<Object,Object>(account);altered.put("authenticated",new AppleBinaryPropertyList.Uid(1));
         int ref=(int)((AppleBinaryPropertyList.Uid)body(root,reader).get("acc")).value();objects(root).set(ref,altered);
         assertFalse(NativeKeychainSync.isEnable(AppleBinaryPropertyList.encode(root)));
-        assertFalse(NativeKeychainSync.isEnable(NativeAccountSyncCodec.request(UUID.randomUUID())));
+        assertFalse(NativeKeychainSync.isEnable(WatchAccountQuery.request(UUID.randomUUID())));
         assertFalse(OperationalCommandPolicy.isAllowed(NativeKeychainSync.COMMAND));
         assertFalse(OperationalCommandPolicy.isAllowed(NativeKeychainSync.COMMAND+":other-service"));
     }
     private static byte[] status(UUID request,boolean enabled,boolean provisioned,boolean dropOther) throws Exception {
         var root=archive(new NativeAccountSyncTest().keychainReply("enabled",null,false));var values=objects(root);
-        var reader=new NativeAccountSyncCodec.Reader(values);var payload=body(root,reader);
+        var reader=new WatchAccountQuery.Reader(values);var payload=body(root,reader);
         values.set((int)((AppleBinaryPropertyList.Uid)payload.get("sid")).value(),request.toString().toUpperCase(Locale.ROOT));
         for(Object ref:reader.array(payload.get("res"))) {
             var account=reader.object(ref,"ACAccount");
@@ -118,11 +125,11 @@ public class NativeKeychainSyncTest {
     }
     private static byte[] saved(UUID request,boolean success) throws Exception {
         byte[] raw;try(var in=NativeKeychainSyncTest.class.getResourceAsStream("/accounts/install-"+(success?"success":"failure")+"-ios17-native.bplist")){raw=in.readAllBytes();}
-        var root=archive(raw);var values=objects(root);var reader=new NativeAccountSyncCodec.Reader(values);
+        var root=archive(raw);var values=objects(root);var reader=new WatchAccountQuery.Reader(values);
         values.set((int)((AppleBinaryPropertyList.Uid)body(root,reader).get("sid")).value(),request.toString().toUpperCase(Locale.ROOT));return AppleBinaryPropertyList.encode(root);
     }
-    private static UUID requestId(byte[] bytes){var root=archive(bytes);var reader=new NativeAccountSyncCodec.Reader(objects(root));return NativeAccountSyncCodec.uuid(reader.value(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("idn")));}
-    private static Map<String,Object> body(Map<String,Object> root,NativeAccountSyncCodec.Reader reader){return reader.dictionary(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("pld"));}
+    private static UUID requestId(byte[] bytes){var root=archive(bytes);var reader=new WatchAccountQuery.Reader(objects(root));return WatchAccountQuery.uuid(reader.value(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("idn")));}
+    private static Map<String,Object> body(Map<String,Object> root,WatchAccountQuery.Reader reader){return reader.dictionary(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("pld"));}
     @SuppressWarnings("unchecked") private static Map<String,Object> archive(byte[] bytes){var copy=new LinkedHashMap<String,Object>((Map<String,Object>)AppleBinaryPropertyList.decode(bytes));copy.put("$objects",new ArrayList<>((List<?>)copy.get("$objects")));return copy;}
     @SuppressWarnings("unchecked") private static List<Object> objects(Map<String,Object> root){return (List<Object>)root.get("$objects");}
 }

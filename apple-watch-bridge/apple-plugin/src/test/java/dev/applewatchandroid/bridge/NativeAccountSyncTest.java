@@ -12,6 +12,20 @@ public class NativeAccountSyncTest {
     @Test public void nativeEmptyReplyConfirmsNoAccounts() throws Exception {
         assertEquals(new NativeAccountSyncCodec.Status(ID,true,0,0,0),NativeAccountSyncCodec.response(fixture("empty-reply")));
     }
+    @Test public void presenceRequiresAuthenticatedAppleAccountInACorrelatedNativeReply() throws Exception {
+        var empty = WatchAccountQuery.inspect(fixture("empty-reply"));
+        assertTrue(empty.reply());
+        assertEquals(ID, empty.id());
+        assertEquals(WatchAccountQuery.State.SIGNED_OUT, empty.state());
+        assertEquals(WatchAccountQuery.State.UNKNOWN, WatchAccountQuery.inspect(fixture("mixed-reply")).state());
+        assertEquals(WatchAccountQuery.State.UNKNOWN, WatchAccountQuery.inspect(fixture("install-failure")).state());
+        var request = WatchAccountQuery.inspect(WatchAccountQuery.request(ID));
+        assertTrue(request.fetch());
+        assertFalse(request.reply());
+        assertEquals(ID, request.id());
+        assertThrows(IllegalArgumentException.class, () -> WatchAccountQuery.inspect(new byte[8]));
+    }
+
     @Test public void nativeMixedAccountsDoNotMistakeAppStoreForICloud() throws Exception {
         assertEquals(new NativeAccountSyncCodec.Status(ID,true,2,1,0),NativeAccountSyncCodec.response(fixture("mixed-reply")));
     }
@@ -45,7 +59,7 @@ public class NativeAccountSyncTest {
     byte[] keychainReply(String mode,String trackedClass,boolean duplicate) throws Exception {
         var reply=new LinkedHashMap<Object,Object>((Map<?,?>)AppleBinaryPropertyList.decode(fixture("mixed-reply")));
         var objects=new ArrayList<Object>((List<?>)reply.get("$objects"));reply.put("$objects",objects);
-        var reader=new NativeAccountSyncCodec.Reader(objects);
+        var reader=new WatchAccountQuery.Reader(objects);
         var message=reader.dictionary(((Map<?,?>)reply.get("$top")).get("root"));
         var payload=reader.dictionary(message.get("pld"));
         var accounts=new LinkedHashMap<Object,Object>(reader.object(payload.get("res"),"NSArray","NSMutableArray"));
@@ -81,7 +95,7 @@ public class NativeAccountSyncTest {
     }
     @Test public void requestIsNativeReadOnlyFetchWithNoAccountOrCredentials() throws Exception {
         Object expected=AppleBinaryPropertyList.decode(fixture("fetch-services-request"));
-        Object actual=AppleBinaryPropertyList.decode(NativeAccountSyncCodec.request(ID));
+        Object actual=AppleBinaryPropertyList.decode(WatchAccountQuery.request(ID));
         assertEquals(resolve(expected),resolve(actual));
         assertFalse(NativeAccountSyncCodec.COMMAND.contains(":"));
     }
@@ -99,7 +113,7 @@ public class NativeAccountSyncTest {
         return value;
     }
     @Test public void requestCannotMasqueradeAsAnAccountStatusReply() {
-        assertThrows(IllegalArgumentException.class,()->NativeAccountSyncCodec.response(NativeAccountSyncCodec.request(ID)));
+        assertThrows(IllegalArgumentException.class,()->NativeAccountSyncCodec.response(WatchAccountQuery.request(ID)));
         assertThrows(IllegalArgumentException.class,()->NativeAccountSyncCodec.response(new byte[256*1024+1]));
     }
     @Test public void replyMustMatchPendingReadAndCannotReplayAcrossEpoch() throws Exception {

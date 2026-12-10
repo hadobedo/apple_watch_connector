@@ -61,7 +61,7 @@ public final class PluginWatchLink extends Application {
                                         })
                                     connected.register(topic, IdsExtension.DICTIONARY, -1, handler);
                                 connected.register(NativeFindMyCompanionCodec.TOPIC, IdsExtension.DATA, -1, handler);
-                                connected.register(NativeAccountSyncCodec.TOPIC, IdsExtension.DATA, -1, handler);
+                                connected.register(WatchAccountQuery.TOPIC, IdsExtension.DATA, -1, handler);
                                 connected.register(NanoRegistryPropertyCodec.CLASS_C_SERVICE, IdsExtension.PROTOBUF,
                                         NanoRegistryPropertyCodec.TYPE_PROPERTIES_CHANGED, handler);
                                 connected.register(NanoRegistryPropertyCodec.CLASS_C_SERVICE, IdsExtension.PROTOBUF,
@@ -84,6 +84,15 @@ public final class PluginWatchLink extends Application {
         IIdsExtension link = instance == null ? null : instance.bridge;
         if (link != null) try { return link.pairingContext(); }
         catch (RemoteException | SecurityException unavailable) { }
+        return Bundle.EMPTY;
+    }
+
+    static Bundle watchAccountStatus(String epoch, boolean refresh) {
+        IIdsExtension link = instance == null ? null : instance.bridge;
+        if (link != null && epoch != null) try {
+            Bundle result = link.watchAccountStatus(epoch, refresh);
+            if (result != null) return result;
+        } catch (RemoteException | SecurityException unavailable) { }
         return Bundle.EMPTY;
     }
 

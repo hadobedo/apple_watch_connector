@@ -25,7 +25,7 @@ final class NativeKeychainSync {
         if(request==null || expires<=now || expires-now>60_000 || pending!=null && now<deadline)
             throw new IllegalStateException("Watch Keychain sync unavailable");
         reset();this.request=request;deadline=expires;pending=UUID.randomUUID();phase=Phase.READ;
-        return NativeAccountSyncCodec.request(pending);
+        return WatchAccountQuery.request(pending);
     }
     Result receive(byte[] bytes,long now) {
         if(pending==null)return null;
@@ -35,7 +35,7 @@ final class NativeKeychainSync {
         if(!reply.success())return finish(false,"native-refused");
         if(phase==Phase.WRITE) {
             pending=UUID.randomUUID();phase=Phase.VERIFY;
-            return new Result(request,false,false,"confirming",NativeAccountSyncCodec.request(pending));
+            return new Result(request,false,false,"confirming",WatchAccountQuery.request(pending));
         }
         Snapshot current;
         try {current=snapshot(bytes);}catch(IllegalArgumentException unavailable){return finish(false,"state-unavailable");}
@@ -61,12 +61,12 @@ final class NativeKeychainSync {
                 || status.keychainSyncEnabled()==null || status.keychainSyncProvisioned()==null)throw invalid();
         var root=decode(bytes);
         try {
-            var reader=new NativeAccountSyncCodec.Reader(objects(root));
+            var reader=new WatchAccountQuery.Reader(objects(root));
             var body=reader.dictionary(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("pld"));
             for(Object ref:reader.array(body.get("res"))) {
                 var account=reader.object(ref,"ACAccount");
                 if(!"com.apple.account.AppleAccount".equals(reader.value(reader.object(account.get("accountType"),"ACAccountType").get("identifier"))))continue;
-                UUID id=NativeAccountSyncCodec.uuid(reader.value(account.get("identifier")));
+                UUID id=WatchAccountQuery.uuid(reader.value(account.get("identifier")));
                 Object name=reader.value(account.get("username"));
                 if(!(name instanceof String username) || username.isBlank() || username.length()>320 || username.chars().anyMatch(c->c<32))throw invalid();
                 return new Snapshot(id,username,dataclasses(reader,account.get("trackedEnabledDataclasses")),dataclasses(reader,account.get("trackedProvisionedDataclasses")));
@@ -74,7 +74,7 @@ final class NativeKeychainSync {
             throw invalid();
         } finally {IdsMessageProtectionIdentity.wipeValues(root);}
     }
-    private static Set<String> dataclasses(NativeAccountSyncCodec.Reader reader,Object reference) {
+    private static Set<String> dataclasses(WatchAccountQuery.Reader reader,Object reference) {
         var set=reader.object(reader.object(reference,"ACTrackedSet","ACMutableTrackedSet").get("_underlyingSet"),"NSSet","NSMutableSet");
         if(!(set.get("NS.objects") instanceof List<?> values) || values.size()>64)throw invalid();
         var names=new LinkedHashSet<String>();
@@ -113,7 +113,7 @@ final class NativeKeychainSync {
             for(String placeholder:List.of(MESSAGE,ACCOUNT,USER)) {
                 int index=expected.indexOf(placeholder);Object value=values.get(index);
                 if(!(value instanceof String text))return false;
-                if(!USER.equals(placeholder))NativeAccountSyncCodec.uuid(text);
+                if(!USER.equals(placeholder))WatchAccountQuery.uuid(text);
                 else if(text.isBlank() || text.length()>320 || text.chars().anyMatch(c->c<32))return false;
                 values.set(index,placeholder);
             }
@@ -122,7 +122,7 @@ final class NativeKeychainSync {
         finally {IdsMessageProtectionIdentity.wipeValues(root);}
     }
     private static int underlying(Map<String,Object> root) {
-        var reader=new NativeAccountSyncCodec.Reader(objects(root));
+        var reader=new WatchAccountQuery.Reader(objects(root));
         var body=reader.dictionary(reader.dictionary(((Map<?,?>)root.get("$top")).get("root")).get("pld"));
         var account=reader.object(body.get("acc"),"ACAccount");
         var tracked=reader.object(account.get("trackedEnabledDataclasses"),"ACTrackedSet","ACMutableTrackedSet");

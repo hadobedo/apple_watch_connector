@@ -9,7 +9,7 @@ final class NativeAccountSyncSession {
     byte[] begin(UUID request,long expires,long now) {
         if(request==null || expires<=now || expires-now>60_000 || pending!=null && now<deadline)
             throw new IllegalArgumentException("Account status read unavailable");
-        byte[] payload=NativeAccountSyncCodec.request(request);
+        byte[] payload=WatchAccountQuery.request(request);
         pending=request;deadline=expires;return payload;
     }
     NativeAccountSyncCodec.Status receive(byte[] payload,long now) {

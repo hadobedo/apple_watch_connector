@@ -28,6 +28,7 @@ public final class IdsExtensionService extends Service {
             "com.apple.private.alloy.anisette", "com.apple.private.alloy.fmd.local", SECURE_DICTIONARY);
     private static final Set<String> DATA = Set.of(
             "com.apple.private.alloy.accountssync", "com.apple.private.alloy.fmd.local");
+    private WatchAccountMonitor accounts;
     private final Map<IBinder, Registration> registrations = new HashMap<>();
 
     static boolean requiresMessageProtection(String topic) { return SECURE_DICTIONARY.equals(topic); }
@@ -57,7 +58,9 @@ public final class IdsExtensionService extends Service {
 
         @Override public Bundle pairingContext() {
             authorize();
-            return OperationalWatchService.extensionContext();
+            var context = OperationalWatchService.extensionContext();
+            accounts.addCached(context);
+            return context;
         }
 
         @Override public boolean register(String topic, int command, int type, IIdsHandler handler) {
@@ -84,10 +87,16 @@ public final class IdsExtensionService extends Service {
                 synchronized (IdsExtensionService.this) {
                     if (!allows(frame.topic(), frame.command(), frame.type(), true) || !topics().contains(frame.topic())) return false;
                 }
+                if (WatchAccountQuery.TOPIC.equals(frame.topic())) accounts.trackPlugin(frame);
                 return OperationalWatchService.sendExtension(IdsExtensionFrame.SEND, frame);
             } catch (IllegalArgumentException | android.os.BadParcelableException invalid) {
                 return false;
             }
+        }
+
+        @Override public Bundle watchAccountStatus(String epoch, boolean refresh) {
+            authorize();
+            return accounts.read(epoch, refresh);
         }
 
         @Override public boolean requestWatchRegistry(String epoch, String requestId) {
@@ -103,6 +112,8 @@ public final class IdsExtensionService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        accounts = new WatchAccountMonitor(getSharedPreferences("watch_account_observation", MODE_PRIVATE),
+                android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, -1));
         active = this;
     }
 
@@ -173,6 +184,7 @@ public final class IdsExtensionService extends Service {
     private synchronized void dispatch(IdsExtensionFrame frame) {
         Bundle context = OperationalWatchService.extensionContext();
         if (!frame.epoch().toString().equals(context.getString("epoch"))) return;
+        if (WatchAccountQuery.TOPIC.equals(frame.topic()) && !accounts.receive(frame, context.getString("pair"))) return;
         Selector selector = new Selector(frame.topic(), frame.command(), frame.type());
         for (Registration registration : registrations.values()) {
             if (!registration.selectors().contains(selector)) continue;

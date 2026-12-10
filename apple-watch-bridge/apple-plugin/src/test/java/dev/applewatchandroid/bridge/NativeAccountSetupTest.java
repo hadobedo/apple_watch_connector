@@ -14,7 +14,7 @@ public class NativeAccountSetupTest {
         char[] token="synthetic-issued-plt".toCharArray();String command=setup(token);assertArrayEquals(new char[token.length],token);
         assertFalse(OperationalCommandPolicy.isAllowed(command));
         var root=(Map<?,?>)AppleBinaryPropertyList.decode(NativeAccountInstallCodec.payload(command,ID));var objects=(List<?>)root.get("$objects");
-        var reader=new NativeAccountSyncCodec.Reader(objects);var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
+        var reader=new WatchAccountQuery.Reader(objects);var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
         var payload=reader.dictionary(message.get("pld"));assertEquals("new",reader.value(payload.get("cmd")));
         var account=reader.object(payload.get("acc"),"ACAccount");assertEquals(false,reader.value(account.get("authenticated")));
         assertFalse(account.containsKey("credential"));
@@ -40,7 +40,7 @@ public class NativeAccountSetupTest {
         for(String command:List.of(NativeAccountInstallCodec.setup(ID,"synthetic@example.invalid","synthetic-alt-dsid","synthetic-plt".toCharArray(),companion),
                 NativeAccountInstallCodec.command(ID,"synthetic@example.invalid","synthetic-password".toCharArray(),companion))) {
             var root=(Map<?,?>)AppleBinaryPropertyList.decode(NativeAccountInstallCodec.payload(command,ID));
-            var reader=new NativeAccountSyncCodec.Reader((List<?>)root.get("$objects"));
+            var reader=new WatchAccountQuery.Reader((List<?>)root.get("$objects"));
             var message=reader.dictionary(((Map<?,?>)root.get("$top")).get("root"));
             var options=reader.dictionary(reader.dictionary(message.get("pld")).get("opt"));
             assertEquals(provider,reader.value(options.get("AASaveOptionCompanionDeviceUDID")));
