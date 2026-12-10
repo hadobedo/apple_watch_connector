@@ -177,7 +177,7 @@ final class IdsModernSessionCoordinator
 
     /**
      * Every control session, including one created lazily by an early data
-     * Setup or peer bytes, must Hello with the selected
+     * Setup or peer bytes, must Hello with the selected (possibly pinned)
      * companion profile, not the class default.
      */
     IdsControlChannelSession newControlSession() {

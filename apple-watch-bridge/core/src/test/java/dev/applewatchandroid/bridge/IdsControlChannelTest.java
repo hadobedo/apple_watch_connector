@@ -49,7 +49,7 @@ public final class IdsControlChannelTest {
         public void controlResetKeepsTheSessionAndAllowsAFreshHello() {
             var session = IdsControlChannelSession.createDefaultPaired(new SecureRandom(),
                     "01234567-89ab-cdef-0123-456789abcdef", true, IdsServiceMapState.APPLE_FIRST_STREAM_ID)
-                    .useProfile(CompanionProtocolProfile.IOS_LEGACY_S3);
+                    .useProfile(CompanionProtocolProfile.IOS_17_1_1);
             session.startHello();
             assertTrue(session.localHelloSent());
             session.resetConnection();

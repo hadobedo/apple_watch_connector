@@ -75,6 +75,10 @@ public final class PairingSessionRecord {
     static final int FIELD_SMP_SECURITY_PARAMS = 47;
     /** Optional bounded (<= 2048 bytes) strategy-specific extension payload. */
     static final int FIELD_STRATEGY_EXTENSION = 48;
+    /** Optional uint8 {@link CompanionProtocolProfile} wire ID pinned for this pair; absent = runtime selection. */
+    static final int FIELD_COMPANION_PROFILE = 49;
+    /** Optional {@link LegacyNetworkRelayClassAKeys} for Strategy 3 pairs that exchanged 0xC4ED keys. */
+    static final int FIELD_LEGACY_CLASS_A_KEYS = 50;
 
     static final int MAX_TEXT_BYTES = 1024;
 
@@ -178,6 +182,10 @@ public final class PairingSessionRecord {
     int smpEdiv;
     byte[] smpRand;
     byte[] strategyExtension;
+    CompanionProtocolProfile pinnedCompanionProfile;
+    byte[] legacyClassAKeys;
+    /** Transient: set by the codec when this record was read from the watchOS 10 fork layout. */
+    boolean migratedFromForkLegacyLayout;
 
     PairingSessionRecord(
             byte[] generationUuid,
@@ -547,6 +555,27 @@ public final class PairingSessionRecord {
         return PairingSessionRecordCodec.cloneOrNull(strategyExtension);
     }
 
+    /** Companion profile this pair was set up with, or {@code null} to select one at runtime. */
+    CompanionProtocolProfile pinnedCompanionProfile() {
+        requireLive();
+        return pinnedCompanionProfile;
+    }
+
+    boolean hasLegacyClassAKeys() {
+        requireLive();
+        return legacyClassAKeys != null;
+    }
+
+    byte[] legacyClassAKeys() {
+        requireLive();
+        return PairingSessionRecordCodec.cloneOrNull(legacyClassAKeys);
+    }
+
+    boolean migratedFromForkLegacyLayout() {
+        requireLive();
+        return migratedFromForkLegacyLayout;
+    }
+
     public boolean isLegacyStrategy() {
         requireLive();
         return pairingStrategy.isExperimental();
@@ -708,6 +737,8 @@ public final class PairingSessionRecord {
                 false);
         next.observedSetupEvidence =
                 observedSetupEvidence || targetState.wireValue() >= DurableState.ACTIVATION_CONFIRMED.wireValue();
+        next.pinnedCompanionProfile = pinnedCompanionProfile;
+        next.legacyClassAKeys = PairingSessionRecordCodec.cloneOrNull(legacyClassAKeys);
         boolean hasPeerKeys = false;
         if (updatedStrategyExtension != null
                 && targetState.wireValue() >= DurableState.IDS_CONTROL_READY.wireValue()) {
@@ -1443,6 +1474,7 @@ public final class PairingSessionRecord {
         PairingSessionRecordCodec.wipe(peerSpsMetadata);
         PairingSessionRecordCodec.wipe(smpRand);
         PairingSessionRecordCodec.wipe(strategyExtension);
+        PairingSessionRecordCodec.wipe(legacyClassAKeys);
         destroyed = true;
     }
 
@@ -1537,6 +1569,8 @@ public final class PairingSessionRecord {
         copied.idsDeviceInfoExchanged = idsDeviceInfoExchanged
                 && newState.wireValue() >= DurableState.IDS_CONTROL_READY.wireValue();
         copied.peerSpsMetadata = PairingSessionRecordCodec.cloneOrNull(peerSpsMetadata);
+        copied.pinnedCompanionProfile = pinnedCompanionProfile;
+        copied.legacyClassAKeys = PairingSessionRecordCodec.cloneOrNull(legacyClassAKeys);
         if (newState.wireValue() >= DurableState.IDS_CONTROL_READY.wireValue()) {
             copied.observedPeerMaximum = observedPeerMaximum;
             copied.observedPeerBuild = observedPeerBuild;

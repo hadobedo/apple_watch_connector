@@ -225,7 +225,14 @@ final class PairedWatchReconnectFlow {
 
         session.negotiateLeLinkParameters(session.connectionHandle);
 
-        byte[] versionPduTx = isDirectIpsecLegacyS3
+        // Pairs set up by the watchOS 10 fork (pinned iOS 17.1.1 identity) reconnect
+        // with that fork's proven BT_CL sequence on Watch5,10 / 21S71: VERSION with the
+        // Watch feature word, then REMOTE_SERVICES naming terminusLink only. No
+        // companion SERVICE_ADDED burst and no pipe-capability exchange.
+        boolean watchOs10ForkSequence = isDirectIpsecLegacyS3
+                && session.activePairingSessionRecord.pinnedCompanionProfile()
+                        == CompanionProtocolProfile.IOS_17_1_1;
+        byte[] versionPduTx = isDirectIpsecLegacyS3 && !watchOs10ForkSequence
                 ? HciCodec.buildBtClVersionPdu(HciCodec.APPLE_IOS_BT_CL_FEATURES)
                 : HciCodec.buildBtClVersionPdu();
         try {
@@ -251,7 +258,7 @@ final class PairedWatchReconnectFlow {
                 peerVersion.version,
                 peerVersion.features));
 
-        if (isDirectIpsecLegacyS3) {
+        if (isDirectIpsecLegacyS3 && !watchOs10ForkSequence) {
             announceCompanionServices(peerVersion.version, peerVersion.features);
             byte[] pipeCapPdu = HciCodec.buildPipeCapabilityExchangePdu(
                     peerVersion.version,
@@ -267,7 +274,19 @@ final class PairedWatchReconnectFlow {
         }
 
         HciCodec.BtClPdu commonPdu;
-        if (isDirectIpsecLegacyS3) {
+        if (watchOs10ForkSequence) {
+            byte[] remoteServicesPdu = HciCodec.buildRemoteServicesPdu(
+                    peerVersion.version,
+                    peerVersion.features,
+                    List.of(HciCodec.terminusLinkService()));
+            commonPdu = sendAndAwaitCommonServices(
+                    peerVersion.version,
+                    peerVersion.features,
+                    remoteServicesPdu,
+                    "BT_CL REMOTE_SERVICES com.apple.terminusLink (watchOS 10 fork sequence)",
+                    ProtocolHost.BT_CL_TIMEOUT_MS,
+                    true);
+        } else if (isDirectIpsecLegacyS3) {
             // The capture shows terminusLink about 1.5 s after the other registrations.
             logCommonServiceReplies(peerVersion.version, peerVersion.features, 1_500L);
             // Encrypted Watch5,11 post-pair links in iOS 24A435 register terminusLink via

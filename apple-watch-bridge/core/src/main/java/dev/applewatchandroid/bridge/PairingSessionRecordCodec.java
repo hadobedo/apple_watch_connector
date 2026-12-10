@@ -81,7 +81,8 @@ final class PairingSessionRecordCodec {
         NrLinkBluetoothPrelude.LocalRole role =
                 roleFromCode(roleCode);
         int flags = header.get() & 0xff;
-        if ((flags & ~PairingSessionRecord.KNOWN_FLAGS) != 0) {
+        if ((flags & ~(PairingSessionRecord.KNOWN_FLAGS
+                | WatchOs10ForkRecordMigration.FORK_FLAG_LEGACY_KEYS_ACKNOWLEDGED)) != 0) {
             throw new IllegalArgumentException(
                     "Pairing session record flags are invalid");
         }
@@ -120,6 +121,14 @@ final class PairingSessionRecordCodec {
             if (header.position() != digestOffset) {
                 throw new IllegalArgumentException(
                         "Pairing session record has trailing payload bytes");
+            }
+            boolean migratedForkLayout = WatchOs10ForkRecordMigration.isForkLegacyLayout(fields, flags);
+            if (migratedForkLayout) {
+                flags = WatchOs10ForkRecordMigration.migrate(fields, flags);
+            }
+            if ((flags & ~PairingSessionRecord.KNOWN_FLAGS) != 0) {
+                throw new IllegalArgumentException(
+                        "Pairing session record flags are invalid");
             }
 
             PairingStrategyId strategy = PairingStrategyId.NETWORK_RELAY_S4;
@@ -267,6 +276,16 @@ final class PairingSessionRecordCodec {
                     decoded.observedPeerMaximum = (maximum[0] & 255) << 8 | maximum[1] & 255;
                 }
                 decoded.observedPeerBuild = decodeOptionalText(fields, PairingSessionRecord.FIELD_OBSERVED_PEER_BUILD, "observed Watch build");
+                byte[] profileField = fields.get(PairingSessionRecord.FIELD_COMPANION_PROFILE);
+                if (profileField != null) {
+                    int wireId = parseU8(profileField, "companion profile");
+                    decoded.pinnedCompanionProfile = CompanionProtocolProfile.fromWireId(wireId);
+                    if (decoded.pinnedCompanionProfile == null) {
+                        throw new IllegalArgumentException("Unsupported companion profile wire ID: " + wireId);
+                    }
+                }
+                decoded.legacyClassAKeys = cloneOrNull(fields.get(PairingSessionRecord.FIELD_LEGACY_CLASS_A_KEYS));
+                decoded.migratedFromForkLegacyLayout = migratedForkLayout;
                 validate(decoded);
                 return decoded;
             } catch (RuntimeException error) {
@@ -470,6 +489,11 @@ final class PairingSessionRecordCodec {
             }
         }
         addOptional(fields, PairingSessionRecord.FIELD_STRATEGY_EXTENSION, record.strategyExtension);
+        if (record.pinnedCompanionProfile != null) {
+            fields.add(new Field(PairingSessionRecord.FIELD_COMPANION_PROFILE,
+                    new byte[]{(byte) record.pinnedCompanionProfile.wireId}));
+        }
+        addOptional(fields, PairingSessionRecord.FIELD_LEGACY_CLASS_A_KEYS, record.legacyClassAKeys);
         return fields;
     }
 
@@ -513,6 +537,12 @@ final class PairingSessionRecordCodec {
             throw new IllegalArgumentException("Pairing session strategy extension exceeds max bound");
         }
         boolean legacyStrategy = record.pairingStrategy.isExperimental();
+        if (record.legacyClassAKeys != null) {
+            if (record.pairingStrategy != PairingStrategyId.DIRECT_IPSEC_S3) {
+                throw new IllegalArgumentException("Legacy Class-A keys require a Strategy 3 pairing");
+            }
+            LegacyNetworkRelayClassAKeys.validate(record.legacyClassAKeys);
+        }
         if (record.state == null
                 || record.transitionCounter < 1
                 || (!legacyStrategy && !record.modernPairing)
@@ -921,7 +951,9 @@ final class PairingSessionRecordCodec {
                 || type == PairingSessionRecord.FIELD_PAIRING_STRATEGY
                 || type == PairingSessionRecord.FIELD_IDS_LINK_KIND
                 || type == PairingSessionRecord.FIELD_SMP_SECURITY_PARAMS
-                || type == PairingSessionRecord.FIELD_STRATEGY_EXTENSION;
+                || type == PairingSessionRecord.FIELD_STRATEGY_EXTENSION
+                || type == PairingSessionRecord.FIELD_COMPANION_PROFILE
+                || type == PairingSessionRecord.FIELD_LEGACY_CLASS_A_KEYS;
     }
 
     static int roleCode(

@@ -34,6 +34,8 @@ final class AppleNetworkRelayPairingMaterial {
                     + RAW_KEY_LENGTH * 2
                     + RAW_KEY_LENGTH * 4
                     + RAW_KEY_LENGTH * 4;
+    /** One data class: private Ed25519, public Ed25519, private X25519, public X25519. */
+    static final int DATA_CLASS_PRIVATE_SNAPSHOT_LENGTH = RAW_KEY_LENGTH * 4;
 
     private static final int NRTLV_PUBLIC_ED25519 = 1;
     private static final int NRTLV_PUBLIC_X25519 = 2;
@@ -266,6 +268,28 @@ final class AppleNetworkRelayPairingMaterial {
     byte[] classCPublicKeysLegacyPayload() {
         requireLive();
         return classC.legacyPublicKeysPayload();
+    }
+
+    /**
+     * Validates one data-class private snapshot in {@link DataClassMaterial} snapshot order
+     * (both key pairs must match), without retaining it.
+     */
+    static void validateDataClassPrivateSnapshot(byte[] snapshot) {
+        if (snapshot == null || snapshot.length != DATA_CLASS_PRIVATE_SNAPSHOT_LENGTH) {
+            throw new IllegalArgumentException("Data-class private snapshot has an invalid length");
+        }
+        byte[] privateEd = slice(snapshot, 0, RAW_KEY_LENGTH);
+        byte[] publicEd = slice(snapshot, RAW_KEY_LENGTH, RAW_KEY_LENGTH);
+        byte[] privateX = slice(snapshot, RAW_KEY_LENGTH * 2, RAW_KEY_LENGTH);
+        byte[] publicX = slice(snapshot, RAW_KEY_LENGTH * 3, RAW_KEY_LENGTH);
+        try {
+            DataClassMaterial.restore(privateEd, publicEd, privateX, publicX).destroy();
+        } finally {
+            wipe(privateEd);
+            wipe(publicEd);
+            wipe(privateX);
+            wipe(publicX);
+        }
     }
 
     static byte[] generateLegacyPublicKeysPayload(

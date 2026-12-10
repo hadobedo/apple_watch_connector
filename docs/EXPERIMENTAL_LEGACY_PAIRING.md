@@ -72,6 +72,11 @@ Implemented across `LegacyOobkIkeHandshake`, `LegacyS3PipeSession`, `LegacyTermi
    - On `ids-control-channel` simultaneous open (`IdsServiceConnectorCoordinator.yieldSimultaneousOpen`), the companion uses the smallest valid UUID prefix (`00 00 00 01`) so the Watch's connection wins.
    - `CompanionProtocolProfile.IOS_LEGACY_S3` (`minimum=17`, `maximum=26`, `serviceMinimum=17`) handles legacy `pairingVersion` values (`17..21`).
    - `AppleWatchInitialSetupIdsAdapter` sends the phone NanoRegistry property snapshot on Check ACK even if Watch properties arrived first (`!snapshotSent`).
+4. **Pinned companion profile and watchOS 10 fork records:**
+   - A record may pin its `CompanionProtocolProfile` (AWP2 TLV 49, uint8 wire ID). `HalTransportSession.companionProfile()` uses a pinned profile before runtime selection; `forPeerMaximum()` is unchanged.
+   - `CompanionProtocolProfile.IOS_17_1_1` (iOS 17.1.1 `21B91`, `iPhone14,2` / `D63AP` / `0x8110`, window `1..21`, service minimum 17) is never chosen at runtime. It exists for pairs set up against that identity.
+   - `WatchOs10ForkRecordMigration` reads Strategy 3 records written by the watchOS 10 fork (Bridge 0.2.4xx–0.2.76x, `Watch5,10` / `21S71`). That layout used TLV 43 for the Watch's 64-byte Class-A keys (`0xC4ED`), header flag bit 6 for "keys acknowledged", and a TLV 10 snapshot with a trailing 128-byte local Class-A key pair. It is only recognized when all of these markers agree and no TLV 44–50 is present. It loads as `DIRECT_IPSEC_S3` / `DIRECT_IPSEC_OOBK`, pinned to `IOS_17_1_1`, with the Class-A material moved to TLV 50 (`LegacyNetworkRelayClassAKeys`). All other fields are unchanged, and the next persist writes the current layout.
+   - The reference `Watch5,10` opens only Class-D and Class-C SAs on reconnect. The Class-A keys are kept because they cannot be re-derived; nothing uses them yet.
 
 ---
 

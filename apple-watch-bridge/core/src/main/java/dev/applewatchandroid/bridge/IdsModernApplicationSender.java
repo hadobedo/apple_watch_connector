@@ -108,7 +108,8 @@ final class IdsModernApplicationSender {
      */
     IdsModernSessionCoordinator.MessageMetadata classCRequestMetadata(
             NanoRegistryPropertyCodec.ApplicationMessage message) {
-        if (message instanceof NanoRegistryPropertyCodec.PropertyRequest) {
+        if (message instanceof NanoRegistryPropertyCodec.PropertyRequest
+                && !coord.profile.nanoRegistrySelfCorrelatesReplies()) {
             return coord.applicationMessages.nextRequestExpectingPeerResponse();
         }
         return coord.applicationMessages.nextOneWay();
@@ -402,7 +403,8 @@ final class IdsModernApplicationSender {
             SysdiagnoseCollection.requireDiagnosticRequest(protobufType, payload);
         }
         boolean nanoRegistryRequest = (NanoRegistryPropertyCodec.CLASS_C_SERVICE.equals(topic)
-                && protobufType == NanoRegistryPropertyCodec.TYPE_PROPERTY_REQUEST)
+                && protobufType == NanoRegistryPropertyCodec.TYPE_PROPERTY_REQUEST
+                && !coord.profile.nanoRegistrySelfCorrelatesReplies())
                 || (NanoRegistryPropertyCodec.CLASS_D_SERVICE.equals(topic)
                 && protobufType == NanoRegistryClassDCodec.TYPE_PING);
         boolean clockIntent = NativeTimerIntentCodec.TOPIC.equals(topic)

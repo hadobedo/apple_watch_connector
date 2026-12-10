@@ -498,4 +498,40 @@ public final class CompanionProfileTest {
                                     978_307_201_250L),
                     0);
         }
+
+    @Test public void ios17ProfileIsOnlyUsedWhenPinnedAndDescribesTheWatchOs10Phone() {
+        // Runtime selection is unchanged: 17..21 still maps to the upstream legacy S3 profile.
+        for (int peer = 17; peer <= 21; peer++) {
+            assertEquals(CompanionProtocolProfile.IOS_LEGACY_S3, CompanionProtocolProfile.forPeerMaximum(peer));
+        }
+        var seen = new java.util.HashSet<Integer>();
+        for (var profile : CompanionProtocolProfile.values()) {
+            assertTrue("unique wire id", seen.add(profile.wireId));
+            assertEquals(profile, CompanionProtocolProfile.fromWireId(profile.wireId));
+        }
+        assertNull(CompanionProtocolProfile.fromWireId(0));
+        for (var upstream : new CompanionProtocolProfile[]{CompanionProtocolProfile.IOS_LEGACY_S3,
+                CompanionProtocolProfile.IOS_26_6, CompanionProtocolProfile.IOS_27_0_1}) {
+            assertEquals(IosCompanionProfile26_6.MODEL, upstream.model);
+            assertEquals(IosCompanionProfile26_6.HW_MODEL_STRING, upstream.hwModel);
+            assertEquals(IosCompanionProfile26_6.CHIP_ID, upstream.chipId);
+            assertEquals(IosCompanionProfile26_6.MARKETING_PRODUCT_NAME, upstream.marketingName);
+        }
+        var profile = CompanionProtocolProfile.IOS_17_1_1;
+        assertTrue(profile.accepts(21));
+        assertFalse(profile.accepts(22));
+        UUID instance = UUID.randomUUID(), device = UUID.randomUUID();
+        var hello = profile.hello(instance, device, true);
+        try {
+            assertEquals("17.1.1", hello.productVersion);
+            assertEquals("21B91", hello.productBuildVersion);
+            assertEquals("iPhone14,2", hello.model);
+            assertEquals(21, hello.pairingProtocolVersion);
+            assertEquals(1, hello.minCompatibilityVersion);
+            assertEquals(21, hello.maxCompatibilityVersion);
+            assertEquals(17, hello.serviceMinCompatibilityVersion);
+        } finally { hello.destroy(); }
+        assertEquals("21B91", profile.idsPrivateDeviceData(device.toString()).get("pb"));
+        assertEquals(345, profile.capabilities().length);
+    }
 }

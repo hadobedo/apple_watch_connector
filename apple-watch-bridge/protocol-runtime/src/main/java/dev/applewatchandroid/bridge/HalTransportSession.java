@@ -143,6 +143,9 @@ final class HalTransportSession {
 
     CompanionProtocolProfile companionProfile() {
         if (idsSession.activeIdsBridge != null) return idsSession.activeIdsBridge.ids().profile();
+        CompanionProtocolProfile pinned = activePairingSessionRecord == null
+                ? null : activePairingSessionRecord.pinnedCompanionProfile();
+        if (pinned != null) return pinned;
         if (activePairingSessionRecord != null
                 && activePairingSessionRecord.pairingStrategy()
                         == dev.applewatchandroid.bridge.spi.PairingStrategyId.DIRECT_IPSEC_S3) {
@@ -314,6 +317,11 @@ final class HalTransportSession {
             try {
                 PairingSessionRecord restored =
                         PairingSessionRecord.parse(restoredSession);
+                if (restored.migratedFromForkLegacyLayout()) {
+                    log("PAIRING RECORD MIGRATED: watchOS 10 fork layout read as Strategy 3 / terminusLink; "
+                            + "companion profile pinned to " + restored.pinnedCompanionProfile()
+                            + "; Class-A keys retained; rewritten in the current layout on next persist.");
+                }
                 if (operationalPairingId != null) {
                     try {
                         OperationalSessionPolicy.requireMatchingActivatedPair(restored, operationalPairingId);
