@@ -3695,4 +3695,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthConnectNewPermissionsHint =>
       'New Health Connect permissions are available to grant.';
+
+  @override
+  String get applePluginAccount => 'Apple Account';
+
+  @override
+  String get applePluginWatchApps => 'Watch apps';
+
+  @override
+  String get applePluginFindMy => 'Find My';
+
+  @override
+  String get applePluginEnroll => 'Finish Find Items setup';
+
+  @override
+  String get applePluginEnableKeychain => 'Enable iCloud Keychain on Watch';
+
+  @override
+  String get applePluginKeychainEnabled =>
+      'iCloud Keychain is enabled on Watch.';
+
+  @override
+  String get applePluginKeychainUnavailable =>
+      'Watch could not enable iCloud Keychain.';
+
+  @override
+  String get applePluginImportAdi => 'Import CoreADI';
+
+  @override
+  String get applePluginAdiInvalid =>
+      'Choose the CoreADI image from iTunes 12.8.3.';
+
+  @override
+  String get applePluginPassword => 'Password';
+
+  @override
+  String get applePluginAccountPassword => 'Apple Account password';
+
+  @override
+  String get applePluginAccountLogin => 'Apple Account email or phone number';
+
+  @override
+  String get applePluginSignIn => 'Sign in';
+
+  @override
+  String get applePluginSignInOnWatch => 'Sign in on Watch';
+
+  @override
+  String get applePluginVerificationCode => 'Six-digit verification code';
+
+  @override
+  String get applePluginVerifyCode => 'Verify code';
+
+  @override
+  String get applePluginVerifyAppleCode => 'Verify Apple code';
+
+  @override
+  String get applePluginRequestCode => 'Request verification code';
+
+  @override
+  String get applePluginAuthorizeRecovery => 'Authorize recovery';
+
+  @override
+  String get applePluginVerifyTrustedDevice => 'Verify trusted device';
+
+  @override
+  String get applePluginAuthorizeEnrollment => 'Authorize and enroll Watch';
+
+  @override
+  String get applePluginCheckWatchRegistration => 'Check Watch registration';
+
+  @override
+  String get applePluginChooseIpa => 'Choose IPA';
+
+  @override
+  String get applePluginDevelopmentTeam => 'Development team';
+
+  @override
+  String get applePluginSignInstall => 'Sign and install on Watch';
+
+  @override
+  String get applePluginCancelInstallation => 'Cancel installation';
+
+  @override
+  String get applePluginManageCertificates => 'Manage signing certificates';
 }

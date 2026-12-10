@@ -12,6 +12,7 @@ import 'about_device_screen.dart';
 import 'accessibility_screen.dart';
 import 'app_view_screen.dart';
 import 'clock_sync_screen.dart';
+import 'apple_plugin_settings.dart';
 import 'display_brightness_screen.dart';
 import 'general_settings_screen.dart';
 import 'gestures_screen.dart';
@@ -104,6 +105,7 @@ class MyWatchSettingsGroups extends StatelessWidget {
                 ),
             ],
           ),
+        ApplePluginSettings(onPushScreen: onPushScreen),
         // Group 2: System & Watch Preferences (General, Display & Brightness,
         // Sounds & Haptics, Gestures, Accessibility, Privacy & Sensors,
         // Orientation, Updates, Storage)

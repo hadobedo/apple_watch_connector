@@ -3532,4 +3532,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthConnectNewPermissionsHint => '有新的 Health Connect 权限可供授予。';
+
+  @override
+  String get applePluginAccount => 'Apple 账户';
+
+  @override
+  String get applePluginWatchApps => '手表 App';
+
+  @override
+  String get applePluginFindMy => '查找';
+
+  @override
+  String get applePluginEnroll => '完成查找物品设置';
+
+  @override
+  String get applePluginEnableKeychain => '在手表上启用 iCloud 钥匙串';
+
+  @override
+  String get applePluginKeychainEnabled => '手表上的 iCloud 钥匙串已启用。';
+
+  @override
+  String get applePluginKeychainUnavailable => '无法在手表上启用 iCloud 钥匙串。';
+
+  @override
+  String get applePluginImportAdi => '导入 CoreADI';
+
+  @override
+  String get applePluginAdiInvalid => '请选择 iTunes 12.8.3 中的 CoreADI 映像。';
+
+  @override
+  String get applePluginPassword => '密码';
+
+  @override
+  String get applePluginAccountPassword => 'Apple 账户密码';
+
+  @override
+  String get applePluginAccountLogin => 'Apple 账户电子邮件或电话号码';
+
+  @override
+  String get applePluginSignIn => '登录';
+
+  @override
+  String get applePluginSignInOnWatch => '在手表上登录';
+
+  @override
+  String get applePluginVerificationCode => '六位验证码';
+
+  @override
+  String get applePluginVerifyCode => '验证代码';
+
+  @override
+  String get applePluginVerifyAppleCode => '验证 Apple 代码';
+
+  @override
+  String get applePluginRequestCode => '请求验证码';
+
+  @override
+  String get applePluginAuthorizeRecovery => '授权恢复';
+
+  @override
+  String get applePluginVerifyTrustedDevice => '验证受信任设备';
+
+  @override
+  String get applePluginAuthorizeEnrollment => '授权并注册手表';
+
+  @override
+  String get applePluginCheckWatchRegistration => '检查手表注册';
+
+  @override
+  String get applePluginChooseIpa => '选择 IPA';
+
+  @override
+  String get applePluginDevelopmentTeam => '开发团队';
+
+  @override
+  String get applePluginSignInstall => '签名并安装到手表';
+
+  @override
+  String get applePluginCancelInstallation => '取消安装';
+
+  @override
+  String get applePluginManageCertificates => '管理签名证书';
 }

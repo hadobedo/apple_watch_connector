@@ -3700,4 +3700,91 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get healthConnectNewPermissionsHint =>
       'Доступны новые разрешения Health Connect для предоставления.';
+
+  @override
+  String get applePluginAccount => 'Аккаунт Apple';
+
+  @override
+  String get applePluginWatchApps => 'Приложения для часов';
+
+  @override
+  String get applePluginFindMy => 'Локатор';
+
+  @override
+  String get applePluginEnroll => 'Завершить настройку поиска вещей';
+
+  @override
+  String get applePluginEnableKeychain =>
+      'Включить Связку ключей iCloud на часах';
+
+  @override
+  String get applePluginKeychainEnabled =>
+      'Связка ключей iCloud включена на часах.';
+
+  @override
+  String get applePluginKeychainUnavailable =>
+      'Не удалось включить Связку ключей iCloud на часах.';
+
+  @override
+  String get applePluginImportAdi => 'Импортировать CoreADI';
+
+  @override
+  String get applePluginAdiInvalid =>
+      'Выберите образ CoreADI из iTunes 12.8.3.';
+
+  @override
+  String get applePluginPassword => 'Пароль';
+
+  @override
+  String get applePluginAccountPassword => 'Пароль аккаунта Apple';
+
+  @override
+  String get applePluginAccountLogin => 'Почта или телефон аккаунта Apple';
+
+  @override
+  String get applePluginSignIn => 'Войти';
+
+  @override
+  String get applePluginSignInOnWatch => 'Войти на часах';
+
+  @override
+  String get applePluginVerificationCode => 'Шестизначный код проверки';
+
+  @override
+  String get applePluginVerifyCode => 'Подтвердить код';
+
+  @override
+  String get applePluginVerifyAppleCode => 'Подтвердить код Apple';
+
+  @override
+  String get applePluginRequestCode => 'Запросить код проверки';
+
+  @override
+  String get applePluginAuthorizeRecovery => 'Разрешить восстановление';
+
+  @override
+  String get applePluginVerifyTrustedDevice =>
+      'Подтвердить доверенное устройство';
+
+  @override
+  String get applePluginAuthorizeEnrollment => 'Разрешить регистрацию часов';
+
+  @override
+  String get applePluginCheckWatchRegistration => 'Проверить регистрацию часов';
+
+  @override
+  String get applePluginChooseIpa => 'Выбрать IPA';
+
+  @override
+  String get applePluginDevelopmentTeam => 'Команда разработчиков';
+
+  @override
+  String get applePluginSignInstall => 'Подписать и установить на часы';
+
+  @override
+  String get applePluginCancelInstallation => 'Отменить установку';
+
+  @override
+  String get applePluginManageCertificates =>
+      'Управление сертификатами подписи';
 }

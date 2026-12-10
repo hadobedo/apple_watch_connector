@@ -3603,4 +3603,85 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthConnectNewPermissionsHint => '허용할 수 있는 새 헬스 커넥트 권한이 있습니다.';
+
+  @override
+  String get applePluginAccount => 'Apple 계정';
+
+  @override
+  String get applePluginWatchApps => 'Watch 앱';
+
+  @override
+  String get applePluginFindMy => '나의 찾기';
+
+  @override
+  String get applePluginEnroll => '물품 찾기 설정 완료';
+
+  @override
+  String get applePluginEnableKeychain => 'Watch에서 iCloud 키체인 켜기';
+
+  @override
+  String get applePluginKeychainEnabled => 'Watch에서 iCloud 키체인이 켜졌습니다.';
+
+  @override
+  String get applePluginKeychainUnavailable => 'Watch에서 iCloud 키체인을 켤 수 없습니다.';
+
+  @override
+  String get applePluginImportAdi => 'CoreADI 가져오기';
+
+  @override
+  String get applePluginAdiInvalid => 'iTunes 12.8.3의 CoreADI 이미지를 선택하세요.';
+
+  @override
+  String get applePluginPassword => '암호';
+
+  @override
+  String get applePluginAccountPassword => 'Apple 계정 암호';
+
+  @override
+  String get applePluginAccountLogin => 'Apple 계정 이메일 또는 전화번호';
+
+  @override
+  String get applePluginSignIn => '로그인';
+
+  @override
+  String get applePluginSignInOnWatch => 'Watch에서 로그인';
+
+  @override
+  String get applePluginVerificationCode => '6자리 확인 코드';
+
+  @override
+  String get applePluginVerifyCode => '코드 확인';
+
+  @override
+  String get applePluginVerifyAppleCode => 'Apple 확인 코드 검증';
+
+  @override
+  String get applePluginRequestCode => '확인 코드 요청';
+
+  @override
+  String get applePluginAuthorizeRecovery => '복구 승인';
+
+  @override
+  String get applePluginVerifyTrustedDevice => '신뢰하는 기기 확인';
+
+  @override
+  String get applePluginAuthorizeEnrollment => 'Watch 등록 승인';
+
+  @override
+  String get applePluginCheckWatchRegistration => 'Watch 등록 확인';
+
+  @override
+  String get applePluginChooseIpa => 'IPA 선택';
+
+  @override
+  String get applePluginDevelopmentTeam => '개발 팀';
+
+  @override
+  String get applePluginSignInstall => '서명하여 Watch에 설치';
+
+  @override
+  String get applePluginCancelInstallation => '설치 취소';
+
+  @override
+  String get applePluginManageCertificates => '서명 인증서 관리';
 }

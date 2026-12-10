@@ -5,6 +5,7 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var bridge: CompanionFlutterBridge? = null
+    private var applePlugin: ApplePluginChannel? = null
     private var faceFiles: WatchFaceFilesAdapter? = null
     private var studioVideo: CustomFaceVideoAdapter? = null
     private var nativeText: NativeTextAdapter? = null
@@ -17,6 +18,8 @@ class MainActivity : FlutterActivity() {
         nativeText = NativeTextAdapter(flutterEngine)
         bridge?.close()
         bridge = CompanionFlutterBridge(this, flutterEngine)
+        applePlugin?.close()
+        applePlugin = ApplePluginChannel(this, flutterEngine)
         faceFiles?.close()
         faceFiles = WatchFaceFilesAdapter(this, flutterEngine)
         studioVideo?.close()
@@ -26,6 +29,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         bridge?.close()
         bridge = null
+        applePlugin?.close()
+        applePlugin = null
         faceFiles?.close()
         faceFiles = null
         studioVideo?.close()
@@ -42,6 +47,7 @@ class MainActivity : FlutterActivity() {
 
     @Deprecated("Delegates document picker results to the Flutter adapter")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        if (applePlugin?.activityResult(requestCode, resultCode, data) == true) return
         if (faceFiles?.activityResult(requestCode, resultCode, data) == true) return
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -55,6 +61,8 @@ class MainActivity : FlutterActivity() {
         faceFiles = null
         bridge?.close()
         bridge = null
+        applePlugin?.close()
+        applePlugin = null
         super.onDestroy()
     }
 }

@@ -6778,6 +6778,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Health Connect permissions are available to grant.'**
   String get healthConnectNewPermissionsHint;
+
+  /// No description provided for @applePluginAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Account'**
+  String get applePluginAccount;
+
+  /// No description provided for @applePluginWatchApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch apps'**
+  String get applePluginWatchApps;
+
+  /// No description provided for @applePluginFindMy.
+  ///
+  /// In en, this message translates to:
+  /// **'Find My'**
+  String get applePluginFindMy;
+
+  /// No description provided for @applePluginEnroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Find Items setup'**
+  String get applePluginEnroll;
+
+  /// No description provided for @applePluginEnableKeychain.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable iCloud Keychain on Watch'**
+  String get applePluginEnableKeychain;
+
+  /// No description provided for @applePluginKeychainEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'iCloud Keychain is enabled on Watch.'**
+  String get applePluginKeychainEnabled;
+
+  /// No description provided for @applePluginKeychainUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch could not enable iCloud Keychain.'**
+  String get applePluginKeychainUnavailable;
+
+  /// No description provided for @applePluginImportAdi.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CoreADI'**
+  String get applePluginImportAdi;
+
+  /// No description provided for @applePluginAdiInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the CoreADI image from iTunes 12.8.3.'**
+  String get applePluginAdiInvalid;
+
+  /// No description provided for @applePluginPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get applePluginPassword;
+
+  /// No description provided for @applePluginAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Account password'**
+  String get applePluginAccountPassword;
+
+  /// No description provided for @applePluginAccountLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Account email or phone number'**
+  String get applePluginAccountLogin;
+
+  /// No description provided for @applePluginSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get applePluginSignIn;
+
+  /// No description provided for @applePluginSignInOnWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in on Watch'**
+  String get applePluginSignInOnWatch;
+
+  /// No description provided for @applePluginVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit verification code'**
+  String get applePluginVerificationCode;
+
+  /// No description provided for @applePluginVerifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify code'**
+  String get applePluginVerifyCode;
+
+  /// No description provided for @applePluginVerifyAppleCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Apple code'**
+  String get applePluginVerifyAppleCode;
+
+  /// No description provided for @applePluginRequestCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Request verification code'**
+  String get applePluginRequestCode;
+
+  /// No description provided for @applePluginAuthorizeRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize recovery'**
+  String get applePluginAuthorizeRecovery;
+
+  /// No description provided for @applePluginVerifyTrustedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify trusted device'**
+  String get applePluginVerifyTrustedDevice;
+
+  /// No description provided for @applePluginAuthorizeEnrollment.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize and enroll Watch'**
+  String get applePluginAuthorizeEnrollment;
+
+  /// No description provided for @applePluginCheckWatchRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Watch registration'**
+  String get applePluginCheckWatchRegistration;
+
+  /// No description provided for @applePluginChooseIpa.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose IPA'**
+  String get applePluginChooseIpa;
+
+  /// No description provided for @applePluginDevelopmentTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Development team'**
+  String get applePluginDevelopmentTeam;
+
+  /// No description provided for @applePluginSignInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign and install on Watch'**
+  String get applePluginSignInstall;
+
+  /// No description provided for @applePluginCancelInstallation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel installation'**
+  String get applePluginCancelInstallation;
+
+  /// No description provided for @applePluginManageCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage signing certificates'**
+  String get applePluginManageCertificates;
 }
 
 class _AppLocalizationsDelegate
