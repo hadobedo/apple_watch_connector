@@ -20,13 +20,15 @@ public final class OpticalDecoderInstrumentation extends Instrumentation {
     private final BlockingQueue<Bundle> results = new ArrayBlockingQueue<>(1);
 
     private boolean watchAccountStatus;
+    private boolean libraryStatus;
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
         watchAccountStatus = arguments != null && "true".equals(arguments.getString("watchAccountStatus"));
+        libraryStatus = arguments != null && "true".equals(arguments.getString("libraryStatus"));
         start();
     }
     @Override public void onStart() {
-        if (watchAccountStatus) { WatchAccountStatusInstrumentation.run(this); return; }
+        if (watchAccountStatus || libraryStatus) { WatchAccountStatusInstrumentation.run(this, libraryStatus); return; }
         Bundle result = new Bundle();
         try { runPrivateCapture(); result.putString("result", "PASS: release optical worker restored identical code after 20 frames"); }
         catch (Throwable error) { result.putString("result", "FAIL: " + error.getClass().getSimpleName() + ": " + error.getMessage()); }

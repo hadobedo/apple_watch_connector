@@ -3555,6 +3555,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginKeychainUnavailable => '无法在手表上启用 iCloud 钥匙串。';
 
   @override
+  String get applePluginLibrarySource => 'Android 库来源';
+
+  @override
+  String get applePluginLibrariesDownloaded => '已从 Apple 下载';
+
+  @override
+  String get applePluginLibrariesUnverified => '没有已验证的下载';
+
+  @override
   String get applePluginImportAdi => '导入 CoreADI';
 
   @override

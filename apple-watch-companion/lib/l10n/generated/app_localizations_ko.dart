@@ -3626,6 +3626,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginKeychainUnavailable => 'Watch에서 iCloud 키체인을 켤 수 없습니다.';
 
   @override
+  String get applePluginLibrarySource => 'Android 라이브러리 출처';
+
+  @override
+  String get applePluginLibrariesDownloaded => 'Apple에서 다운로드함';
+
+  @override
+  String get applePluginLibrariesUnverified => '확인된 다운로드 없음';
+
+  @override
   String get applePluginImportAdi => 'CoreADI 가져오기';
 
   @override

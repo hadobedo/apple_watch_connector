@@ -20,18 +20,19 @@ import java.util.concurrent.TimeUnit;
 
 /** Read the installed status through Companion's signed IPC, including when the phone UI is locked. */
 final class WatchAccountStatusInstrumentation {
-    static void run(Instrumentation runner) {
+    static void run(Instrumentation runner, boolean libraryStatus) {
         Context context = runner.getTargetContext();
         String plugin = "dev.applewatchandroid.bridge.appleplugin";
         var service = new CompletableFuture<Messenger>();
-        var answer = new CompletableFuture<String>();
+        var answer = new CompletableFuture<Bundle>();
         String request = UUID.randomUUID().toString();
         ServiceConnection connection = new ServiceConnection() {
             public void onServiceConnected(ComponentName name, IBinder binder) { service.complete(new Messenger(binder)); }
-            public void onServiceDisconnected(ComponentName name) { answer.complete("UNAVAILABLE"); }
+            public void onServiceDisconnected(ComponentName name) { answer.complete(new Bundle()); }
         };
         Bundle result = new Bundle();
         boolean bound = false;
+        String key = libraryStatus ? "librarySource" : "watchAccountStatus";
         try {
             if (context.getPackageManager().checkSignatures(context.getPackageName(), plugin)
                     != android.content.pm.PackageManager.SIGNATURE_MATCH) throw new IllegalStateException();
@@ -42,18 +43,25 @@ final class WatchAccountStatusInstrumentation {
             Message message = Message.obtain(null, 1);
             message.replyTo = new Messenger(new Handler(Looper.getMainLooper(), reply -> {
                 if (reply.what == 101 && reply.sendingUid == pluginUid && request.equals(reply.getData().getString("requestId")))
-                    answer.complete(reply.getData().getString("status", "UNAVAILABLE"));
+                    answer.complete(new Bundle(reply.getData()));
                 return true;
             }));
-            message.getData().putString("method", "appleAuthWatchStatus");
+            message.getData().putString("method", libraryStatus ? "appleAuthLibraryStatus" : "appleAuthWatchStatus");
             message.getData().putString("requestId", request);
             service.get(10, TimeUnit.SECONDS).send(message);
-            String state = answer.get(25, TimeUnit.SECONDS);
-            if (!Set.of("WATCH_ACCOUNT_SIGNED_IN", "WATCH_ACCOUNT_SAVED", "WATCH_ACCOUNT_SIGNED_OUT",
+            Bundle reply = answer.get(25, TimeUnit.SECONDS);
+            String state = reply.getString("status", "UNAVAILABLE");
+            if (libraryStatus) {
+                if (!"OK".equals(state)) throw new IllegalStateException();
+                result.putString(key, reply.getString("librarySource", "NO_VERIFIED_DOWNLOAD"));
+                result.putBoolean("musicInstalled", reply.containsKey("musicVersionCode"));
+            } else {
+                if (!Set.of("WATCH_ACCOUNT_SIGNED_IN", "WATCH_ACCOUNT_SAVED", "WATCH_ACCOUNT_SIGNED_OUT",
                     "WATCH_ACCOUNT_UNKNOWN", "WATCH_NOT_CONNECTED").contains(state)) throw new IllegalStateException();
-            result.putString("watchAccountStatus", state);
-        } catch (Exception unavailable) { result.putString("watchAccountStatus", "UNAVAILABLE"); }
+                result.putString(key, state);
+            }
+        } catch (Exception unavailable) { result.putString(key, "UNAVAILABLE"); }
         finally { if (bound) context.unbindService(connection); }
-        runner.finish("UNAVAILABLE".equals(result.getString("watchAccountStatus")) ? Activity.RESULT_CANCELED : Activity.RESULT_OK, result);
+        runner.finish("UNAVAILABLE".equals(result.getString(key)) ? Activity.RESULT_CANCELED : Activity.RESULT_OK, result);
     }
 }

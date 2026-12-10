@@ -3720,6 +3720,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch could not enable iCloud Keychain.';
 
   @override
+  String get applePluginLibrarySource => 'Android library source';
+
+  @override
+  String get applePluginLibrariesDownloaded => 'Downloaded from Apple';
+
+  @override
+  String get applePluginLibrariesUnverified => 'No verified download';
+
+  @override
   String get applePluginImportAdi => 'Import CoreADI';
 
   @override

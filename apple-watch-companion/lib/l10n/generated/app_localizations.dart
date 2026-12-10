@@ -6821,6 +6821,24 @@ abstract class AppLocalizations {
   /// **'Watch could not enable iCloud Keychain.'**
   String get applePluginKeychainUnavailable;
 
+  /// No description provided for @applePluginLibrarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Android library source'**
+  String get applePluginLibrarySource;
+
+  /// No description provided for @applePluginLibrariesDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded from Apple'**
+  String get applePluginLibrariesDownloaded;
+
+  /// No description provided for @applePluginLibrariesUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified download'**
+  String get applePluginLibrariesUnverified;
+
   /// No description provided for @applePluginImportAdi.
   ///
   /// In en, this message translates to:

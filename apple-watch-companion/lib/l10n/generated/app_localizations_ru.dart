@@ -3726,6 +3726,15 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось включить Связку ключей iCloud на часах.';
 
   @override
+  String get applePluginLibrarySource => 'Источник библиотек Android';
+
+  @override
+  String get applePluginLibrariesDownloaded => 'Загружено с сайта Apple';
+
+  @override
+  String get applePluginLibrariesUnverified => 'Нет проверенной загрузки';
+
+  @override
   String get applePluginImportAdi => 'Импортировать CoreADI';
 
   @override

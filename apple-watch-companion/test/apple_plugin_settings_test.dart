@@ -61,6 +61,9 @@ void main() {
     var connected = false;
     messenger.setMockMethodCallHandler(platform, (call) async {
       methods.add(call.method);
+      if (call.method == 'appleAuthLibraryStatus') {
+        return {'status': 'OK', if (connected) 'librarySource': 'DOWNLOAD'};
+      }
       return {
         'status': switch (call.method) {
           'appleAuthStatus' => 'ANDROID_AUTHENTICATED_WATCH_PENDING',
@@ -84,6 +87,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Signed in on Android'), findsOneWidget);
+    expect(find.text('No verified download'), findsOneWidget);
     expect(find.text('Connect Watch to check sign-in'), findsOneWidget);
     expect(find.text('Trusted device passcode required'), findsOneWidget);
 
@@ -94,12 +98,14 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(find.text('Signed in on Watch'), findsOneWidget);
+    expect(find.text('Downloaded from Apple'), findsOneWidget);
     expect(find.text('Sign in on Watch'), findsNothing);
     expect(find.text('Enable Keychain'), findsNothing);
     const statusReads = [
       'appleAuthStatus',
       'appleAuthWatchStatus',
       'appleAuthRecoveryStatus',
+      'appleAuthLibraryStatus',
     ];
     expect(methods, [...statusReads, ...statusReads]);
 
@@ -123,6 +129,7 @@ void main() {
               (explicit = call.arguments?['refresh'] == true)
                   ? 'WATCH_ACCOUNT_SIGNED_IN'
                   : 'WATCH_ACCOUNT_UNKNOWN',
+            'appleAuthLibraryStatus' => 'UNAVAILABLE',
             _ => fail('Unexpected request'),
           },
         };
@@ -162,6 +169,7 @@ void main() {
           'appleAuthStatus' => 'ANDROID_AUTHENTICATED_WATCH_PENDING',
           'appleAuthWatchStatus' => 'WATCH_ACCOUNT_PENDING',
           'appleAuthRecoveryStatus' => 'RECOVERY_AUTH_REQUIRED',
+          'appleAuthLibraryStatus' => 'UNAVAILABLE',
           'appleAuthWatchBuddyStart' => 'WATCH_BUDDY_REFUSED_SRP_INIT_HTTP_403',
           _ => fail('Unexpected request'),
         },

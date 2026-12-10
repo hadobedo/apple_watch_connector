@@ -155,10 +155,13 @@ internal class ApplePluginChannel(private val activity: Activity, engine: Flutte
 
     private fun resultMap(data: Bundle): Map<String, Any> = buildMap {
         for (key in listOf("status", "stage", "recoveryOptions", "developerTeams", "installJob",
-                "appName", "bundleIdentifier", "minimumWatchOs", "installError", "code", "installStage")) {
+                "librarySource", "musicVersionName", "appName", "bundleIdentifier", "minimumWatchOs", "installError", "code", "installStage")) {
             data.getString(key)?.let { put(key, it) }
         }
-        for (key in listOf("httpStatus", "serverCode", "bytesSent", "totalBytes", "elapsedMs",
+        data.getBundle("installedLibraryDigests")?.let { hashes ->
+            put("installedLibraryDigests", hashes.keySet().associateWith { hashes.getString(it) })
+        }
+        for (key in listOf("musicVersionCode", "httpStatus", "serverCode", "bytesSent", "totalBytes", "elapsedMs",
                 "estimatedSecondsRemaining", "bytesPerSecond", "installPercent")) {
             if (data.containsKey(key)) {
                 @Suppress("DEPRECATION")
