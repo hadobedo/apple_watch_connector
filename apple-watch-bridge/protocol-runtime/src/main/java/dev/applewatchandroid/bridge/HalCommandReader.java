@@ -117,6 +117,10 @@ final class HalCommandReader {
                         }finally { if(next!=null)next.close(); }
                         continue;
                     }
+                    if (line.startsWith(IdsExtensionFrame.SUBSCRIBE) || line.startsWith(IdsExtensionFrame.SEND)) {
+                        IdsExtensionWorker.readInput(line, outboundAppMessages);
+                        continue;
+                    }
                     if(line.startsWith(HealthOutboundIpcCodec.PREFIX)) {
                         byte[] frame=null,payload=null;
                         try {

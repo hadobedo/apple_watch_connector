@@ -43,6 +43,7 @@ final class ModernIdsOutputProcessor {
 
             for (IdsModernSessionCoordinator.SessionEvent event
                     : output.idsEvents()) {
+                boolean extensionEvent = runner.extensions.publish(runner, event);
                 if (event.type == IdsModernSessionCoordinator.EventType.RAW_STREAM_JOINED
                         || event.type == IdsModernSessionCoordinator.EventType.RAW_STREAM_RECEIVED
                         || event.type == IdsModernSessionCoordinator.EventType.RAW_STREAM_SENT
@@ -293,7 +294,7 @@ final class ModernIdsOutputProcessor {
                     }
                 }
                 if (event.type == IdsModernSessionCoordinator.EventType.DATA_RECEIVED
-                        && event.command == IdsSocketPairCodec.COMMAND_DICTIONARY) {
+                        && event.command == IdsSocketPairCodec.COMMAND_DICTIONARY && !extensionEvent) {
                     byte[] dictionary = event.payload();
                     try {
                         if (NowPlayingCodec.TOPIC.equals(event.topic) && runner.nowPlaying != null && runner.operationalSnapshotPublished) {

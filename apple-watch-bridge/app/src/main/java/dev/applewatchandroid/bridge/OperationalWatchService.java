@@ -82,6 +82,35 @@ public final class OperationalWatchService extends Service implements Operationa
     private AndroidCallHistorySync callHistory;
     private AndroidContactsSync contacts;
 
+    private boolean extensionBound;
+    private final android.content.ServiceConnection extensionPresence = new android.content.ServiceConnection() {
+        @Override public void onServiceConnected(android.content.ComponentName name, android.os.IBinder service) {}
+        @Override public void onServiceDisconnected(android.content.ComponentName name) {}
+        @Override public void onBindingDied(android.content.ComponentName name) {
+            maintainExtension(false);
+            if (connected && !stopping) maintainExtension(true);
+        }
+    };
+
+    private void maintainExtension(boolean ready) {
+        if (ready == extensionBound) return;
+        if (!ready) {
+            unbindService(extensionPresence);
+            extensionBound = false;
+            return;
+        }
+        String extension = dev.applewatchandroid.bridge.plugin.IdsExtension.PACKAGE;
+        if (getPackageManager().checkSignatures(getPackageName(), extension)
+                != android.content.pm.PackageManager.SIGNATURE_MATCH) return;
+        try {
+            var component = new android.content.ComponentName(extension,
+                    dev.applewatchandroid.bridge.plugin.IdsExtension.EXTENSION_LIFECYCLE);
+            extensionBound = bindService(new Intent().setComponent(component), extensionPresence, Context.BIND_AUTO_CREATE);
+        } catch (SecurityException unavailable) {
+            extensionBound = false;
+        }
+    }
+
     private volatile String sessionPairing;
     private volatile String sessionProductType;
     private NotificationRelaySettings notificationSettings;
@@ -362,6 +391,99 @@ public final class OperationalWatchService extends Service implements Operationa
         OperationalWatchService service = active;
         return service != null && service.connected && service.supportsModernServices ? service.transportEpoch : null;
     }
+
+    static android.os.Bundle extensionContext() {
+        var result = new android.os.Bundle();
+        OperationalWatchService service = active;
+        if (service == null || !service.connected) return result;
+        var epoch = service.transportEpoch;
+        var pair = service.sessionPairing;
+        if (pair != null && epoch != null && service.connected && epoch.equals(service.transportEpoch)) {
+            result.putString("pair", pair);
+            result.putString("epoch", epoch.toString());
+        }
+        return result;
+    }
+
+    static boolean sendExtension(String prefix, IdsExtensionFrame frame) {
+        OperationalWatchService service = active;
+        if (service == null) return false;
+        if (!IdsExtensionService.requiresMessageProtection(frame.topic()))
+            return service.enqueueExtension(prefix, frame.epoch(), frame.encode());
+        byte[] ciphertext = service.protectExtension(frame, true);
+        if (ciphertext == null) return false;
+        try (var protectedFrame = frame.withPayload(ciphertext)) {
+            return service.enqueueExtension(prefix, frame.epoch(), protectedFrame.encode());
+        } finally { wipe(ciphertext); }
+    }
+
+    private byte[] protectExtension(IdsExtensionFrame frame, boolean encrypt) {
+        if (!connected || !frame.epoch().equals(transportEpoch)) return null;
+        byte[] key = null;
+        PairingSessionRecord record = null;
+        try {
+            record = identityStore.readRecord();
+            OperationalSessionPolicy.requireMatchingActivatedPair(record, sessionPairing);
+            key = new HealthPeerIdentityStore(new java.io.File(getFilesDir(), "health-peer-identity").toPath())
+                    .read(java.util.UUID.fromString(sessionPairing), java.util.UUID.fromString(record.localIdsDeviceUuid()),
+                            java.util.UUID.fromString(record.peerIdsDeviceId()));
+            if (key == null) return null;
+            return encrypt ? identityStore.encryptHealthData(frame.payload(), key)
+                    : identityStore.decryptHealthData(frame.payload(), key);
+        } catch (Exception unavailable) {
+            return null;
+        } finally { wipe(key); }
+    }
+
+    private void receiveExtension(IdsExtensionFrame frame) {
+        if (!IdsExtensionService.requiresMessageProtection(frame.topic())) {
+            IdsExtensionService.receive(frame);
+            return;
+        }
+        byte[] plaintext = protectExtension(frame, false);
+        if (plaintext == null) return;
+        try (var verified = frame.withPayload(plaintext)) {
+            IdsExtensionService.receive(verified);
+        } finally { wipe(plaintext); }
+    }
+
+    static void subscribeExtension(java.util.Set<String> topics) {
+        OperationalWatchService service = active;
+        var epoch = readyEpoch();
+        if (service == null || epoch == null) return;
+        byte[] frame = AppleBinaryPropertyList.encode(java.util.Map.of(
+                "epoch", epoch.toString(), "topics", new java.util.ArrayList<>(topics)));
+        service.enqueueExtension(IdsExtensionFrame.SUBSCRIBE, epoch, frame);
+    }
+
+    private boolean enqueueExtension(String prefix, java.util.UUID epoch, byte[] frame) {
+        BufferedWriter input = rootInput;
+        if (input == null || !connected || !epoch.equals(transportEpoch)) {
+            wipe(frame);
+            return false;
+        }
+        try {
+            commandExecutor.execute(() -> {
+                byte[] encoded = Base64.encode(frame, Base64.NO_WRAP);
+                try {
+                    synchronized (input) {
+                        if (!connected || rootInput != input || !epoch.equals(transportEpoch)) return;
+                        input.write(prefix);
+                        for (byte value : encoded) input.write(value & 0xff);
+                        input.write('\n');
+                        input.flush();
+                    }
+                } catch (IOException unavailable) {
+                    // A lost worker closes the epoch and invalidates the queued frame.
+                } finally { wipe(frame); wipe(encoded); }
+            });
+            return true;
+        } catch (RejectedExecutionException full) {
+            wipe(frame);
+            return false;
+        }
+    }
+
     static void start(Context context) {
         context.startForegroundService(new Intent(context, OperationalWatchService.class).setAction(ACTION_START));
     }
@@ -591,6 +713,7 @@ public final class OperationalWatchService extends Service implements Operationa
             if (!ready && unlockKeyPreflight != null) unlockKeyPreflight.disconnected();
             updateUnlockAuthenticator();
             if (clocks != null) clocks.transportState(ready && connected, rootClockTransport);
+            maintainExtension(connected && !stopping);
             if (!ready && phone != null) phone.stop("transport disconnected");
             if (!stopping) getSystemService(NotificationManager.class).notify(NOTIFICATION, notification(state));
             sendBroadcast(new Intent(UI_EVENT).setPackage(getPackageName())
@@ -788,6 +911,16 @@ public final class OperationalWatchService extends Service implements Operationa
                         if (ready && rootClockTransport && epoch != null) main.post(() -> {
                             if (active == this && connected && epoch.equals(transportEpoch)) clocks.timerSourceChanged();
                         });
+                    } else if (line.startsWith(IdsExtensionFrame.RX)) {
+                        byte[] frame = null;
+                        try {
+                            String encoded = line.substring(IdsExtensionFrame.RX.length());
+                            if (!ready || encoded.length() > ((IdsExtensionFrame.MAX_FRAME + 2) / 3) * 4) continue;
+                            frame = Base64.decode(encoded, Base64.NO_WRAP);
+                            try (var event = IdsExtensionFrame.decode(frame)) { receiveExtension(event); }
+                        } catch (IllegalArgumentException invalid) {
+                            log("IDS extension frame rejected.");
+                        } finally { wipe(frame); }
                     } else if (line.startsWith(BridgeApplicationEventCodec.PREFIX)) {
                         handleApplicationEvent(line.substring(BridgeApplicationEventCodec.PREFIX.length()));
                     } else if (line.startsWith(MonogramMirrorIpcCodec.PREFIX)) {
@@ -855,6 +988,7 @@ public final class OperationalWatchService extends Service implements Operationa
                             ready = true;
                             failures = 0;
                             publishState(getString(R.string.watch_connected), true);
+                            IdsExtensionService.transportReady();
                             // Inbox replay runs once in health.handleHealthPeerIdentity() once the
                             // peer Class-A key is bound, avoiding duplicate replay storms on connect.
                             refreshCounterparts();
@@ -1127,6 +1261,7 @@ public final class OperationalWatchService extends Service implements Operationa
     }
 
     @Override public void onDestroy() {
+        maintainExtension(false);
         // System kills, app updates, and shutdowns must preserve owner auto-resume preference;
         // explicit owner/notification stops already cleared it before onDestroy().
         requestStop("service destroyed", false);

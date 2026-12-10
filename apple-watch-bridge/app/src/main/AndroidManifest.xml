@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission android:name="dev.applewatchandroid.bridge.permission.PLUGIN_IPC"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="dev.applewatchandroid.bridge.permission.PLUGIN_IPC" />
     <permission android:name="dev.applewatchandroid.bridge.permission.COMPANION_IPC"
         android:protectionLevel="signature" />
 
@@ -128,6 +131,8 @@
         <activity android:name=".WatchUnlockSettingsActivity" android:exported="true"
             android:permission="dev.applewatchandroid.bridge.permission.COMPANION_IPC"
             android:launchMode="singleTop" android:configChanges="orientation|screenSize" />
+        <service android:name=".IdsExtensionService" android:exported="true"
+            android:permission="dev.applewatchandroid.bridge.permission.PLUGIN_IPC" />
         <service android:name=".CompanionBridgeService" android:exported="true"
             android:permission="dev.applewatchandroid.bridge.permission.COMPANION_IPC" />
         <service android:name=".BridgeSetupService" android:exported="false"
@@ -167,6 +172,7 @@
 
     <queries>
         <package android:name="com.android.deskclock" />
+        <package android:name="dev.applewatchandroid.bridge.appleplugin" />
         <package android:name="dev.applewatchandroid.companion.apple_watch_companion" />
         <provider
             android:authorities="io.catplay.android.bluetooth-handoff" />

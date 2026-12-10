@@ -154,6 +154,23 @@ final class IdsApplicationMessageAllocator
                 outgoingResponseIdentifier);
     }
 
+    synchronized IdsModernSessionCoordinator.MessageMetadata nextExtension(
+            UUID message, UUID responseTo, boolean expectsReply) {
+        int flags = expectsReply ? IdsSocketPairCodec.FLAG_EXPECTS_PEER_RESPONSE : 0;
+        if (message == null) return allocate(flags, responseTo == null ? null : responseTo.toString().toUpperCase(java.util.Locale.ROOT));
+        if (message.version() != 4 || message.variant() != 2 || rollingHealthIds.contains(message) || clientIds.contains(message))
+            throw new IllegalArgumentException("Invalid/repeated IDS extension UUID");
+        var metadata = allocate(flags, responseTo == null ? null : responseTo.toString().toUpperCase(java.util.Locale.ROOT),
+                message.toString().toUpperCase(java.util.Locale.ROOT));
+        if (rollingHealthIds.size() >= ROLLING_HEALTH_UUID_WINDOW) {
+            var oldest = rollingHealthIds.iterator();
+            oldest.next();
+            oldest.remove();
+        }
+        rollingHealthIds.add(message);
+        return metadata;
+    }
+
     synchronized Snapshot snapshot() {
         requireOpen();
         return new Snapshot(

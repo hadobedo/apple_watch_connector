@@ -608,6 +608,43 @@ final class IdsModernApplicationSender {
         } finally { IdsModernSessionCoordinator.wipe(frame); envelope.destroy(); }
     }
 
+    IdsModernSessionCoordinator.Output sendExtension(IdsExtensionFrame request) {
+        coord.requireUsable();
+        coord.requireControlReady();
+        int protection = request.protection() == 0 ? IdsUtunConnectionName.PROTECTION_CLASS_C
+                : IdsUtunConnectionName.PROTECTION_CLASS_D;
+        int priority = request.lanePriority();
+        String lane = IdsServiceConnectorName.localDelivery(
+                IdsUtunConnectionName.defaultPaired(priority, protection)).encode();
+        var state = coord.requireJoinedDataState(lane, true);
+        var metadata = coord.applicationMessages.nextExtension(request.message(), request.responseTo(), request.expectsReply());
+        var mapped = coord.control.serviceMap().routeOutgoing(request.topic());
+        int flags = metadata.flagsWithoutTopic | IdsSocketPairCodec.FLAG_HAS_TOPIC;
+        byte[] frame = null;
+        var output = new IdsModernSessionCoordinator.OutputBuilder();
+        try {
+            if (request.command() == IdsSocketPairCodec.COMMAND_PROTOBUF) {
+                var envelope = new IdsSocketPairCodec.ProtobufMessage(metadata.sequence, mapped.streamId, flags,
+                        metadata.peerResponseIdentifier, metadata.messageUuid, request.topic(), request.type(),
+                        request.responseTo() != null, request.payload(), null);
+                try { frame = IdsSocketPairCodec.encodeProtobuf(envelope); }
+                finally { envelope.destroy(); }
+            } else {
+                var envelope = new IdsSocketPairCodec.DataMessage(request.command(), metadata.sequence,
+                        mapped.streamId, flags, metadata.peerResponseIdentifier, metadata.messageUuid,
+                        request.topic(), request.payload(), null);
+                try { frame = IdsSocketPairCodec.encodeData(envelope); }
+                finally { envelope.destroy(); }
+            }
+            coord.dataChannelEngine.sendSocketPairFrame(state, frame, null, output);
+            coord.drainDeferredPackets(output);
+            return output.build();
+        } catch (RuntimeException failure) {
+            output.close();
+            throw failure;
+        } finally { IdsModernSessionCoordinator.wipe(frame); }
+    }
+
     IdsModernSessionCoordinator.Output sendApplicationProtobuf(
             String topic,
             IdsModernSessionCoordinator.MessageMetadata metadata,

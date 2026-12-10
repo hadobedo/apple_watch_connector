@@ -123,6 +123,7 @@ final class ModernIdsAppServiceBridge {
         drainPhonePingReplies(remoteCid);
         advanceClockFaceDelta(remoteCid);
         drainPendingFaceSelect(remoteCid);
+        runner.extensions.pump(runner, remoteCid);
         if (runner.activeIdsBridge == null
                 || (session.priorityOutboundAppMessages.isEmpty() && session.outboundAppMessages.isEmpty())) {
             return;
@@ -138,6 +139,10 @@ final class ModernIdsAppServiceBridge {
             byte[] preparedUpdate = null;
             boolean retained=false;
             try {
+                if (msg.extension != null || msg.subscription != null) {
+                    runner.extensions.handle(runner, msg, remoteCid);
+                    continue;
+                }
                 if(msg.health!=null) {
                     if(BridgeClock.elapsedRealtime()>=msg.health.deadline()) {
                         publishHealthSendStatus(msg.health,BridgeCommandCodec.Stage.EXPIRED);continue;

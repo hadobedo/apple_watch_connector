@@ -59,7 +59,7 @@ final class AppleBinaryPropertyList {
                 root);
     }
 
-    /** Explicit larger data-object budget; ordinary callers retain the default limit. */
+    /** Explicit larger data-object budget; ordinary callers retain the 1MiB limit. */
     static byte[] encodeBounded(Object root, int maximumLength) {
         if (maximumLength <= 0 || maximumLength > 8 * 1024 * 1024)
             throw new IllegalArgumentException("Invalid binary plist caller bound");
@@ -69,6 +69,22 @@ final class AppleBinaryPropertyList {
     /** Intent metadata contains unsigned 64-bit hashes encoded as 128-bit plist integers. */
     static Object decodeIntentData(byte[] encoded) {
         return new Parser(encoded, 131072, true).parseRoot();
+    }
+
+    /** Also accepts unsigned 64-bit values encoded as 16-byte plist integers. */
+    static Object decodeUnsigned64Bounded(byte[] encoded, int maximumLength) {
+        if (maximumLength <= 0 || maximumLength > 8 * 1024 * 1024)
+            throw new IllegalArgumentException("Invalid binary plist caller bound");
+        return new Parser(encoded, maximumLength, true).parseRoot();
+    }
+
+    /** Native NSDate value; distinct from a real number on the property-list wire. */
+    record CocoaDate(double secondsSince2001) {
+        CocoaDate {
+            if (!Double.isFinite(secondsSince2001)) {
+                throw new IllegalArgumentException("Binary plist date is not finite");
+            }
+        }
     }
 
     static final class Uid {

@@ -1034,7 +1034,7 @@ final class IdsModernDataChannelEngine {
             state.connection = null;
             connectionId = 0;
         }
-        if (connectionId == 0) {
+        if (connectionId == 0 && !state.exactConnector) {
             for (IdsModernSessionCoordinator.DataState candidate : coord.dataByService.values()) {
                 if (candidate.isRawStream() || candidate.connection == null || candidate.connection.transportGone || !coord.transport.isServiceActive(candidate.connection.connectionId)) {
                     continue;

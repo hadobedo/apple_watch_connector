@@ -91,11 +91,47 @@ final class IdsModernSessionCoordinator
     IdsEncryptedChannelPolicy encryptedChannelPolicy =
             IdsEncryptedChannelPolicy.PRODUCTION_DEFAULT;
 
+    private IdsEncryptedChannelPolicy baseChannelPolicy = IdsEncryptedChannelPolicy.PRODUCTION_DEFAULT;
+    private final Map<IdsServiceConnectorName, IdsEncryptedChannelPolicy.ChannelSpec> extensionStreams =
+            new LinkedHashMap<>();
+
     synchronized void setEncryptedChannelPolicy(IdsEncryptedChannelPolicy policy) {
         requireUsable();
-        this.encryptedChannelPolicy =
-                policy == null ? IdsEncryptedChannelPolicy.PRODUCTION_DEFAULT : policy;
-        transport.setEncryptedChannelPolicy(this.encryptedChannelPolicy);
+        baseChannelPolicy = policy == null ? IdsEncryptedChannelPolicy.PRODUCTION_DEFAULT : policy;
+        refreshEncryptedChannelPolicy();
+    }
+
+    private void refreshEncryptedChannelPolicy() {
+        encryptedChannelPolicy = extensionStreams.isEmpty() ? baseChannelPolicy
+                : IdsEncryptedChannelPolicy.composite(extensionStreams::get, baseChannelPolicy);
+        transport.setEncryptedChannelPolicy(encryptedChannelPolicy);
+    }
+
+    synchronized void allowExtensionStream(IdsServiceConnectorName connector) {
+        requireUsable();
+        if (extensionStreams.size() >= 4 || extensionStreams.containsKey(connector))
+            throw new IllegalStateException("IDS extension stream limit");
+        var route = IdsIpsecServiceRoute.dedicatedService(connector,
+                IdsIpsecServiceRoute.Connector.NORMAL, IdsIpsecServiceRoute.NETWORK_RELAY_CLASS_C);
+        extensionStreams.put(connector, new IdsEncryptedChannelPolicy.ChannelSpec(route,
+                IdsEncryptedChannelPolicy.FramingMode.RAW_STREAM,
+                IdsEncryptedChannelPolicy.ConnectorDirection.PASSIVE_AWAIT_PEER, true, true));
+        refreshEncryptedChannelPolicy();
+    }
+
+    synchronized boolean extensionStreamWritable(IdsServiceConnectorName connector) {
+        var state = dataByService.get(connector.encode());
+        return state != null && !state.stateClosed && state.connection != null
+                && transport.isServiceActive(state.connection.connectionId)
+                && transport.unacknowledgedSendBytes(state.connection.connectionId) < 256 * 1024;
+    }
+
+    synchronized void closeExtensionStream(IdsServiceConnectorName connector) {
+        if (extensionStreams.remove(connector) == null) return;
+        refreshEncryptedChannelPolicy();
+        var state = dataByService.remove(connector.encode());
+        if (state != null) state.close();
+        dataJoins.clearPendingSetup(connector);
     }
 
     synchronized IdsEncryptedChannelPolicy encryptedChannelPolicy() {
@@ -193,6 +229,10 @@ final class IdsModernSessionCoordinator
         requireUsable();
         if (selected == null || control != null) throw new IllegalStateException("IDS profile already in use");
         profile = selected;
+    }
+
+    synchronized String observedPeerSystemName() {
+        return control != null && control.remoteHelloReceived() ? control.remoteHello().productName : null;
     }
 
     synchronized String observedPeerProductVersion() {
@@ -372,6 +412,8 @@ final class IdsModernSessionCoordinator
         if (!IdsSocketPairCodec.isSessionCommand(command)) throw new IllegalArgumentException("Invalid IDS call session command");
         return appSender.sendApplicationData(CallRelayCodec.TOPIC, payload, command);
     }
+
+    synchronized Output sendExtension(IdsExtensionFrame request) { return appSender.sendExtension(request); }
 
     synchronized Output sendApplicationData(String topic, byte[] payload) { return appSender.sendApplicationData(topic, payload); }
     synchronized Output sendSoftwareUpdateRequest(byte[] payload) { return appSender.sendSoftwareUpdateRequest(payload); }
@@ -1103,15 +1145,18 @@ final class IdsModernSessionCoordinator
         return IdsUtunConnectionName.isDefaultPairedCloudIdentifier(name);
     }
 
-    DataState requireJoinedDataState(
-            String service) {
+    DataState requireJoinedDataState(String service) {
+        return requireJoinedDataState(service, false);
+    }
+
+    DataState requireJoinedDataState(String service, boolean exact) {
         DataState state =
                 dataByService.get(
                         service);
         if (state != null && (state.stateClosed || state.isRawStream())) {
             state = null;
         }
-        if (state == null) {
+        if (state == null && !exact) {
             for (DataState candidate : dataByService.values()) {
                 if (!candidate.stateClosed
                         && !candidate.isRawStream()
@@ -1143,6 +1188,7 @@ final class IdsModernSessionCoordinator
             throw new IllegalStateException(
                     "IDS data lane is not joined for " + service);
         }
+        if (exact) state.exactConnector = true;
         return state;
     }
 
@@ -2119,6 +2165,7 @@ final class IdsModernSessionCoordinator
         DataTransport connection;
         boolean needsReplacement;
         boolean awaitIncomingConnector;
+        boolean exactConnector;
         boolean handshakeSent;
         boolean handshakeReceived;
         boolean stateClosed;

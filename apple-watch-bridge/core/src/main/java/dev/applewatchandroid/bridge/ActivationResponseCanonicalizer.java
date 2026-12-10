@@ -199,12 +199,23 @@ final class ActivationResponseCanonicalizer {
      * comments), elements with attributes, self-closing tags, character
      * entities, and UTF-8 content. No network, no external DTD.
      */
-    private static Object parseXmlPlist(byte[] body) {
+    static Object parseXmlPlist(byte[] body) {
+        return parseXmlValue(body, false);
+    }
+
+    /** Reads an XML dictionary with or without a plist wrapper. */
+    static Object parseXmlDictionary(byte[] body) {
+        return parseXmlValue(body, true);
+    }
+
+    private static Object parseXmlValue(byte[] body, boolean allowDictionaryRoot) {
         XmlCursor cursor = new XmlCursor(body);
         cursor.skipProlog();
-        cursor.expectOpenTag("plist");
-        cursor.skipIgnorable();
-        Object root = cursor.parseValueElement();
+        if (!allowDictionaryRoot || !cursor.startsWith("<dict")) {
+            cursor.expectOpenTag("plist");
+            cursor.skipIgnorable();
+        }
+        Object root = cursor.parseValueElement(0);
         if (root == null) {
             throw new IllegalArgumentException("empty plist document");
         }
@@ -393,7 +404,8 @@ final class ActivationResponseCanonicalizer {
         }
 
         /** Parses the next element as a plist value. Caller skipped whitespace. */
-        Object parseValueElement() {
+        Object parseValueElement(int depth) {
+            if (depth > 64) throw error("plist nesting limit");
             skipWhitespace();
             if (pos >= bytes.length || bytes[pos] != '<') {
                 throw error("expected value element");
@@ -416,8 +428,9 @@ final class ActivationResponseCanonicalizer {
                     bytes, nameStart, i - nameStart, StandardCharsets.UTF_8);
             switch (name) {
                 case "dict": {
-                    expectOpenTag("dict");
+                    boolean empty = readTag("dict");
                     Map<String, Object> map = new TreeMap<>();
+                    if (empty) return map;
                     for (;;) {
                         skipIgnorable();
                         if (startsWith("</")) {
@@ -426,7 +439,7 @@ final class ActivationResponseCanonicalizer {
                         }
                         expectOpenTag("key");
                         String key = readText("key");
-                        Object value = parseValueElement();
+                        Object value = parseValueElement(depth + 1);
                         if (value == null) {
                             throw error("dict key without value: " + key);
                         }
@@ -434,15 +447,16 @@ final class ActivationResponseCanonicalizer {
                     }
                 }
                 case "array": {
-                    expectOpenTag("array");
+                    boolean empty = readTag("array");
                     List<Object> list = new ArrayList<>();
+                    if (empty) return list;
                     for (;;) {
                         skipIgnorable();
                         if (startsWith("</")) {
                             expectCloseTag("array");
                             return list;
                         }
-                        Object item = parseValueElement();
+                        Object item = parseValueElement(depth + 1);
                         if (item == null) throw error("unexpected array end");
                         list.add(item);
                     }
@@ -473,6 +487,9 @@ final class ActivationResponseCanonicalizer {
                 case "real":
                     expectOpenTag("real");
                     return Double.parseDouble(readText("real").trim());
+                case "date":
+                    expectOpenTag("date");
+                    return java.time.Instant.parse(readText("date").trim());
                 default:
                     throw error("unsupported plist element: " + name);
             }

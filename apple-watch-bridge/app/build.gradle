@@ -155,6 +155,7 @@ dependencies {
     compileOnly files(clockStubsJar)
     implementation project(":core")
     implementation "androidx.media:media:1.8.0"
+    implementation project(":plugin-api")
     implementation project(":hal")
     testImplementation "junit:junit:4.13.2"
 }

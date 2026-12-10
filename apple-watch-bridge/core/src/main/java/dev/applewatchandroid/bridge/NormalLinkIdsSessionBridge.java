@@ -124,6 +124,11 @@ final class NormalLinkIdsSessionBridge
                         message));
     }
 
+    Output sendExtension(IdsExtensionFrame request) {
+        requireUsable();
+        return route(ids.sendExtension(request));
+    }
+
     Output sendApplicationData(String topic, byte[] payload) {
         requireUsable();
         return route(ids.sendApplicationData(topic, payload));

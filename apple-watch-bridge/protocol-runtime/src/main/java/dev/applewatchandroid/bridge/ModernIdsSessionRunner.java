@@ -27,6 +27,7 @@ final class ModernIdsSessionRunner {
     String initialWifiMessageUuid;
     boolean initialWifiReceiptLogged;
     boolean initialWifiUnavailableLogged;
+    final IdsExtensionWorker extensions = new IdsExtensionWorker();
     boolean operationalSnapshotPublished;
     NowPlayingSession nowPlaying;
     WeatherCompanionCatalog counterpartCatalog;

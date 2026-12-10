@@ -129,6 +129,8 @@ class ProtocolHost {
         final boolean dataFrame;
         final BridgeCommandCodec.Request request;
         final HealthOutboundIpcCodec.Header health;
+        final IdsExtensionFrame extension;
+        final IdsExtensionWorker.Subscription subscription;
 
         OutboundAppMessage(String topic, int protobufType, byte[] payload) {
             this(topic, protobufType, payload, false);
@@ -143,6 +145,16 @@ class ProtocolHost {
         }
         OutboundAppMessage(String topic,int protobufType,byte[] payload,boolean dataFrame,
                 BridgeCommandCodec.Request request,HealthOutboundIpcCodec.Header health) {
+            this(topic, protobufType, payload, dataFrame, request, health, null, null);
+        }
+        OutboundAppMessage(IdsExtensionFrame extension, IdsExtensionWorker.Subscription subscription) {
+            this(null, -1, null, false, null, null, extension, subscription);
+        }
+        private OutboundAppMessage(String topic, int protobufType, byte[] payload, boolean dataFrame,
+                BridgeCommandCodec.Request request, HealthOutboundIpcCodec.Header health,
+                IdsExtensionFrame extension, IdsExtensionWorker.Subscription subscription) {
+            this.extension = extension;
+            this.subscription = subscription;
             this.topic = topic;
             this.protobufType = protobufType;
             this.payload = payload == null ? null : payload.clone();
