@@ -9,6 +9,8 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 
 final class IdsExtensionWorker {
+    private static final Set<String> REGISTRY_FIELDS =
+            Set.of("udid", "producttype", "systemname", "systemversion", "buildversion", "systembuildversion");
     record Subscription(UUID epoch, Set<String> topics) {}
     private Subscription subscription;
     private record Stream(UUID epoch, IdsServiceConnectorName connector, long deadline) {}
@@ -184,22 +186,52 @@ final class IdsExtensionWorker {
         int command = protobuf ? IdsSocketPairCodec.COMMAND_PROTOBUF : event.command;
         int type = protobuf ? event.protobufType : -1;
         if (!IdsExtensionFrame.validSelector(command, type)) return true;
-        byte[] payload = event.payload();
+        byte[] payload = event.payload(), filtered = null;
         try {
             if (payload.length > IdsExtensionFrame.MAX_PAYLOAD) return true;
+            boolean registry = NanoRegistryPropertyCodec.CLASS_C_SERVICE.equals(event.topic);
             var ids = runner.activeIdsBridge.ids();
+            if (registry) {
+                filtered = registryIdentity(type, payload);
+                if (filtered == null) return true;
+            }
             try (var frame = new IdsExtensionFrame(subscription.epoch(), event.topic, command, type,
                     IdsExtensionFrame.uuid(event.messageUuid), IdsExtensionFrame.uuid(event.peerResponseIdentifier),
-                    (event.flags & IdsSocketPairCodec.FLAG_EXPECTS_PEER_RESPONSE) != 0, 0, 0, payload,
-                    ids.observedPeerSystemName(), ids.observedPeerProductVersion(), ids.observedPeerBuildVersion())) {
+                    (event.flags & IdsSocketPairCodec.FLAG_EXPECTS_PEER_RESPONSE) != 0, 0, 0,
+                    registry ? filtered : payload,
+                    registry ? ids.observedPeerSystemName() : null,
+                    registry ? ids.observedPeerProductVersion() : null,
+                    registry ? ids.observedPeerBuildVersion() : null)) {
                 write(frame);
             }
         } catch (IllegalArgumentException invalid) {
             ProtocolHost.log("IDS extension event rejected.");
         } finally {
             Arrays.fill(payload, (byte) 0);
+            if (filtered != null) Arrays.fill(filtered, (byte) 0);
         }
         return true;
+    }
+
+    static byte[] registryIdentity(int type, byte[] payload) {
+        NanoRegistryPropertyCodec.ApplicationMessage registry = switch (type) {
+            case NanoRegistryPropertyCodec.TYPE_PROPERTIES_CHANGED -> NanoRegistryPropertyCodec.decodePropertiesChanged(payload);
+            case NanoRegistryPropertyCodec.TYPE_PROPERTY_REQUEST -> NanoRegistryPropertyCodec.decodePropertyResponse(payload);
+            default -> null;
+        };
+        if (registry == null) return null;
+        try {
+            var properties = registry instanceof NanoRegistryPropertyCodec.PropertiesChanged snapshot
+                    ? snapshot.properties : ((NanoRegistryPropertyCodec.PropertyResponse) registry).properties;
+            var selected = properties.stream()
+                    .filter(property -> REGISTRY_FIELDS.contains(property.name.toLowerCase(java.util.Locale.ROOT)))
+                    .toList();
+            if (selected.isEmpty()) return null;
+            return registry instanceof NanoRegistryPropertyCodec.PropertiesChanged
+                    ? NanoRegistryPropertyCodec.encodePropertiesChanged(
+                            new NanoRegistryPropertyCodec.PropertiesChanged(false, selected, null))
+                    : NanoRegistryPropertyCodec.encodePropertyResponse(new NanoRegistryPropertyCodec.PropertyResponse(selected));
+        } finally { registry.destroy(); }
     }
 
     private static void write(IdsExtensionFrame frame) {
