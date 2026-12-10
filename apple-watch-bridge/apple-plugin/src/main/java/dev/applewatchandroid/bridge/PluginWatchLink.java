@@ -140,7 +140,7 @@ public final class PluginWatchLink extends Application {
                 byte[] reply = NativeFindMyCompanionCodec.reply(bytes);
                 if (reply != null) try {
                     send(epoch, incoming, IdsExtension.DATA, -1, null,
-                            IdsExtensionFrame.uuid(event.getString("message")), false, 0, 2, reply);
+                            IdsExtensionFrame.uuid(event.getString("message")), false, 0, NativeFindMyCompanionCodec.LANE_PRIORITY, reply);
                 } finally { Arrays.fill(reply, (byte) 0); }
             }
             if (NativeOctagonPacket.TOPIC.equals(incoming)) observeTrust(event, bytes, epoch);
@@ -236,7 +236,8 @@ public final class PluginWatchLink extends Application {
     }
 
     static void closeStream(WatchDeveloperService relay) {
-        if (instance.streams.remove(relay.id(), relay))
+        PluginWatchLink owner = instance;
+        if (owner != null && owner.streams.remove(relay.id(), relay))
             sendStream(relay, IdsExtensionFrame.RAW_CLOSE, new byte[0]);
     }
 }

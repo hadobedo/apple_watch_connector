@@ -9,6 +9,8 @@ import java.util.Set;
 final class NativeFindMyCompanionCodec {
     static final String TOPIC = "com.apple.private.alloy.fmd.local";
 
+    static final int LANE_PRIORITY = 2;
+
     private NativeFindMyCompanionCodec() { }
 
     static byte[] reply(byte[] message) {

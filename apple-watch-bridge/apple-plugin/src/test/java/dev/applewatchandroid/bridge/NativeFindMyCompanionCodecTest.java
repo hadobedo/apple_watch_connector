@@ -40,10 +40,12 @@ public final class NativeFindMyCompanionCodecTest {
     }
 
     @Test public void repliesOnObservedDefaultClassCLane() {
-        var route = IdsApplicationRoute.forTopic(NativeFindMyCompanionCodec.TOPIC);
-        assertEquals("UTunDelivery-Default-Default-C", route.utunConnectionName);
-        assertEquals(200, route.idsPriority);
-        assertEquals(IdsUtunConnectionName.PROTECTION_CLASS_C, route.idsProtectionClass);
+        try (var message = new IdsExtensionFrame(java.util.UUID.randomUUID(), NativeFindMyCompanionCodec.TOPIC,
+                IdsSocketPairCodec.COMMAND_DATA, -1, null, java.util.UUID.randomUUID(), false,
+                0, NativeFindMyCompanionCodec.LANE_PRIORITY, new byte[0])) {
+            assertEquals(IdsUtunConnectionName.PRIORITY_DEFAULT, message.lanePriority());
+            assertEquals(0, message.protection());
+        }
     }
 
     private byte[] envelope(long type, long version, Object payload) {

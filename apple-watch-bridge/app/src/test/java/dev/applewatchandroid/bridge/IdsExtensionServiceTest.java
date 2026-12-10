@@ -20,7 +20,7 @@ public final class IdsExtensionServiceTest {
                 .thenReturn(PackageManager.SIGNATURE_NO_MATCH);
         assertFalse(IdsExtensionService.authorizedPlugin(packages, IdsExtension.BRIDGE, 10400));
 
-        when(packages.getPackageUid(IdsExtension.PACKAGE, 0)).thenThrow(new PackageManager.NameNotFoundException());
+        when(packages.getPackageUid(IdsExtension.PACKAGE, 0)).thenThrow(PackageManager.NameNotFoundException.class);
         assertFalse(IdsExtensionService.authorizedPlugin(packages, IdsExtension.BRIDGE, 10400));
     }
 
