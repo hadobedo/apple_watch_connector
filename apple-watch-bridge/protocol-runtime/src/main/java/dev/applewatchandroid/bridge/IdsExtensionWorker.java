@@ -225,7 +225,7 @@ final class IdsExtensionWorker {
                     ? snapshot.properties : ((NanoRegistryPropertyCodec.PropertyResponse) registry).properties;
             var selected = properties.stream()
                     .filter(property -> REGISTRY_FIELDS.contains(property.name.toLowerCase(java.util.Locale.ROOT)))
-                    .toList();
+                    .collect(java.util.stream.Collectors.toUnmodifiableList()); // Stream.toList() is API 34
             if (selected.isEmpty()) return null;
             return registry instanceof NanoRegistryPropertyCodec.PropertiesChanged
                     ? NanoRegistryPropertyCodec.encodePropertiesChanged(

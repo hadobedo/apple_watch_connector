@@ -108,7 +108,8 @@ final class WatchAppPackageInspector {
             long expanded = 0;
             var files = new ArrayList<Entry>();
             byte[] buffer = new byte[65536];
-            for (String path : entries.keySet().stream().filter(path -> path.startsWith(root)).sorted().toList()) {
+            for (String path : entries.keySet().stream().filter(path -> path.startsWith(root)).sorted()
+                    .collect(java.util.stream.Collectors.toUnmodifiableList())) { // Stream.toList() is API 34
                 ZipEntry file = entries.get(path);
                 if (file.getSize() > MAX_APP_BYTES - expanded) throw invalid("Watch app exceeds expanded size limit");
                 long actual = 0;
@@ -200,12 +201,24 @@ final class WatchAppPackageInspector {
     private static byte[] range(ZipFile zip, ZipEntry entry, long offset, int count) throws IOException {
         if (offset < 0 || count < 0 || offset > entry.getSize() - count) throw invalid("Truncated Watch executable");
         try (InputStream input = zip.getInputStream(entry)) {
-            input.skipNBytes(offset);
+            skipFully(input, offset);
             byte[] bytes = input.readNBytes(count);
             if (bytes.length != count) throw invalid("Truncated Watch executable");
             return bytes;
         }
     }
+    /** InputStream.skipNBytes() is API 34; skip() may return short counts, so fall back to reading. */
+    private static void skipFully(InputStream input, long count) throws IOException {
+        while (count > 0) {
+            long skipped = input.skip(count);
+            if (skipped <= 0) {
+                if (input.read() < 0) throw invalid("Truncated Watch executable");
+                skipped = 1;
+            }
+            count -= skipped;
+        }
+    }
+
     private static byte[] read(ZipFile zip, ZipEntry entry, int limit) throws IOException {
         if (entry == null || entry.getSize() < 1 || entry.getSize() > limit) throw invalid("Missing or oversized app property list");
         try (InputStream input = zip.getInputStream(entry)) {
