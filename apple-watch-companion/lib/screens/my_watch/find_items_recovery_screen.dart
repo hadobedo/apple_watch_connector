@@ -1,8 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
-import '../../services/apple_plugin_client.dart';
+
 import '../../l10n/strings.dart';
+import '../../services/apple_plugin_client.dart';
+import '../../theme/companion_spacing.dart';
+import '../../theme/ios_colors.dart';
+import '../../widgets/ios_list_section.dart';
+import '../../widgets/ios_list_tile.dart';
+import '../../widgets/ios_nav_bar.dart';
+import '../../widgets/liquid_glass/liquid_glass_tab_bar.dart';
 import 'watch_enrollment_screen.dart';
 
 class FindItemsRecoveryScreen extends StatefulWidget {
@@ -104,165 +112,187 @@ class _FindItemsRecoveryScreenState extends State<FindItemsRecoveryScreen> {
     unawaited(_send('appleAuthRecoveryVerifyDevice', args));
   }
 
-  String get _message => switch (_status) {
-    'CHECKING' => 'Checking saved recovery…',
-    'RECOVERY_APPLE_CODE_REQUIRED' =>
-      'Enter the six-digit verification code from your trusted Apple device.',
-    'RECOVERY_DEVICE_REQUIRED' =>
-      'Choose a device you recognize. Enter the screen-lock code or login password that device used when this recovery record was saved.',
-    'RECOVERY_VERIFIED' =>
-      'Trusted-device recovery verified and saved encrypted on this Android for up to 24 hours. Watch enrollment is still pending; Find Items is not enabled yet.',
-    'RECOVERY_REPLY_PENDING' =>
-      'Recovery material was saved encrypted, but verification is incomplete. Recheck saved recovery without submitting another code.',
-    'RECOVERY_AUTH_EXPIRED' =>
-      'Apple authorization expired. Authorize again before selecting a device.',
-    'RECOVERY_NO_VERIFIED_DEVICE' =>
-      'No recovery device could be matched to a verified keychain peer. No device code was submitted.',
-    'RECOVERY_ACCOUNT_REQUIRED' => 'Save your Apple Account on Android first.',
-    'RECOVERY_CLOSED' =>
-      'Recovery cancelled. Saved Android sign-in and Watch pairing are retained.',
+  String _message(AppLocalizations s) => switch (_status) {
+    'CHECKING' => s.applePluginRecoveryChecking,
+    'RECOVERY_APPLE_CODE_REQUIRED' => s.applePluginEnterTrustedCode,
+    'RECOVERY_DEVICE_REQUIRED' => s.applePluginRecoveryChooseDevice,
+    'RECOVERY_VERIFIED' => s.applePluginRecoveryVerified,
+    'RECOVERY_REPLY_PENDING' => s.applePluginRecoveryReplyPending,
+    'RECOVERY_AUTH_EXPIRED' => s.applePluginRecoveryAuthExpired,
+    'RECOVERY_NO_VERIFIED_DEVICE' => s.applePluginRecoveryNoDevice,
+    'RECOVERY_ACCOUNT_REQUIRED' => s.applePluginRecoveryAccountRequired,
+    'RECOVERY_CLOSED' => s.applePluginRecoveryClosed,
     'RECOVERY_FAILED' || 'RECOVERY_AUTH_REFUSED' =>
-      'Recovery did not complete. No automatic retry was made. $_stage',
-    'UNAVAILABLE' || 'TIMEOUT' || 'BUSY' || 'AUTH_PROCESS_UNAVAILABLE' =>
-      'Recovery is unavailable. Recheck saved recovery before making another attempt.',
-    _ =>
-      'Authorize with your Apple Account password to list trusted recovery devices. The next step uses the selected device’s screen-lock code or login password.',
+      _stage.isEmpty
+          ? s.applePluginRecoveryFailed
+          : '${s.applePluginRecoveryFailed} $_stage',
+    'UNAVAILABLE' ||
+    'TIMEOUT' ||
+    'BUSY' ||
+    'AUTH_PROCESS_UNAVAILABLE' => s.applePluginRecoveryUnavailable,
+    _ => s.applePluginRecoveryIntro,
   };
+
+  Widget _secretField({
+    required Key key,
+    required TextEditingController controller,
+    required String placeholder,
+    required int maxLength,
+    TextInputType? keyboardType,
+  }) => CupertinoTextField.borderless(
+    key: key,
+    controller: controller,
+    padding: const EdgeInsets.all(CompanionSpacing.cardInset),
+    placeholder: placeholder,
+    obscureText: true,
+    keyboardType: keyboardType,
+    maxLength: maxLength,
+    autocorrect: false,
+    enableSuggestions: false,
+  );
+
+  Widget _action(String title, VoidCallback onTap, {bool enabled = true}) =>
+      IosListTile(
+        title: title,
+        showChevron: false,
+        isAccentAction: true,
+        enabled: enabled,
+        onTap: onTap,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final s = Strings.of(context);
     final appleCode = _status == 'RECOVERY_APPLE_CODE_REQUIRED';
     final device = _status == 'RECOVERY_DEVICE_REQUIRED';
     final complete =
         _status == 'RECOVERY_VERIFIED' || _status == 'RECOVERY_REPLY_PENDING';
+    final bottomClearance = LiquidGlassChromeScope.bottomClearanceOf(context);
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(Strings.of(context).applePluginFindMy),
+      backgroundColor: IosColors.systemBackground,
+      navigationBar: iosNavigationBar(
+        title: s.applePluginFindMy,
+        previousPageTitle: s.myWatch,
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'Recover encrypted item access',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            Text(_message, key: const Key('find-items-recovery-status')),
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: CupertinoActivityIndicator(),
-              ),
-            if (!_busy &&
-                !appleCode &&
-                !device &&
-                !complete &&
-                _status != 'RECOVERY_ACCOUNT_REQUIRED') ...[
-              const SizedBox(height: 16),
-              CupertinoTextField(
-                key: const Key('recovery-apple-password'),
-                controller: _password,
-                placeholder: Strings.of(context).applePluginAccountPassword,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                maxLength: 16384,
-              ),
-              CupertinoButton.filled(
-                onPressed: _authorize,
-                child: Text(Strings.of(context).applePluginAuthorizeRecovery),
-              ),
-            ],
-            if (!_busy && appleCode) ...[
-              const SizedBox(height: 16),
-              CupertinoTextField(
-                key: const Key('recovery-apple-code'),
-                controller: _appleCode,
-                placeholder: Strings.of(context).applePluginVerificationCode,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
-              CupertinoButton.filled(
-                onPressed: _verifyApple,
-                child: Text(Strings.of(context).applePluginVerifyAppleCode),
-              ),
-              CupertinoButton(
-                onPressed: _requestedCode
-                    ? null
-                    : () {
+        bottom: false,
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverList.list(
+              children: [
+                IosListSection(
+                  header: s.applePluginRecoveryTitle,
+                  footer: _message(s),
+                  children: [
+                    if (_busy)
+                      IosListTile(
+                        title: s.applePluginWorking,
+                        showChevron: false,
+                        trailing: const CupertinoActivityIndicator(),
+                      ),
+                    if (!_busy &&
+                        !appleCode &&
+                        !device &&
+                        !complete &&
+                        _status != 'RECOVERY_ACCOUNT_REQUIRED') ...[
+                      _secretField(
+                        key: const Key('recovery-apple-password'),
+                        controller: _password,
+                        placeholder: s.applePluginAccountPassword,
+                        maxLength: 16384,
+                      ),
+                      _action(s.applePluginAuthorizeRecovery, _authorize),
+                    ],
+                    if (!_busy && appleCode) ...[
+                      _secretField(
+                        key: const Key('recovery-apple-code'),
+                        controller: _appleCode,
+                        placeholder: s.applePluginVerificationCode,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                      ),
+                      _action(s.applePluginVerifyAppleCode, _verifyApple),
+                      _action(s.applePluginRequestCode, () {
                         _requestedCode = true;
                         unawaited(_send('appleAuthRecoveryRequestCode'));
+                      }, enabled: !_requestedCode),
+                    ],
+                    if (!_busy && device) ...[
+                      for (final option in _options)
+                        IosListTile(
+                          key: ValueKey(option['id']),
+                          title:
+                              option['name'] as String? ??
+                              s.applePluginTrustedDevice,
+                          subtitle: [option['model'], option['time']]
+                              .whereType<String>()
+                              .where((text) => text.isNotEmpty)
+                              .join(' · '),
+                          reserveLeadingCheckmarkSlot: true,
+                          showLeadingCheckmark: _selected == option['id'],
+                          showChevron: false,
+                          onTap: () => setState(() {
+                            _selected = option['id'] as String;
+                            _deviceCode.clear();
+                          }),
+                        ),
+                      if (_selected != null) ...[
+                        _secretField(
+                          key: const Key('recovery-device-code'),
+                          controller: _deviceCode,
+                          placeholder: s.applePluginDeviceCodePlaceholder,
+                          maxLength: 1024,
+                        ),
+                        _action(
+                          s.applePluginVerifyTrustedDevice,
+                          _verifyDevice,
+                        ),
+                      ],
+                    ],
+                    if (!_busy)
+                      _action(
+                        s.applePluginRecheckRecovery,
+                        () => _send('appleAuthRecoveryStatus'),
+                      ),
+                  ],
+                ),
+                if (!_busy && _status == 'RECOVERY_VERIFIED')
+                  IosListSection(
+                    children: [
+                      IosListTile(
+                        title: s.applePluginEnroll,
+                        icon: CupertinoIcons.location_fill,
+                        iconBackgroundColor: IosColors.systemGreen,
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute<void>(
+                            builder: (_) => const WatchEnrollmentScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                IosListSection(
+                  children: [
+                    IosListTile(
+                      title: s.applePluginCancelRemoveRecovery,
+                      isDestructive: true,
+                      showChevron: false,
+                      enabled: _status != 'RECOVERY_CLOSED',
+                      onTap: () {
+                        _password.clear();
+                        _appleCode.clear();
+                        _deviceCode.clear();
+                        unawaited(_send('appleAuthRecoveryCancel'));
                       },
-                child: Text(Strings.of(context).applePluginRequestCode),
-              ),
-            ],
-            if (!_busy && device) ...[
-              const SizedBox(height: 16),
-              for (final option in _options)
-                CupertinoListTile(
-                  key: ValueKey(option['id']),
-                  title: Text(option['name'] as String? ?? 'Trusted device'),
-                  subtitle: Text(
-                    [option['model'], option['time']]
-                        .whereType<String>()
-                        .where((text) => text.isNotEmpty)
-                        .join(' · '),
-                  ),
-                  trailing: _selected == option['id']
-                      ? const Icon(CupertinoIcons.check_mark)
-                      : null,
-                  onTap: () => setState(() {
-                    _selected = option['id'] as String;
-                    _deviceCode.clear();
-                  }),
+                    ),
+                  ],
                 ),
-              if (_selected != null) ...[
-                const SizedBox(height: 12),
-                CupertinoTextField(
-                  key: const Key('recovery-device-code'),
-                  controller: _deviceCode,
-                  placeholder: 'Selected device’s code or login password',
-                  obscureText: true,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  maxLength: 1024,
-                ),
-                CupertinoButton.filled(
-                  onPressed: _verifyDevice,
-                  child: Text(
-                    Strings.of(context).applePluginVerifyTrustedDevice,
-                  ),
-                ),
+                SizedBox(height: bottomClearance),
               ],
-            ],
-            if (!_busy)
-              CupertinoButton(
-                onPressed: () => _send('appleAuthRecoveryStatus'),
-                child: const Text('Recheck saved recovery'),
-              ),
-            if (!_busy && _status == 'RECOVERY_VERIFIED')
-              CupertinoButton.filled(
-                onPressed: () => Navigator.of(context).push(
-                  CupertinoPageRoute<void>(
-                    builder: (_) => const WatchEnrollmentScreen(),
-                  ),
-                ),
-                child: const Text('Finish Find Items setup'),
-              ),
-            CupertinoButton(
-              onPressed: _status == 'RECOVERY_CLOSED'
-                  ? null
-                  : () {
-                      _password.clear();
-                      _appleCode.clear();
-                      _deviceCode.clear();
-                      unawaited(_send('appleAuthRecoveryCancel'));
-                    },
-              child: const Text('Cancel and remove recovery'),
             ),
           ],
         ),

@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
-import '../../services/apple_plugin_client.dart';
+
 import '../../l10n/strings.dart';
+import '../../services/apple_plugin_client.dart';
+import '../../theme/ios_colors.dart';
 import '../../widgets/ios_list_section.dart';
 import '../../widgets/ios_list_tile.dart';
-import '../../theme/ios_colors.dart';
+import '../../widgets/ios_nav_bar.dart';
+import '../../widgets/liquid_glass/liquid_glass_tab_bar.dart';
 import 'apple_account_screen.dart';
 
 class WatchAppsScreen extends StatefulWidget {
@@ -21,7 +25,7 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
       _accountSaved = false,
       _readingInstallation = false,
       _resumed = true;
-  String _message = 'Checking Apple Account…';
+  String? _message;
   Map<String, dynamic> _installation = const {}, _app = const {};
   List<Map<String, dynamic>> _teams = const [];
   String? _team, _pendingJob;
@@ -86,7 +90,10 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
     }
   }
 
+  AppLocalizations get _s => Strings.of(context);
+
   String _failure(Map result) {
+    final s = _s;
     final status = result['status'];
     if (const {
       'APPLE_SIGN_IN_REQUIRED',
@@ -94,21 +101,23 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
       'ACCOUNT_CONFLICT',
     }.contains(status)) {
       return status == 'ACCOUNT_CONFLICT'
-          ? 'Saved accounts differ. Sign in once to choose the shared Apple Account.'
-          : 'Apple needs a fresh sign-in. Refresh your Apple Account below.';
+          ? s.applePluginAppsConflict
+          : s.applePluginAppsFreshSignIn;
     }
     final code = result['serverCode'];
     if (code == 7460) {
-      return 'Apple’s certificate limit was reached. Review signing certificates before retrying.';
+      return s.applePluginCertificateLimit;
     }
-    return 'Could not complete this step${code == null ? '' : ' (Apple $code)'}. Try again.';
+    return code == null
+        ? s.applePluginStepFailed
+        : s.applePluginStepFailedCode('$code');
   }
 
   Future<void> _readAccount() async {
     if (!mounted || _busy) return;
     setState(() {
       _busy = true;
-      _message = 'Checking Apple Account…';
+      _message = null;
     });
     try {
       final status = await ApplePluginClient.appleAuthentication(
@@ -120,7 +129,7 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
         setState(
           () => _message = status == 'ACCOUNT_CONFLICT'
               ? _failure({'status': status})
-              : 'Sign in once for Watch apps and Find My setup.',
+              : _s.applePluginAppsSignInOnce,
         );
         return;
       }
@@ -143,15 +152,11 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
       setState(() {
         _teams = teams;
         _team = teams.length == 1 ? teams.single['id'] as String : null;
-        _message =
-            'One saved Apple Account. Signing authorization refreshes when needed.';
+        _message = _s.applePluginAppsAccountReady;
       });
     } catch (_) {
       if (mounted) {
-        setState(
-          () =>
-              _message = 'Bridge unavailable. Check the connection and retry.',
-        );
+        setState(() => _message = _s.applePluginAppsBridgeUnavailable);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -177,18 +182,14 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
       setState(() {
         if (result['status'] == 'APP_READY_FOR_SIGNING') {
           _app = result;
-          _message =
-              'Review the app and development team, then sign and install.';
+          _message = _s.applePluginAppsReview;
         } else {
           _message = _failure(result);
         }
       });
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _message =
-              'Could not open the IPA picker. Update Bridge and retry.',
-        );
+        setState(() => _message = _s.applePluginAppsPickerFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -210,7 +211,7 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
             .toList(),
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheet),
-          child: const Text('Cancel'),
+          child: Text(Strings.of(context).cancel),
         ),
       ),
     );
@@ -239,17 +240,14 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
           _app = const {};
         } else {
           _message = result['status'] == 'WATCH_NOT_CONNECTED'
-              ? 'Connect Watch before installing.'
+              ? _s.applePluginAppsConnectWatch
               : _failure(result);
         }
       });
       await _readInstallation();
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _message =
-              'Install request could not be confirmed. Check progress before retrying.',
-        );
+        setState(() => _message = _s.applePluginAppsInstallUnconfirmed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -264,15 +262,12 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
       await _readInstallation();
     } catch (_) {
       if (mounted) {
-        setState(
-          () => _message =
-              'Cancellation could not be confirmed. Check the connection.',
-        );
+        setState(() => _message = _s.applePluginAppsCancelUnconfirmed);
       }
     }
   }
 
-  Widget _installationProgress() {
+  Widget _installationProgress(AppLocalizations s) {
     final phase = _installation['status'];
     final transferring = phase == 'TRANSFERRING_DEVELOPER';
     final sent = _installation['bytesSent'],
@@ -287,176 +282,183 @@ class _WatchAppsScreenState extends State<WatchAppsScreen>
               nativePercent <= 100
         ? nativePercent
         : null;
-    final suffix = percent == null ? '' : ' $percent%';
+    String withPercent(String message) => percent == null
+        ? message
+        : s.applePluginInstallPercent(message, percent);
     final message = switch (phase) {
-      'TRANSFERRING_DEVELOPER' => 'Sending app to Watch…$suffix',
-      'INSTALLING' => 'Installing on Watch…$suffix',
-      'VERIFYING_INSTALL' => 'Checking installed version on Watch…',
-      'INSTALLED' => 'Installed and verified on Watch.',
+      'TRANSFERRING_DEVELOPER' => withPercent(s.applePluginInstallSending),
+      'INSTALLING' => withPercent(s.applePluginInstallInstalling),
+      'VERIFYING_INSTALL' => s.applePluginInstallVerifying,
+      'INSTALLED' => s.applePluginInstallDone,
       'FAILED' => _failure({
         'status': _installation['code'],
         'serverCode': _installation['serverCode'],
       }),
-      'CANCELLED' => 'Installation canceled.',
-      'TRUST_REQUIRED' => 'Unlock Watch and accept its Trust request.',
+      'CANCELLED' => s.applePluginInstallCancelled,
+      'TRUST_REQUIRED' => s.applePluginInstallTrust,
       'CONNECTING_DEVELOPER' ||
       'DEVELOPER_CONNECTED' ||
-      'SIGNED_READY' => 'Connecting to Watch’s developer installer…',
-      _ => 'Preparing and signing the app…',
+      'SIGNED_READY' => s.applePluginInstallConnecting,
+      _ => s.applePluginInstallPreparing,
     };
     final rate = _installation['bytesPerSecond'];
-    return Padding(
+    final details = [
+      if (transferring && sent is int && total is int)
+        [
+          s.applePluginInstallBytes(
+            (sent / 1000000).toStringAsFixed(2),
+            (total / 1000000).toStringAsFixed(2),
+          ),
+          if (rate is int)
+            s.applePluginInstallRate((rate / 1000).toStringAsFixed(1)),
+        ].join(' · '),
+      if (transferring) s.applePluginInstallBluetoothSlow,
+    ];
+    return IosListTile(
       key: const Key('watch-app-install-progress'),
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _installation['appName'] as String,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              if (_activeInstallation) ...[
-                if (percent == null)
-                  const CupertinoActivityIndicator()
-                else
-                  CupertinoActivityIndicator.partiallyRevealed(
-                    progress: percent / 100,
-                  ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(child: Text(message)),
-            ],
-          ),
-          if (transferring && sent is int && total is int)
-            Text(
-              '${(sent / 1000000).toStringAsFixed(2)} / ${(total / 1000000).toStringAsFixed(2)} MB'
-              '${rate is int ? ' · ${(rate / 1000).toStringAsFixed(1)} KB/s' : ''}',
+      title: _installation['appName'] as String,
+      subtitle: [message, ...details].join('\n'),
+      showChevron: false,
+      trailing: !_activeInstallation
+          ? null
+          : percent == null
+          ? const CupertinoActivityIndicator()
+          : CupertinoActivityIndicator.partiallyRevealed(
+              progress: percent / 100,
             ),
-          if (transferring)
-            const Text('Bluetooth transfers can take several minutes.'),
-        ],
-      ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: IosColors.groupedBackground,
-    navigationBar: CupertinoNavigationBar(
-      middle: Text(Strings.of(context).applePluginWatchApps),
-    ),
-    child: SafeArea(
-      child: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        children: [
-          IosListSection(
-            header: 'Apple Account',
-            footer: _message,
-            children: [
-              IosListTile(
-                title: _accountSaved
-                    ? 'Apple Account saved'
-                    : 'Sign in with Apple Account',
-                subtitle: 'Shared with Find My and Watch setup',
-                icon: CupertinoIcons.person_crop_circle,
-                enabled: !_busy,
-                onTap: _signIn,
-              ),
-              IosListTile(
-                title: 'Refresh authorization',
-                enabled: !_busy && _accountSaved,
-                onTap: _readAccount,
-                showChevron: false,
-              ),
-              if (_busy)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CupertinoActivityIndicator(),
-                ),
-            ],
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final bottomClearance = LiquidGlassChromeScope.bottomClearanceOf(context);
+    return CupertinoPageScaffold(
+      backgroundColor: IosColors.systemBackground,
+      navigationBar: iosNavigationBar(
+        title: s.applePluginWatchApps,
+        previousPageTitle: s.myWatch,
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          if (_hasInstallation)
-            IosListSection(
-              header: 'Installation',
+          slivers: [
+            SliverList.list(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: _installationProgress(),
+                IosListSection(
+                  header: s.applePluginAccount,
+                  footer: _message ?? s.applePluginCheckingAccount,
+                  children: [
+                    IosListTile(
+                      title: _accountSaved
+                          ? s.applePluginAccountSaved
+                          : s.applePluginSignInWithAccount,
+                      subtitle: s.applePluginSharedWithFindMy,
+                      icon: CupertinoIcons.person_crop_circle_fill,
+                      enabled: !_busy,
+                      onTap: _signIn,
+                    ),
+                    IosListTile(
+                      title: s.applePluginRefreshAuthorization,
+                      enabled: !_busy && _accountSaved,
+                      onTap: _readAccount,
+                      showChevron: false,
+                      isAccentAction: true,
+                      trailing: _busy
+                          ? const CupertinoActivityIndicator()
+                          : null,
+                    ),
+                  ],
                 ),
-                if (_installation['status'] == 'FAILED' &&
-                    const {
-                      'APPLE_SIGN_IN_REQUIRED',
-                      'DEVELOPER_SIGN_IN_REQUIRED',
-                      'ACCOUNT_CONFLICT',
-                    }.contains(_installation['code']))
-                  IosListTile(title: 'Refresh Apple Account', onTap: _signIn),
-                if (const {
-                      'TRANSFERRING_DEVELOPER',
-                      'INSTALLING',
-                      'VERIFYING_INSTALL',
-                    }.contains(_installation['status']) &&
-                    _installation['installJob'] is String)
-                  IosListTile(
-                    title: Strings.of(context).applePluginCancelInstallation,
-                    isDestructive: true,
-                    onTap: _cancel,
+                if (_hasInstallation)
+                  IosListSection(
+                    header: s.applePluginInstallation,
+                    children: [
+                      _installationProgress(s),
+                      if (_installation['status'] == 'FAILED' &&
+                          const {
+                            'APPLE_SIGN_IN_REQUIRED',
+                            'DEVELOPER_SIGN_IN_REQUIRED',
+                            'ACCOUNT_CONFLICT',
+                          }.contains(_installation['code']))
+                        IosListTile(
+                          title: s.applePluginRefreshAccount,
+                          onTap: _signIn,
+                        ),
+                      if (const {
+                            'TRANSFERRING_DEVELOPER',
+                            'INSTALLING',
+                            'VERIFYING_INSTALL',
+                          }.contains(_installation['status']) &&
+                          _installation['installJob'] is String)
+                        IosListTile(
+                          title: s.applePluginCancelInstallation,
+                          isDestructive: true,
+                          showChevron: false,
+                          onTap: _cancel,
+                        ),
+                    ],
                   ),
+                IosListSection(
+                  header: s.applePluginInstallApp,
+                  footer: s.applePluginInstallAppFooter,
+                  children: [
+                    IosListTile(
+                      title: s.applePluginChooseIpa,
+                      subtitle: s.applePluginImportPrivateCopy,
+                      icon: CupertinoIcons.doc_fill,
+                      iconBackgroundColor: IosColors.systemIndigo,
+                      enabled: _accountSaved && !_busy && !_activeInstallation,
+                      onTap: _choose,
+                    ),
+                    IosListTile(
+                      title: s.applePluginDevelopmentTeam,
+                      trailingText: _team == null
+                          ? s.applePluginChooseTeam
+                          : _teams.firstWhere((t) => t['id'] == _team)['name']
+                                as String,
+                      enabled:
+                          !_busy && !_activeInstallation && _teams.isNotEmpty,
+                      onTap: _chooseTeam,
+                    ),
+                    if (_app.isNotEmpty) ...[
+                      IosListTile(
+                        title: _app['appName'] as String,
+                        subtitle:
+                            '${_app['bundleIdentifier']}\n'
+                            '${s.applePluginRequiresWatchOs('${_app['minimumWatchOs']}')}',
+                        showChevron: false,
+                      ),
+                      IosListTile(
+                        title: s.applePluginSignInstall,
+                        showChevron: false,
+                        isAccentAction: true,
+                        enabled:
+                            !_busy && !_activeInstallation && _team != null,
+                        onTap: _install,
+                      ),
+                    ],
+                  ],
+                ),
+                IosListSection(
+                  footer: s.applePluginCertificatesFooter,
+                  children: [
+                    IosListTile(
+                      title: s.applePluginManageCertificates,
+                      enabled: !_busy && !_activeInstallation && _accountSaved,
+                      onTap: () => ApplePluginClient.openWatchAppInstaller(),
+                    ),
+                  ],
+                ),
+                SizedBox(height: bottomClearance),
               ],
             ),
-          IosListSection(
-            header: 'Install an app',
-            footer:
-                'Choose a standalone watchOS 10 IPA. Keep Watch nearby and unlocked, with Developer Mode enabled. Personal-team apps need signing again when their provisioning expires.',
-            children: [
-              IosListTile(
-                title: Strings.of(context).applePluginChooseIpa,
-                subtitle: 'Import a private copy for signing',
-                icon: CupertinoIcons.doc,
-                enabled: _accountSaved && !_busy && !_activeInstallation,
-                onTap: _choose,
-              ),
-              IosListTile(
-                title: Strings.of(context).applePluginDevelopmentTeam,
-                subtitle: _team == null
-                    ? 'Choose a team'
-                    : _teams.firstWhere((t) => t['id'] == _team)['name']
-                          as String,
-                enabled: !_busy && !_activeInstallation && _teams.isNotEmpty,
-                onTap: _chooseTeam,
-              ),
-              if (_app.isNotEmpty) ...[
-                IosListTile(
-                  title: _app['appName'] as String,
-                  subtitle:
-                      '${_app['bundleIdentifier']}\nRequires watchOS ${_app['minimumWatchOs']}',
-                  showChevron: false,
-                ),
-                IosListTile(
-                  title: Strings.of(context).applePluginSignInstall,
-                  icon: CupertinoIcons.arrow_down_circle,
-                  enabled: !_busy && !_activeInstallation && _team != null,
-                  onTap: _install,
-                ),
-              ],
-            ],
-          ),
-          IosListSection(
-            footer:
-                'Certificates affect other apps using the same signing identity. Revoke only certificates you no longer need.',
-            children: [
-              IosListTile(
-                title: Strings.of(context).applePluginManageCertificates,
-                enabled: !_busy && !_activeInstallation && _accountSaved,
-                onTap: () => ApplePluginClient.openWatchAppInstaller(),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

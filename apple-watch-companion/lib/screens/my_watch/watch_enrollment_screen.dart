@@ -1,7 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
-import '../../services/apple_plugin_client.dart';
+
 import '../../l10n/strings.dart';
+import '../../services/apple_plugin_client.dart';
+import '../../theme/companion_spacing.dart';
+import '../../theme/ios_colors.dart';
+import '../../widgets/ios_list_section.dart';
+import '../../widgets/ios_list_tile.dart';
+import '../../widgets/ios_nav_bar.dart';
+import '../../widgets/liquid_glass/liquid_glass_tab_bar.dart';
 
 class WatchEnrollmentScreen extends StatefulWidget {
   const WatchEnrollmentScreen({super.key});
@@ -85,102 +93,128 @@ class _WatchEnrollmentScreenState extends State<WatchEnrollmentScreen> {
     unawaited(_send('appleAuthWatchEnrollVerifyCode', args));
   }
 
-  String get _message => switch (_status) {
-    'CHECKING' => 'Checking Watch setup…',
-    'WATCH_ENROLL_AUTH_REQUIRED' || 'WATCH_ENROLL_CLOSED' =>
-      'Authorize your Apple Account to finish encrypted Find Items setup using your saved recovery.',
-    'WATCH_ENROLL_CODE_REQUIRED' =>
-      'Enter the six-digit verification code from your trusted Apple device.',
-    'WATCH_ENROLL_VOUCHER_ISSUED' || 'WATCH_ENROLL_WAITING_FOR_WATCH' =>
-      'Waiting for Watch to join your encrypted account…',
-    'WATCH_ENROLL_PEER_REGISTERED' =>
-      'Watch registered with your encrypted account. Open Find Items on Watch to check your items; encrypted synchronization may take a moment.',
-    'WATCH_ENROLL_RECOVERY_REQUIRED' =>
-      'Saved recovery expired or is unavailable. Return to Find Items recovery first.',
-    'WATCH_ENROLL_AUTH_EXPIRED' =>
-      'Temporary authorization expired. Check Find Items on Watch before authorizing another attempt.',
-    'WATCH_NOT_CONNECTED' => 'Reconnect Watch before authorizing setup.',
+  String _message(AppLocalizations s) => switch (_status) {
+    'CHECKING' => s.applePluginEnrollChecking,
+    'WATCH_ENROLL_AUTH_REQUIRED' ||
+    'WATCH_ENROLL_CLOSED' => s.applePluginEnrollAuthorize,
+    'WATCH_ENROLL_CODE_REQUIRED' => s.applePluginEnterTrustedCode,
+    'WATCH_ENROLL_VOUCHER_ISSUED' ||
+    'WATCH_ENROLL_WAITING_FOR_WATCH' => s.applePluginEnrollWaiting,
+    'WATCH_ENROLL_PEER_REGISTERED' => s.applePluginEnrollRegistered,
+    'WATCH_ENROLL_RECOVERY_REQUIRED' => s.applePluginEnrollRecoveryRequired,
+    'WATCH_ENROLL_AUTH_EXPIRED' => s.applePluginEnrollAuthExpired,
+    'WATCH_NOT_CONNECTED' => s.applePluginEnrollReconnect,
     _ =>
-      'Setup did not complete. Pairing and saved sign-in are retained.'
-          '${_reference.isEmpty ? '' : ' Apple reference: $_reference.'}',
+      _reference.isEmpty
+          ? s.applePluginEnrollFailed
+          : '${s.applePluginEnrollFailed} '
+                '${s.applePluginEnrollReference(_reference)}',
   };
+
+  Widget _secretField({
+    required Key key,
+    required TextEditingController controller,
+    required String placeholder,
+    required int maxLength,
+    TextInputType? keyboardType,
+  }) => CupertinoTextField.borderless(
+    key: key,
+    controller: controller,
+    padding: const EdgeInsets.all(CompanionSpacing.cardInset),
+    placeholder: placeholder,
+    obscureText: true,
+    keyboardType: keyboardType,
+    maxLength: maxLength,
+    autocorrect: false,
+    enableSuggestions: false,
+  );
+
+  Widget _action(String title, VoidCallback onTap, {bool enabled = true}) =>
+      IosListTile(
+        title: title,
+        showChevron: false,
+        isAccentAction: true,
+        enabled: enabled,
+        onTap: onTap,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final s = Strings.of(context);
     final codeRequired = _status == 'WATCH_ENROLL_CODE_REQUIRED';
     final registered = _status == 'WATCH_ENROLL_PEER_REGISTERED';
     final recoveryRequired = _status == 'WATCH_ENROLL_RECOVERY_REQUIRED';
+    final bottomClearance = LiquidGlassChromeScope.bottomClearanceOf(context);
+    final actions = [
+      if (!_busy &&
+          !codeRequired &&
+          !_waiting &&
+          !registered &&
+          !recoveryRequired) ...[
+        _secretField(
+          key: const Key('enrollment-password'),
+          controller: _password,
+          placeholder: s.applePluginAccountPassword,
+          maxLength: 16384,
+        ),
+        _action(s.applePluginAuthorizeEnrollment, _start),
+      ],
+      if (!_busy && codeRequired) ...[
+        _secretField(
+          key: const Key('enrollment-code'),
+          controller: _code,
+          placeholder: s.applePluginVerificationCode,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+        ),
+        _action(s.applePluginVerifyAppleCode, _verify),
+        _action(s.applePluginRequestCode, () {
+          _requestedCode = true;
+          unawaited(_send('appleAuthWatchEnrollRequestCode'));
+        }, enabled: !_requestedCode),
+      ],
+      if (!_busy && (_waiting || registered))
+        _action(
+          s.applePluginCheckWatchRegistration,
+          () => _send('appleAuthWatchEnrollStatus'),
+        ),
+    ];
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(Strings.of(context).applePluginEnroll),
+      backgroundColor: IosColors.systemBackground,
+      navigationBar: iosNavigationBar(
+        title: s.applePluginEnroll,
+        previousPageTitle: s.applePluginFindMy,
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'Keep Watch worn, unlocked and beside your phone, with Wi-Fi on.',
-            ),
-            const SizedBox(height: 16),
-            Text(_message, key: const Key('watch-enrollment-status')),
-            if (_busy)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: CupertinoActivityIndicator(),
-              ),
-            if (!_busy &&
-                !codeRequired &&
-                !_waiting &&
-                !registered &&
-                !recoveryRequired) ...[
-              const SizedBox(height: 16),
-              CupertinoTextField(
-                key: const Key('enrollment-password'),
-                controller: _password,
-                placeholder: Strings.of(context).applePluginAccountPassword,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                maxLength: 16384,
-              ),
-              CupertinoButton.filled(
-                onPressed: _start,
-                child: Text(Strings.of(context).applePluginAuthorizeEnrollment),
-              ),
-            ],
-            if (!_busy && codeRequired) ...[
-              const SizedBox(height: 16),
-              CupertinoTextField(
-                key: const Key('enrollment-code'),
-                controller: _code,
-                placeholder: Strings.of(context).applePluginVerificationCode,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
-              CupertinoButton.filled(
-                onPressed: _verify,
-                child: Text(Strings.of(context).applePluginVerifyAppleCode),
-              ),
-              CupertinoButton(
-                onPressed: _requestedCode
-                    ? null
-                    : () {
-                        _requestedCode = true;
-                        unawaited(_send('appleAuthWatchEnrollRequestCode'));
-                      },
-                child: Text(Strings.of(context).applePluginRequestCode),
-              ),
-            ],
-            if (!_busy && (_waiting || registered))
-              CupertinoButton(
-                onPressed: () => _send('appleAuthWatchEnrollStatus'),
-                child: Text(
-                  Strings.of(context).applePluginCheckWatchRegistration,
+        bottom: false,
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverList.list(
+              children: [
+                IosListSection(
+                  footer: s.applePluginEnrollKeepNearby,
+                  children: [
+                    IosListTile(
+                      key: const Key('watch-enrollment-status'),
+                      icon: CupertinoIcons.location_fill,
+                      iconBackgroundColor: IosColors.systemGreen,
+                      title: s.applePluginFindItems,
+                      subtitle: _message(s),
+                      showChevron: false,
+                      trailing: _busy
+                          ? const CupertinoActivityIndicator()
+                          : null,
+                    ),
+                  ],
                 ),
-              ),
+                if (actions.isNotEmpty) IosListSection(children: actions),
+                SizedBox(height: bottomClearance),
+              ],
+            ),
           ],
         ),
       ),

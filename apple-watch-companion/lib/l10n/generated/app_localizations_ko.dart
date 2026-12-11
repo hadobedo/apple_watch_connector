@@ -3608,7 +3608,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginAccount => 'Apple 계정';
 
   @override
-  String get applePluginWatchApps => 'Watch 앱';
+  String get applePluginWatchApps => '워치 앱';
 
   @override
   String get applePluginFindMy => '나의 찾기';
@@ -3617,13 +3617,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginEnroll => '물품 찾기 설정 완료';
 
   @override
-  String get applePluginEnableKeychain => 'Watch에서 iCloud 키체인 켜기';
+  String get applePluginEnableKeychain => '워치에서 iCloud 키체인 켜기';
 
   @override
-  String get applePluginKeychainEnabled => 'Watch에서 iCloud 키체인이 켜졌습니다.';
+  String get applePluginKeychainEnabled => '워치에서 iCloud 키체인이 켜졌습니다.';
 
   @override
-  String get applePluginKeychainUnavailable => 'Watch에서 iCloud 키체인을 켤 수 없습니다.';
+  String get applePluginKeychainUnavailable => '워치에서 iCloud 키체인을 켤 수 없습니다.';
 
   @override
   String get applePluginLibrarySource => 'Android 라이브러리 출처';
@@ -3656,7 +3656,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginSignIn => '로그인';
 
   @override
-  String get applePluginSignInOnWatch => 'Watch에서 로그인';
+  String get applePluginSignInOnWatch => '워치에서 로그인';
 
   @override
   String get applePluginVerificationCode => '6자리 확인 코드';
@@ -3677,10 +3677,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginVerifyTrustedDevice => '신뢰하는 기기 확인';
 
   @override
-  String get applePluginAuthorizeEnrollment => 'Watch 등록 승인';
+  String get applePluginAuthorizeEnrollment => '워치 등록 승인';
 
   @override
-  String get applePluginCheckWatchRegistration => 'Watch 등록 확인';
+  String get applePluginCheckWatchRegistration => '워치 등록 확인';
 
   @override
   String get applePluginChooseIpa => 'IPA 선택';
@@ -3689,11 +3689,428 @@ class AppLocalizationsKo extends AppLocalizations {
   String get applePluginDevelopmentTeam => '개발 팀';
 
   @override
-  String get applePluginSignInstall => '서명하여 Watch에 설치';
+  String get applePluginSignInstall => '서명하여 워치에 설치';
 
   @override
   String get applePluginCancelInstallation => '설치 취소';
 
   @override
   String get applePluginManageCertificates => '서명 인증서 관리';
+
+  @override
+  String get applePluginWatchSignedIn => '워치에 로그인됨';
+
+  @override
+  String get applePluginWatchChecking => '워치 계정 확인 중…';
+
+  @override
+  String get applePluginWatchConnectToCheck => '로그인 상태를 확인하려면 워치를 연결하세요';
+
+  @override
+  String get applePluginAppleCodeRequired => 'Apple 확인 코드 필요';
+
+  @override
+  String get applePluginWatchRefused => 'Apple이 워치 로그인을 거부함';
+
+  @override
+  String get applePluginWatchUnknown => '워치 로그인 상태 알 수 없음';
+
+  @override
+  String get applePluginWatchSignedOut => '워치에서 로그아웃됨';
+
+  @override
+  String get applePluginWatchAuthExpired => '워치 인증이 만료됨';
+
+  @override
+  String get applePluginWatchAuthUnavailable => '워치 인증을 사용할 수 없음';
+
+  @override
+  String get applePluginAppleAuthRequired => 'Apple 인증 필요';
+
+  @override
+  String get applePluginWatchStatusUnavailable => '워치 계정 상태를 사용할 수 없음';
+
+  @override
+  String get applePluginWatchSignInIncomplete => '워치 로그인이 완료되지 않음';
+
+  @override
+  String get applePluginRecoveryChecking => '저장된 복구 확인 중…';
+
+  @override
+  String get applePluginRecoveryDeviceRequired => '신뢰하는 기기 암호 필요';
+
+  @override
+  String get applePluginRecoveryVerifiedShort => '복구가 확인되었습니다. 워치 등록을 확인하세요.';
+
+  @override
+  String get applePluginRecoveryNeedsVerification => '저장된 복구 확인 필요';
+
+  @override
+  String get applePluginRecoveryAuthRequired => '복구 승인 필요';
+
+  @override
+  String get applePluginRecoveryInProgress => '복구 진행 중';
+
+  @override
+  String get applePluginRecoveryStatusUnavailable => '복구 상태를 사용할 수 없음';
+
+  @override
+  String get applePluginWorking => 'Apple과 통신 중…';
+
+  @override
+  String get applePluginAuthDeveloperAuthenticated =>
+      'Apple 계정은 앱 서명과 나의 찾기 설정에서 함께 사용됩니다. 저장된 인증은 필요할 때 갱신됩니다. Apple이 로그인 확인을 다시 요청할 수도 있습니다.';
+
+  @override
+  String get applePluginAuthStorageRefresh =>
+      '저장된 Apple 계정을 열 수 없습니다. 로그인을 다시 준비하여 갱신하세요.';
+
+  @override
+  String applePluginAuthRefused(String reason) {
+    return 'Apple이 인증을 거부했습니다($reason).';
+  }
+
+  @override
+  String get applePluginAuthConflict =>
+      '이전 로그인에 서로 다른 Apple 계정이 사용되었습니다. 로그인하여 함께 사용할 계정 하나를 선택하세요. 기존 워치 페어링은 그대로 유지됩니다.';
+
+  @override
+  String get applePluginAuthFreshRequired =>
+      'Apple에서 새 인증이 필요합니다. 아래에서 공유 로그인을 갱신하세요.';
+
+  @override
+  String get applePluginAuthDeviceReady =>
+      '이 Android 기기가 준비되었습니다. Apple 계정과 암호를 입력하세요.';
+
+  @override
+  String get applePluginAuthDeveloperSignIn =>
+      '앱 서명, 나의 찾기 설정 및 워치 서비스를 위해 한 번만 로그인하세요.';
+
+  @override
+  String get applePluginAuthTwoFactor =>
+      '신뢰하는 Apple 기기에 표시된 6자리 코드를 입력하세요. 아래에서 코드를 요청할 수 있습니다.';
+
+  @override
+  String get applePluginAuthSavedOnAndroid =>
+      'Apple 계정이 Android에 안전하게 저장되었습니다.';
+
+  @override
+  String get applePluginAuthStorageRemove =>
+      '저장된 Apple 계정을 열 수 없습니다. 다시 로그인하기 전에 저장된 로그인을 제거하세요.';
+
+  @override
+  String get applePluginAuthLocalDeviceFailed =>
+      '로컬 Apple 기기 인증을 준비할 수 없습니다. 워치 페어링은 변경되지 않았습니다.';
+
+  @override
+  String get applePluginAuthFailed =>
+      '로그인이 완료되지 않았습니다. 다시 시도하기 전에 이 Android 기기를 다시 준비하세요.';
+
+  @override
+  String get applePluginAuthProcessStopped =>
+      '인증 프로세스가 중지되었습니다. 워치 연결은 별도로 동작합니다. 다시 준비하여 재시도하세요.';
+
+  @override
+  String get applePluginAuthExpired =>
+      '로그인 세션이 만료되었습니다. 이 Android 기기를 다시 준비하세요.';
+
+  @override
+  String get applePluginAuthServiceUnavailable =>
+      '인증 서비스를 사용할 수 없습니다. Bridge가 최신 버전인지 확인하세요.';
+
+  @override
+  String get applePluginAuthPrepare =>
+      'Apple에 직접 로그인할 수 있도록 이 Android 기기를 준비하세요.';
+
+  @override
+  String get applePluginOneAccount => '하나의 Apple 계정';
+
+  @override
+  String get applePluginOneAccountFooter =>
+      '앱 서명, 나의 찾기 설정 및 워치 서비스를 위해 이 휴대전화에 안전하게 저장됩니다. Apple이 다시 확인을 요청할 수 있습니다. 워치 페어링은 유지됩니다.';
+
+  @override
+  String get applePluginAccountSaved => 'Apple 계정 저장됨';
+
+  @override
+  String get applePluginSignInWithAccount => 'Apple 계정으로 로그인';
+
+  @override
+  String get applePluginUseSavedSignIn => '저장된 로그인 사용';
+
+  @override
+  String get applePluginRefreshSignIn => 'Apple 로그인 갱신';
+
+  @override
+  String get applePluginContinueSignIn => '로그인 계속';
+
+  @override
+  String get applePluginSignInFooter =>
+      '로그인 정보는 Apple로 직접 전송됩니다. 신뢰하는 기기의 알림에는 Mac 로그인으로 표시될 수 있습니다.';
+
+  @override
+  String get applePluginVerifyAccount => '계정 확인';
+
+  @override
+  String get applePluginRequestTrustedCode => '신뢰하는 기기에서 코드 요청';
+
+  @override
+  String get applePluginSetup => 'Apple 계정 설정';
+
+  @override
+  String get applePluginAndroidAccount => 'Android 계정';
+
+  @override
+  String get applePluginSignedInAndroid => 'Android에 로그인됨';
+
+  @override
+  String get applePluginWatchAccount => '워치 계정';
+
+  @override
+  String get applePluginFindItems => '물품 찾기';
+
+  @override
+  String get applePluginRetryWatchSignIn => '워치 로그인 다시 시도';
+
+  @override
+  String get applePluginVerifyWatchCode => '워치 코드 확인';
+
+  @override
+  String get applePluginRequestWatchCode => '워치 코드 요청';
+
+  @override
+  String get applePluginCancelWatchSignIn => '워치 로그인 취소';
+
+  @override
+  String get applePluginRefreshSetupStatus => '설정 상태 새로 고침';
+
+  @override
+  String get applePluginRefreshAndroidSignIn => 'Android 로그인 갱신';
+
+  @override
+  String get applePluginCancelSignIn => '로그인 취소';
+
+  @override
+  String get applePluginRemoveAndroidSignIn => '저장된 Android 로그인 제거';
+
+  @override
+  String get applePluginCheckingAccount => 'Apple 계정 확인 중…';
+
+  @override
+  String get applePluginAppsConflict =>
+      '저장된 계정이 서로 다릅니다. 한 번 로그인하여 함께 사용할 Apple 계정을 선택하세요.';
+
+  @override
+  String get applePluginAppsFreshSignIn =>
+      'Apple에서 새로 로그인해야 합니다. 아래에서 Apple 계정을 갱신하세요.';
+
+  @override
+  String get applePluginCertificateLimit =>
+      'Apple 인증서 한도에 도달했습니다. 다시 시도하기 전에 서명 인증서를 검토하세요.';
+
+  @override
+  String get applePluginStepFailed => '이 단계를 완료할 수 없습니다. 다시 시도하세요.';
+
+  @override
+  String applePluginStepFailedCode(String code) {
+    return '이 단계를 완료할 수 없습니다(Apple $code). 다시 시도하세요.';
+  }
+
+  @override
+  String get applePluginAppsSignInOnce => '워치 앱과 나의 찾기 설정을 위해 한 번만 로그인하세요.';
+
+  @override
+  String get applePluginAppsAccountReady =>
+      '저장된 Apple 계정 하나를 사용합니다. 서명 인증은 필요할 때 갱신됩니다.';
+
+  @override
+  String get applePluginAppsBridgeUnavailable =>
+      'Bridge를 사용할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get applePluginAppsReview => '앱과 개발 팀을 검토한 후 서명하고 설치하세요.';
+
+  @override
+  String get applePluginAppsPickerFailed =>
+      'IPA 선택기를 열 수 없습니다. Bridge를 업데이트하고 다시 시도하세요.';
+
+  @override
+  String get applePluginAppsConnectWatch => '설치하기 전에 워치를 연결하세요.';
+
+  @override
+  String get applePluginAppsInstallUnconfirmed =>
+      '설치 요청을 확인할 수 없습니다. 다시 시도하기 전에 진행 상황을 확인하세요.';
+
+  @override
+  String get applePluginAppsCancelUnconfirmed => '취소를 확인할 수 없습니다. 연결을 확인하세요.';
+
+  @override
+  String get applePluginInstallSending => '워치로 앱 전송 중…';
+
+  @override
+  String get applePluginInstallInstalling => '워치에 설치 중…';
+
+  @override
+  String applePluginInstallPercent(String message, int percent) {
+    return '$message $percent%';
+  }
+
+  @override
+  String get applePluginInstallVerifying => '워치에 설치된 버전 확인 중…';
+
+  @override
+  String get applePluginInstallDone => '워치에 설치되고 확인되었습니다.';
+
+  @override
+  String get applePluginInstallCancelled => '설치가 취소되었습니다.';
+
+  @override
+  String get applePluginInstallTrust => '워치 잠금을 해제하고 신뢰 요청을 수락하세요.';
+
+  @override
+  String get applePluginInstallConnecting => '워치의 개발자 설치 프로그램에 연결 중…';
+
+  @override
+  String get applePluginInstallPreparing => '앱 준비 및 서명 중…';
+
+  @override
+  String applePluginInstallBytes(String sent, String total) {
+    return '$sent / ${total}MB';
+  }
+
+  @override
+  String applePluginInstallRate(String rate) {
+    return '${rate}KB/s';
+  }
+
+  @override
+  String get applePluginInstallBluetoothSlow => '블루투스 전송은 몇 분 정도 걸릴 수 있습니다.';
+
+  @override
+  String get applePluginSharedWithFindMy => '나의 찾기 및 워치 설정과 공유됨';
+
+  @override
+  String get applePluginRefreshAuthorization => '인증 갱신';
+
+  @override
+  String get applePluginInstallation => '설치';
+
+  @override
+  String get applePluginRefreshAccount => 'Apple 계정 갱신';
+
+  @override
+  String get applePluginInstallApp => '앱 설치';
+
+  @override
+  String get applePluginInstallAppFooter =>
+      '독립형 watchOS 10 IPA를 선택하세요. 워치를 가까이에 두고 잠금을 해제한 상태로 개발자 모드를 켜 두세요. 개인 팀 앱은 프로비저닝이 만료되면 다시 서명해야 합니다.';
+
+  @override
+  String get applePluginImportPrivateCopy => '서명할 비공개 사본 가져오기';
+
+  @override
+  String get applePluginChooseTeam => '팀 선택';
+
+  @override
+  String applePluginRequiresWatchOs(String version) {
+    return 'watchOS $version 이상 필요';
+  }
+
+  @override
+  String get applePluginCertificatesFooter =>
+      '인증서는 같은 서명 ID를 사용하는 다른 앱에도 영향을 줍니다. 더 이상 필요하지 않은 인증서만 해지하세요.';
+
+  @override
+  String get applePluginEnterTrustedCode => '신뢰하는 Apple 기기의 6자리 확인 코드를 입력하세요.';
+
+  @override
+  String get applePluginRecoveryChooseDevice =>
+      '알고 있는 기기를 선택하세요. 이 복구 기록이 저장될 때 해당 기기에서 사용하던 화면 잠금 암호 또는 로그인 암호를 입력하세요.';
+
+  @override
+  String get applePluginRecoveryVerified =>
+      '신뢰하는 기기 복구가 확인되었으며 이 Android 기기에 최대 24시간 동안 암호화되어 저장됩니다. 워치 등록은 아직 완료되지 않았으며 물품 찾기는 아직 켜지지 않았습니다.';
+
+  @override
+  String get applePluginRecoveryReplyPending =>
+      '복구 자료가 암호화되어 저장되었지만 확인이 완료되지 않았습니다. 코드를 다시 제출하지 말고 저장된 복구를 다시 확인하세요.';
+
+  @override
+  String get applePluginRecoveryAuthExpired =>
+      'Apple 인증이 만료되었습니다. 기기를 선택하기 전에 다시 승인하세요.';
+
+  @override
+  String get applePluginRecoveryNoDevice =>
+      '확인된 키체인 피어와 일치하는 복구 기기를 찾을 수 없습니다. 기기 암호는 제출되지 않았습니다.';
+
+  @override
+  String get applePluginRecoveryAccountRequired =>
+      '먼저 Android에 Apple 계정을 저장하세요.';
+
+  @override
+  String get applePluginRecoveryClosed =>
+      '복구가 취소되었습니다. 저장된 Android 로그인과 워치 페어링은 유지됩니다.';
+
+  @override
+  String get applePluginRecoveryFailed => '복구가 완료되지 않았습니다. 자동으로 다시 시도하지 않았습니다.';
+
+  @override
+  String get applePluginRecoveryUnavailable =>
+      '복구를 사용할 수 없습니다. 다시 시도하기 전에 저장된 복구를 다시 확인하세요.';
+
+  @override
+  String get applePluginRecoveryIntro =>
+      'Apple 계정 암호로 승인하면 신뢰하는 복구 기기 목록이 표시됩니다. 다음 단계에서는 선택한 기기의 화면 잠금 암호 또는 로그인 암호를 사용합니다.';
+
+  @override
+  String get applePluginRecoveryTitle => '암호화된 물품 접근 복구';
+
+  @override
+  String get applePluginTrustedDevice => '신뢰하는 기기';
+
+  @override
+  String get applePluginDeviceCodePlaceholder => '선택한 기기의 암호 또는 로그인 암호';
+
+  @override
+  String get applePluginRecheckRecovery => '저장된 복구 다시 확인';
+
+  @override
+  String get applePluginCancelRemoveRecovery => '취소하고 복구 제거';
+
+  @override
+  String get applePluginEnrollChecking => '워치 설정 확인 중…';
+
+  @override
+  String get applePluginEnrollAuthorize =>
+      '저장된 복구를 사용하여 암호화된 물품 찾기 설정을 완료하려면 Apple 계정을 승인하세요.';
+
+  @override
+  String get applePluginEnrollWaiting => '워치가 암호화된 계정에 참여하기를 기다리는 중…';
+
+  @override
+  String get applePluginEnrollRegistered =>
+      '워치가 암호화된 계정에 등록되었습니다. 워치에서 물품 찾기를 열어 물품을 확인하세요. 암호화된 동기화에는 잠시 시간이 걸릴 수 있습니다.';
+
+  @override
+  String get applePluginEnrollRecoveryRequired =>
+      '저장된 복구가 만료되었거나 사용할 수 없습니다. 먼저 물품 찾기 복구로 돌아가세요.';
+
+  @override
+  String get applePluginEnrollAuthExpired =>
+      '임시 인증이 만료되었습니다. 다시 승인하기 전에 워치에서 물품 찾기를 확인하세요.';
+
+  @override
+  String get applePluginEnrollReconnect => '설정을 승인하기 전에 워치를 다시 연결하세요.';
+
+  @override
+  String get applePluginEnrollFailed => '설정이 완료되지 않았습니다. 페어링과 저장된 로그인은 유지됩니다.';
+
+  @override
+  String applePluginEnrollReference(String reference) {
+    return 'Apple 참조: $reference.';
+  }
+
+  @override
+  String get applePluginEnrollKeepNearby =>
+      '워치를 착용하고 잠금을 해제한 상태로 휴대전화 옆에 두고 Wi-Fi를 켜 두세요.';
 }

@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 
 import '../../l10n/strings.dart';
 import '../../services/apple_plugin_client.dart';
-import '../../theme/companion_spacing.dart';
 import '../../theme/ios_colors.dart';
 import '../../widgets/ios_list_section.dart';
 import '../../widgets/ios_list_tile.dart';
@@ -51,12 +50,6 @@ class _ApplePluginSettingsState extends State<ApplePluginSettings>
       builder: (context, snapshot) {
         if (snapshot.data != true) return const SizedBox.shrink();
         return IosListSection(
-          margin: const EdgeInsets.fromLTRB(
-            CompanionSpacing.pageInset,
-            8,
-            CompanionSpacing.pageInset,
-            8,
-          ),
           children: [
             IosListTile(
               icon: CupertinoIcons.person_crop_circle_fill,

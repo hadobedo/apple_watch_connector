@@ -2858,5 +2858,181 @@
   "applePluginDevelopmentTeam": "Development team",
   "applePluginSignInstall": "Sign and install on Watch",
   "applePluginCancelInstallation": "Cancel installation",
-  "applePluginManageCertificates": "Manage signing certificates"
+  "applePluginManageCertificates": "Manage signing certificates",
+  "applePluginWatchSignedIn": "Signed in on Watch",
+  "applePluginWatchChecking": "Checking Watch account…",
+  "applePluginWatchConnectToCheck": "Connect Watch to check sign-in",
+  "applePluginAppleCodeRequired": "Apple verification code required",
+  "applePluginWatchRefused": "Apple refused Watch sign-in",
+  "applePluginWatchUnknown": "Watch sign-in unknown",
+  "applePluginWatchSignedOut": "Signed out on Watch",
+  "applePluginWatchAuthExpired": "Watch authorization expired",
+  "applePluginWatchAuthUnavailable": "Watch authorization unavailable",
+  "applePluginAppleAuthRequired": "Apple authorization required",
+  "applePluginWatchStatusUnavailable": "Watch account status unavailable",
+  "applePluginWatchSignInIncomplete": "Watch sign-in did not complete",
+  "applePluginRecoveryChecking": "Checking saved recovery…",
+  "applePluginRecoveryDeviceRequired": "Trusted device passcode required",
+  "applePluginRecoveryVerifiedShort": "Recovery verified. Check Watch enrollment.",
+  "applePluginRecoveryNeedsVerification": "Saved recovery needs verification",
+  "applePluginRecoveryAuthRequired": "Recovery authorization required",
+  "applePluginRecoveryInProgress": "Recovery in progress",
+  "applePluginRecoveryStatusUnavailable": "Recovery status unavailable",
+  "applePluginWorking": "Working with Apple…",
+  "applePluginAuthDeveloperAuthenticated": "Your Apple Account is shared by app signing and Find My setup. Saved authorization refreshes when needed. Apple may still ask you to verify your sign-in.",
+  "applePluginAuthStorageRefresh": "The saved Apple Account could not be opened. Prepare sign-in again to refresh it.",
+  "applePluginAuthRefused": "Apple refused authentication ({reason}).",
+  "@applePluginAuthRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginAuthConflict": "Previous sign-ins use different Apple Accounts. Sign in to choose one shared account. Existing Watch pairing stays saved.",
+  "applePluginAuthFreshRequired": "Apple needs fresh authorization. Refresh your shared sign-in below.",
+  "applePluginAuthDeviceReady": "This Android is ready. Enter your Apple Account and password.",
+  "applePluginAuthDeveloperSignIn": "Sign in once for app signing, Find My setup and Watch services.",
+  "applePluginAuthTwoFactor": "Enter the six-digit code shown on your trusted Apple device. You can request a code below.",
+  "applePluginAuthSavedOnAndroid": "Your Apple Account is saved securely on Android.",
+  "applePluginAuthStorageRemove": "The saved Apple Account could not be opened. Remove the saved sign-in before signing in again.",
+  "applePluginAuthLocalDeviceFailed": "Local Apple device authentication could not be prepared. Your Watch pairing is unchanged.",
+  "applePluginAuthFailed": "Sign-in did not complete. Prepare this Android again before retrying.",
+  "applePluginAuthProcessStopped": "The authentication process stopped. Your Watch connection runs separately. Prepare again to retry.",
+  "applePluginAuthExpired": "Sign-in session expired. Prepare this Android again.",
+  "applePluginAuthServiceUnavailable": "Authentication service unavailable. Check that Bridge is updated.",
+  "applePluginAuthPrepare": "Prepare this Android to sign in directly with Apple.",
+  "applePluginOneAccount": "One Apple Account",
+  "applePluginOneAccountFooter": "Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.",
+  "applePluginAccountSaved": "Apple Account saved",
+  "applePluginSignInWithAccount": "Sign in with Apple Account",
+  "applePluginUseSavedSignIn": "Use saved sign-in",
+  "applePluginRefreshSignIn": "Refresh Apple sign-in",
+  "applePluginContinueSignIn": "Continue to sign in",
+  "applePluginSignInFooter": "Credentials go directly to Apple. The trusted-device prompt may describe this as a Mac sign-in.",
+  "applePluginVerifyAccount": "Verify your account",
+  "applePluginRequestTrustedCode": "Request code on trusted device",
+  "applePluginSetup": "Apple Account setup",
+  "applePluginAndroidAccount": "Android account",
+  "applePluginSignedInAndroid": "Signed in on Android",
+  "applePluginWatchAccount": "Watch account",
+  "applePluginFindItems": "Find Items",
+  "applePluginRetryWatchSignIn": "Retry Watch sign-in",
+  "applePluginVerifyWatchCode": "Verify Watch code",
+  "applePluginRequestWatchCode": "Request Watch code",
+  "applePluginCancelWatchSignIn": "Cancel Watch sign-in",
+  "applePluginRefreshSetupStatus": "Refresh setup status",
+  "applePluginRefreshAndroidSignIn": "Refresh Android sign-in",
+  "applePluginCancelSignIn": "Cancel sign-in",
+  "applePluginRemoveAndroidSignIn": "Remove saved Android sign-in",
+  "applePluginCheckingAccount": "Checking Apple Account…",
+  "applePluginAppsConflict": "Saved accounts differ. Sign in once to choose the shared Apple Account.",
+  "applePluginAppsFreshSignIn": "Apple needs a fresh sign-in. Refresh your Apple Account below.",
+  "applePluginCertificateLimit": "Apple’s certificate limit was reached. Review signing certificates before retrying.",
+  "applePluginStepFailed": "Could not complete this step. Try again.",
+  "applePluginStepFailedCode": "Could not complete this step (Apple {code}). Try again.",
+  "@applePluginStepFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginAppsSignInOnce": "Sign in once for Watch apps and Find My setup.",
+  "applePluginAppsAccountReady": "One saved Apple Account. Signing authorization refreshes when needed.",
+  "applePluginAppsBridgeUnavailable": "Bridge unavailable. Check the connection and retry.",
+  "applePluginAppsReview": "Review the app and development team, then sign and install.",
+  "applePluginAppsPickerFailed": "Could not open the IPA picker. Update Bridge and retry.",
+  "applePluginAppsConnectWatch": "Connect Watch before installing.",
+  "applePluginAppsInstallUnconfirmed": "Install request could not be confirmed. Check progress before retrying.",
+  "applePluginAppsCancelUnconfirmed": "Cancellation could not be confirmed. Check the connection.",
+  "applePluginInstallSending": "Sending app to Watch…",
+  "applePluginInstallInstalling": "Installing on Watch…",
+  "applePluginInstallPercent": "{message} {percent}%",
+  "@applePluginInstallPercent": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "applePluginInstallVerifying": "Checking installed version on Watch…",
+  "applePluginInstallDone": "Installed and verified on Watch.",
+  "applePluginInstallCancelled": "Installation canceled.",
+  "applePluginInstallTrust": "Unlock Watch and accept its Trust request.",
+  "applePluginInstallConnecting": "Connecting to Watch’s developer installer…",
+  "applePluginInstallPreparing": "Preparing and signing the app…",
+  "applePluginInstallBytes": "{sent} / {total} MB",
+  "@applePluginInstallBytes": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginInstallRate": "{rate} KB/s",
+  "@applePluginInstallRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginInstallBluetoothSlow": "Bluetooth transfers can take several minutes.",
+  "applePluginSharedWithFindMy": "Shared with Find My and Watch setup",
+  "applePluginRefreshAuthorization": "Refresh authorization",
+  "applePluginInstallation": "Installation",
+  "applePluginRefreshAccount": "Refresh Apple Account",
+  "applePluginInstallApp": "Install an app",
+  "applePluginInstallAppFooter": "Choose a standalone watchOS 10 IPA. Keep Watch nearby and unlocked, with Developer Mode enabled. Personal-team apps need signing again when their provisioning expires.",
+  "applePluginImportPrivateCopy": "Import a private copy for signing",
+  "applePluginChooseTeam": "Choose a team",
+  "applePluginRequiresWatchOs": "Requires watchOS {version}",
+  "@applePluginRequiresWatchOs": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginCertificatesFooter": "Certificates affect other apps using the same signing identity. Revoke only certificates you no longer need.",
+  "applePluginEnterTrustedCode": "Enter the six-digit verification code from your trusted Apple device.",
+  "applePluginRecoveryChooseDevice": "Choose a device you recognize. Enter the screen-lock code or login password that device used when this recovery record was saved.",
+  "applePluginRecoveryVerified": "Trusted-device recovery verified and saved encrypted on this Android for up to 24 hours. Watch enrollment is still pending; Find Items is not enabled yet.",
+  "applePluginRecoveryReplyPending": "Recovery material was saved encrypted, but verification is incomplete. Recheck saved recovery without submitting another code.",
+  "applePluginRecoveryAuthExpired": "Apple authorization expired. Authorize again before selecting a device.",
+  "applePluginRecoveryNoDevice": "No recovery device could be matched to a verified keychain peer. No device code was submitted.",
+  "applePluginRecoveryAccountRequired": "Save your Apple Account on Android first.",
+  "applePluginRecoveryClosed": "Recovery cancelled. Saved Android sign-in and Watch pairing are retained.",
+  "applePluginRecoveryFailed": "Recovery did not complete. No automatic retry was made.",
+  "applePluginRecoveryUnavailable": "Recovery is unavailable. Recheck saved recovery before making another attempt.",
+  "applePluginRecoveryIntro": "Authorize with your Apple Account password to list trusted recovery devices. The next step uses the selected device’s screen-lock code or login password.",
+  "applePluginRecoveryTitle": "Recover encrypted item access",
+  "applePluginTrustedDevice": "Trusted device",
+  "applePluginDeviceCodePlaceholder": "Selected device’s code or login password",
+  "applePluginRecheckRecovery": "Recheck saved recovery",
+  "applePluginCancelRemoveRecovery": "Cancel and remove recovery",
+  "applePluginEnrollChecking": "Checking Watch setup…",
+  "applePluginEnrollAuthorize": "Authorize your Apple Account to finish encrypted Find Items setup using your saved recovery.",
+  "applePluginEnrollWaiting": "Waiting for Watch to join your encrypted account…",
+  "applePluginEnrollRegistered": "Watch registered with your encrypted account. Open Find Items on Watch to check your items; encrypted synchronization may take a moment.",
+  "applePluginEnrollRecoveryRequired": "Saved recovery expired or is unavailable. Return to Find Items recovery first.",
+  "applePluginEnrollAuthExpired": "Temporary authorization expired. Check Find Items on Watch before authorizing another attempt.",
+  "applePluginEnrollReconnect": "Reconnect Watch before authorizing setup.",
+  "applePluginEnrollFailed": "Setup did not complete. Pairing and saved sign-in are retained.",
+  "applePluginEnrollReference": "Apple reference: {reference}.",
+  "@applePluginEnrollReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "applePluginEnrollKeepNearby": "Keep Watch worn, unlocked and beside your phone, with Wi-Fi on."
 }

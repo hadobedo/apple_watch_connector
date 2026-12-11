@@ -3800,4 +3800,450 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get applePluginManageCertificates =>
       'Управление сертификатами подписи';
+
+  @override
+  String get applePluginWatchSignedIn => 'Вход на часах выполнен';
+
+  @override
+  String get applePluginWatchChecking => 'Проверка аккаунта на часах…';
+
+  @override
+  String get applePluginWatchConnectToCheck =>
+      'Подключите часы, чтобы проверить вход';
+
+  @override
+  String get applePluginAppleCodeRequired => 'Нужен код проверки Apple';
+
+  @override
+  String get applePluginWatchRefused => 'Apple отклонила вход на часах';
+
+  @override
+  String get applePluginWatchUnknown => 'Статус входа на часах неизвестен';
+
+  @override
+  String get applePluginWatchSignedOut => 'Выход на часах выполнен';
+
+  @override
+  String get applePluginWatchAuthExpired => 'Авторизация часов истекла';
+
+  @override
+  String get applePluginWatchAuthUnavailable => 'Авторизация часов недоступна';
+
+  @override
+  String get applePluginAppleAuthRequired => 'Нужна авторизация Apple';
+
+  @override
+  String get applePluginWatchStatusUnavailable =>
+      'Статус аккаунта на часах недоступен';
+
+  @override
+  String get applePluginWatchSignInIncomplete => 'Вход на часах не завершён';
+
+  @override
+  String get applePluginRecoveryChecking =>
+      'Проверка сохранённого восстановления…';
+
+  @override
+  String get applePluginRecoveryDeviceRequired =>
+      'Нужен код-пароль доверенного устройства';
+
+  @override
+  String get applePluginRecoveryVerifiedShort =>
+      'Восстановление подтверждено. Проверьте регистрацию часов.';
+
+  @override
+  String get applePluginRecoveryNeedsVerification =>
+      'Сохранённое восстановление требует проверки';
+
+  @override
+  String get applePluginRecoveryAuthRequired =>
+      'Нужно разрешение на восстановление';
+
+  @override
+  String get applePluginRecoveryInProgress => 'Идёт восстановление';
+
+  @override
+  String get applePluginRecoveryStatusUnavailable =>
+      'Статус восстановления недоступен';
+
+  @override
+  String get applePluginWorking => 'Связь с Apple…';
+
+  @override
+  String get applePluginAuthDeveloperAuthenticated =>
+      'Аккаунт Apple используется и для подписи приложений, и для настройки Локатора. Сохранённая авторизация обновляется при необходимости. Apple может снова попросить подтвердить вход.';
+
+  @override
+  String get applePluginAuthStorageRefresh =>
+      'Не удалось открыть сохранённый аккаунт Apple. Подготовьте вход заново, чтобы обновить его.';
+
+  @override
+  String applePluginAuthRefused(String reason) {
+    return 'Apple отклонила аутентификацию ($reason).';
+  }
+
+  @override
+  String get applePluginAuthConflict =>
+      'Ранее для входа использовались разные аккаунты Apple. Войдите, чтобы выбрать один общий аккаунт. Существующая пара с часами сохранится.';
+
+  @override
+  String get applePluginAuthFreshRequired =>
+      'Apple требует новую авторизацию. Обновите общий вход ниже.';
+
+  @override
+  String get applePluginAuthDeviceReady =>
+      'Это устройство Android готово. Введите аккаунт Apple и пароль.';
+
+  @override
+  String get applePluginAuthDeveloperSignIn =>
+      'Войдите один раз для подписи приложений, настройки Локатора и служб часов.';
+
+  @override
+  String get applePluginAuthTwoFactor =>
+      'Введите шестизначный код, показанный на доверенном устройстве Apple. Код можно запросить ниже.';
+
+  @override
+  String get applePluginAuthSavedOnAndroid =>
+      'Аккаунт Apple надёжно сохранён на Android.';
+
+  @override
+  String get applePluginAuthStorageRemove =>
+      'Не удалось открыть сохранённый аккаунт Apple. Удалите сохранённый вход, прежде чем войти снова.';
+
+  @override
+  String get applePluginAuthLocalDeviceFailed =>
+      'Не удалось подготовить локальную аутентификацию устройства Apple. Пара с часами не изменилась.';
+
+  @override
+  String get applePluginAuthFailed =>
+      'Вход не завершён. Подготовьте это устройство Android заново, прежде чем повторить попытку.';
+
+  @override
+  String get applePluginAuthProcessStopped =>
+      'Процесс аутентификации остановлен. Подключение к часам работает отдельно. Подготовьте вход заново, чтобы повторить попытку.';
+
+  @override
+  String get applePluginAuthExpired =>
+      'Сеанс входа истёк. Подготовьте это устройство Android заново.';
+
+  @override
+  String get applePluginAuthServiceUnavailable =>
+      'Служба аутентификации недоступна. Убедитесь, что Bridge обновлён.';
+
+  @override
+  String get applePluginAuthPrepare =>
+      'Подготовьте это устройство Android для прямого входа в Apple.';
+
+  @override
+  String get applePluginOneAccount => 'Один аккаунт Apple';
+
+  @override
+  String get applePluginOneAccountFooter =>
+      'Надёжно хранится на этом телефоне для подписи приложений, настройки Локатора и служб часов. Apple может снова запросить подтверждение. Пара с часами сохраняется.';
+
+  @override
+  String get applePluginAccountSaved => 'Аккаунт Apple сохранён';
+
+  @override
+  String get applePluginSignInWithAccount => 'Войти с аккаунтом Apple';
+
+  @override
+  String get applePluginUseSavedSignIn => 'Использовать сохранённый вход';
+
+  @override
+  String get applePluginRefreshSignIn => 'Обновить вход в Apple';
+
+  @override
+  String get applePluginContinueSignIn => 'Продолжить вход';
+
+  @override
+  String get applePluginSignInFooter =>
+      'Учётные данные передаются напрямую в Apple. На доверенном устройстве этот вход может отображаться как вход с Mac.';
+
+  @override
+  String get applePluginVerifyAccount => 'Подтвердите аккаунт';
+
+  @override
+  String get applePluginRequestTrustedCode =>
+      'Запросить код на доверенном устройстве';
+
+  @override
+  String get applePluginSetup => 'Настройка аккаунта Apple';
+
+  @override
+  String get applePluginAndroidAccount => 'Аккаунт на Android';
+
+  @override
+  String get applePluginSignedInAndroid => 'Вход на Android выполнен';
+
+  @override
+  String get applePluginWatchAccount => 'Аккаунт на часах';
+
+  @override
+  String get applePluginFindItems => 'Поиск вещей';
+
+  @override
+  String get applePluginRetryWatchSignIn => 'Повторить вход на часах';
+
+  @override
+  String get applePluginVerifyWatchCode => 'Подтвердить код для часов';
+
+  @override
+  String get applePluginRequestWatchCode => 'Запросить код для часов';
+
+  @override
+  String get applePluginCancelWatchSignIn => 'Отменить вход на часах';
+
+  @override
+  String get applePluginRefreshSetupStatus => 'Обновить статус настройки';
+
+  @override
+  String get applePluginRefreshAndroidSignIn => 'Обновить вход на Android';
+
+  @override
+  String get applePluginCancelSignIn => 'Отменить вход';
+
+  @override
+  String get applePluginRemoveAndroidSignIn =>
+      'Удалить сохранённый вход на Android';
+
+  @override
+  String get applePluginCheckingAccount => 'Проверка аккаунта Apple…';
+
+  @override
+  String get applePluginAppsConflict =>
+      'Сохранённые аккаунты различаются. Войдите один раз, чтобы выбрать общий аккаунт Apple.';
+
+  @override
+  String get applePluginAppsFreshSignIn =>
+      'Apple требует повторный вход. Обновите аккаунт Apple ниже.';
+
+  @override
+  String get applePluginCertificateLimit =>
+      'Достигнут лимит сертификатов Apple. Проверьте сертификаты подписи, прежде чем повторить попытку.';
+
+  @override
+  String get applePluginStepFailed =>
+      'Не удалось выполнить этот шаг. Повторите попытку.';
+
+  @override
+  String applePluginStepFailedCode(String code) {
+    return 'Не удалось выполнить этот шаг (Apple $code). Повторите попытку.';
+  }
+
+  @override
+  String get applePluginAppsSignInOnce =>
+      'Войдите один раз для приложений на часах и настройки Локатора.';
+
+  @override
+  String get applePluginAppsAccountReady =>
+      'Используется один сохранённый аккаунт Apple. Авторизация подписи обновляется при необходимости.';
+
+  @override
+  String get applePluginAppsBridgeUnavailable =>
+      'Bridge недоступен. Проверьте подключение и повторите попытку.';
+
+  @override
+  String get applePluginAppsReview =>
+      'Проверьте приложение и команду разработчиков, затем подпишите и установите.';
+
+  @override
+  String get applePluginAppsPickerFailed =>
+      'Не удалось открыть выбор IPA. Обновите Bridge и повторите попытку.';
+
+  @override
+  String get applePluginAppsConnectWatch => 'Подключите часы перед установкой.';
+
+  @override
+  String get applePluginAppsInstallUnconfirmed =>
+      'Не удалось подтвердить запрос на установку. Проверьте ход установки, прежде чем повторить попытку.';
+
+  @override
+  String get applePluginAppsCancelUnconfirmed =>
+      'Не удалось подтвердить отмену. Проверьте подключение.';
+
+  @override
+  String get applePluginInstallSending => 'Отправка приложения на часы…';
+
+  @override
+  String get applePluginInstallInstalling => 'Установка на часы…';
+
+  @override
+  String applePluginInstallPercent(String message, int percent) {
+    return '$message $percent %';
+  }
+
+  @override
+  String get applePluginInstallVerifying =>
+      'Проверка установленной версии на часах…';
+
+  @override
+  String get applePluginInstallDone => 'Установлено на часы и проверено.';
+
+  @override
+  String get applePluginInstallCancelled => 'Установка отменена.';
+
+  @override
+  String get applePluginInstallTrust =>
+      'Разблокируйте часы и подтвердите запрос доверия.';
+
+  @override
+  String get applePluginInstallConnecting =>
+      'Подключение к установщику разработчика на часах…';
+
+  @override
+  String get applePluginInstallPreparing => 'Подготовка и подпись приложения…';
+
+  @override
+  String applePluginInstallBytes(String sent, String total) {
+    return '$sent / $total МБ';
+  }
+
+  @override
+  String applePluginInstallRate(String rate) {
+    return '$rate КБ/с';
+  }
+
+  @override
+  String get applePluginInstallBluetoothSlow =>
+      'Передача по Bluetooth может занять несколько минут.';
+
+  @override
+  String get applePluginSharedWithFindMy =>
+      'Используется также для Локатора и настройки часов';
+
+  @override
+  String get applePluginRefreshAuthorization => 'Обновить авторизацию';
+
+  @override
+  String get applePluginInstallation => 'Установка';
+
+  @override
+  String get applePluginRefreshAccount => 'Обновить аккаунт Apple';
+
+  @override
+  String get applePluginInstallApp => 'Установка приложения';
+
+  @override
+  String get applePluginInstallAppFooter =>
+      'Выберите автономный IPA для watchOS 10. Держите часы рядом и разблокированными, с включённым режимом разработчика. Приложения личной команды нужно подписывать заново после истечения профиля.';
+
+  @override
+  String get applePluginImportPrivateCopy =>
+      'Импортировать личную копию для подписи';
+
+  @override
+  String get applePluginChooseTeam => 'Выберите команду';
+
+  @override
+  String applePluginRequiresWatchOs(String version) {
+    return 'Требуется watchOS $version';
+  }
+
+  @override
+  String get applePluginCertificatesFooter =>
+      'Сертификаты влияют на другие приложения с тем же удостоверением подписи. Отзывайте только ненужные сертификаты.';
+
+  @override
+  String get applePluginEnterTrustedCode =>
+      'Введите шестизначный код проверки с доверенного устройства Apple.';
+
+  @override
+  String get applePluginRecoveryChooseDevice =>
+      'Выберите знакомое устройство. Введите код блокировки экрана или пароль входа, которые использовались на нём при сохранении этой записи восстановления.';
+
+  @override
+  String get applePluginRecoveryVerified =>
+      'Восстановление через доверенное устройство подтверждено и сохранено в зашифрованном виде на этом Android на срок до 24 часов. Регистрация часов ещё не выполнена; поиск вещей пока не включён.';
+
+  @override
+  String get applePluginRecoveryReplyPending =>
+      'Данные восстановления сохранены в зашифрованном виде, но проверка не завершена. Перепроверьте сохранённое восстановление, не отправляя новый код.';
+
+  @override
+  String get applePluginRecoveryAuthExpired =>
+      'Авторизация Apple истекла. Повторите авторизацию, прежде чем выбрать устройство.';
+
+  @override
+  String get applePluginRecoveryNoDevice =>
+      'Не найдено устройство восстановления, соответствующее проверенному участнику связки ключей. Код устройства не отправлялся.';
+
+  @override
+  String get applePluginRecoveryAccountRequired =>
+      'Сначала сохраните аккаунт Apple на Android.';
+
+  @override
+  String get applePluginRecoveryClosed =>
+      'Восстановление отменено. Сохранённый вход на Android и пара с часами сохранены.';
+
+  @override
+  String get applePluginRecoveryFailed =>
+      'Восстановление не завершено. Автоматический повтор не выполнялся.';
+
+  @override
+  String get applePluginRecoveryUnavailable =>
+      'Восстановление недоступно. Перепроверьте сохранённое восстановление, прежде чем пробовать снова.';
+
+  @override
+  String get applePluginRecoveryIntro =>
+      'Авторизуйтесь паролем аккаунта Apple, чтобы увидеть список доверенных устройств восстановления. На следующем шаге понадобится код блокировки экрана или пароль входа выбранного устройства.';
+
+  @override
+  String get applePluginRecoveryTitle =>
+      'Восстановить доступ к зашифрованным вещам';
+
+  @override
+  String get applePluginTrustedDevice => 'Доверенное устройство';
+
+  @override
+  String get applePluginDeviceCodePlaceholder =>
+      'Код или пароль входа выбранного устройства';
+
+  @override
+  String get applePluginRecheckRecovery =>
+      'Перепроверить сохранённое восстановление';
+
+  @override
+  String get applePluginCancelRemoveRecovery =>
+      'Отменить и удалить восстановление';
+
+  @override
+  String get applePluginEnrollChecking => 'Проверка настройки часов…';
+
+  @override
+  String get applePluginEnrollAuthorize =>
+      'Авторизуйте аккаунт Apple, чтобы завершить зашифрованную настройку поиска вещей с помощью сохранённого восстановления.';
+
+  @override
+  String get applePluginEnrollWaiting =>
+      'Ожидание присоединения часов к зашифрованному аккаунту…';
+
+  @override
+  String get applePluginEnrollRegistered =>
+      'Часы зарегистрированы в зашифрованном аккаунте. Откройте «Поиск вещей» на часах, чтобы проверить вещи; зашифрованная синхронизация может занять некоторое время.';
+
+  @override
+  String get applePluginEnrollRecoveryRequired =>
+      'Сохранённое восстановление истекло или недоступно. Сначала вернитесь к восстановлению поиска вещей.';
+
+  @override
+  String get applePluginEnrollAuthExpired =>
+      'Временная авторизация истекла. Проверьте «Поиск вещей» на часах, прежде чем разрешить новую попытку.';
+
+  @override
+  String get applePluginEnrollReconnect =>
+      'Переподключите часы, прежде чем разрешить настройку.';
+
+  @override
+  String get applePluginEnrollFailed =>
+      'Настройка не завершена. Пара и сохранённый вход сохранены.';
+
+  @override
+  String applePluginEnrollReference(String reference) {
+    return 'Код Apple: $reference.';
+  }
+
+  @override
+  String get applePluginEnrollKeepNearby =>
+      'Носите часы разблокированными рядом с телефоном и держите Wi-Fi включённым.';
 }

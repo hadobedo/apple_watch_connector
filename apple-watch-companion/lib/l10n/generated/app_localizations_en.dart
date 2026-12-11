@@ -3791,4 +3791,445 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applePluginManageCertificates => 'Manage signing certificates';
+
+  @override
+  String get applePluginWatchSignedIn => 'Signed in on Watch';
+
+  @override
+  String get applePluginWatchChecking => 'Checking Watch account…';
+
+  @override
+  String get applePluginWatchConnectToCheck => 'Connect Watch to check sign-in';
+
+  @override
+  String get applePluginAppleCodeRequired => 'Apple verification code required';
+
+  @override
+  String get applePluginWatchRefused => 'Apple refused Watch sign-in';
+
+  @override
+  String get applePluginWatchUnknown => 'Watch sign-in unknown';
+
+  @override
+  String get applePluginWatchSignedOut => 'Signed out on Watch';
+
+  @override
+  String get applePluginWatchAuthExpired => 'Watch authorization expired';
+
+  @override
+  String get applePluginWatchAuthUnavailable =>
+      'Watch authorization unavailable';
+
+  @override
+  String get applePluginAppleAuthRequired => 'Apple authorization required';
+
+  @override
+  String get applePluginWatchStatusUnavailable =>
+      'Watch account status unavailable';
+
+  @override
+  String get applePluginWatchSignInIncomplete =>
+      'Watch sign-in did not complete';
+
+  @override
+  String get applePluginRecoveryChecking => 'Checking saved recovery…';
+
+  @override
+  String get applePluginRecoveryDeviceRequired =>
+      'Trusted device passcode required';
+
+  @override
+  String get applePluginRecoveryVerifiedShort =>
+      'Recovery verified. Check Watch enrollment.';
+
+  @override
+  String get applePluginRecoveryNeedsVerification =>
+      'Saved recovery needs verification';
+
+  @override
+  String get applePluginRecoveryAuthRequired =>
+      'Recovery authorization required';
+
+  @override
+  String get applePluginRecoveryInProgress => 'Recovery in progress';
+
+  @override
+  String get applePluginRecoveryStatusUnavailable =>
+      'Recovery status unavailable';
+
+  @override
+  String get applePluginWorking => 'Working with Apple…';
+
+  @override
+  String get applePluginAuthDeveloperAuthenticated =>
+      'Your Apple Account is shared by app signing and Find My setup. Saved authorization refreshes when needed. Apple may still ask you to verify your sign-in.';
+
+  @override
+  String get applePluginAuthStorageRefresh =>
+      'The saved Apple Account could not be opened. Prepare sign-in again to refresh it.';
+
+  @override
+  String applePluginAuthRefused(String reason) {
+    return 'Apple refused authentication ($reason).';
+  }
+
+  @override
+  String get applePluginAuthConflict =>
+      'Previous sign-ins use different Apple Accounts. Sign in to choose one shared account. Existing Watch pairing stays saved.';
+
+  @override
+  String get applePluginAuthFreshRequired =>
+      'Apple needs fresh authorization. Refresh your shared sign-in below.';
+
+  @override
+  String get applePluginAuthDeviceReady =>
+      'This Android is ready. Enter your Apple Account and password.';
+
+  @override
+  String get applePluginAuthDeveloperSignIn =>
+      'Sign in once for app signing, Find My setup and Watch services.';
+
+  @override
+  String get applePluginAuthTwoFactor =>
+      'Enter the six-digit code shown on your trusted Apple device. You can request a code below.';
+
+  @override
+  String get applePluginAuthSavedOnAndroid =>
+      'Your Apple Account is saved securely on Android.';
+
+  @override
+  String get applePluginAuthStorageRemove =>
+      'The saved Apple Account could not be opened. Remove the saved sign-in before signing in again.';
+
+  @override
+  String get applePluginAuthLocalDeviceFailed =>
+      'Local Apple device authentication could not be prepared. Your Watch pairing is unchanged.';
+
+  @override
+  String get applePluginAuthFailed =>
+      'Sign-in did not complete. Prepare this Android again before retrying.';
+
+  @override
+  String get applePluginAuthProcessStopped =>
+      'The authentication process stopped. Your Watch connection runs separately. Prepare again to retry.';
+
+  @override
+  String get applePluginAuthExpired =>
+      'Sign-in session expired. Prepare this Android again.';
+
+  @override
+  String get applePluginAuthServiceUnavailable =>
+      'Authentication service unavailable. Check that Bridge is updated.';
+
+  @override
+  String get applePluginAuthPrepare =>
+      'Prepare this Android to sign in directly with Apple.';
+
+  @override
+  String get applePluginOneAccount => 'One Apple Account';
+
+  @override
+  String get applePluginOneAccountFooter =>
+      'Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.';
+
+  @override
+  String get applePluginAccountSaved => 'Apple Account saved';
+
+  @override
+  String get applePluginSignInWithAccount => 'Sign in with Apple Account';
+
+  @override
+  String get applePluginUseSavedSignIn => 'Use saved sign-in';
+
+  @override
+  String get applePluginRefreshSignIn => 'Refresh Apple sign-in';
+
+  @override
+  String get applePluginContinueSignIn => 'Continue to sign in';
+
+  @override
+  String get applePluginSignInFooter =>
+      'Credentials go directly to Apple. The trusted-device prompt may describe this as a Mac sign-in.';
+
+  @override
+  String get applePluginVerifyAccount => 'Verify your account';
+
+  @override
+  String get applePluginRequestTrustedCode => 'Request code on trusted device';
+
+  @override
+  String get applePluginSetup => 'Apple Account setup';
+
+  @override
+  String get applePluginAndroidAccount => 'Android account';
+
+  @override
+  String get applePluginSignedInAndroid => 'Signed in on Android';
+
+  @override
+  String get applePluginWatchAccount => 'Watch account';
+
+  @override
+  String get applePluginFindItems => 'Find Items';
+
+  @override
+  String get applePluginRetryWatchSignIn => 'Retry Watch sign-in';
+
+  @override
+  String get applePluginVerifyWatchCode => 'Verify Watch code';
+
+  @override
+  String get applePluginRequestWatchCode => 'Request Watch code';
+
+  @override
+  String get applePluginCancelWatchSignIn => 'Cancel Watch sign-in';
+
+  @override
+  String get applePluginRefreshSetupStatus => 'Refresh setup status';
+
+  @override
+  String get applePluginRefreshAndroidSignIn => 'Refresh Android sign-in';
+
+  @override
+  String get applePluginCancelSignIn => 'Cancel sign-in';
+
+  @override
+  String get applePluginRemoveAndroidSignIn => 'Remove saved Android sign-in';
+
+  @override
+  String get applePluginCheckingAccount => 'Checking Apple Account…';
+
+  @override
+  String get applePluginAppsConflict =>
+      'Saved accounts differ. Sign in once to choose the shared Apple Account.';
+
+  @override
+  String get applePluginAppsFreshSignIn =>
+      'Apple needs a fresh sign-in. Refresh your Apple Account below.';
+
+  @override
+  String get applePluginCertificateLimit =>
+      'Apple’s certificate limit was reached. Review signing certificates before retrying.';
+
+  @override
+  String get applePluginStepFailed =>
+      'Could not complete this step. Try again.';
+
+  @override
+  String applePluginStepFailedCode(String code) {
+    return 'Could not complete this step (Apple $code). Try again.';
+  }
+
+  @override
+  String get applePluginAppsSignInOnce =>
+      'Sign in once for Watch apps and Find My setup.';
+
+  @override
+  String get applePluginAppsAccountReady =>
+      'One saved Apple Account. Signing authorization refreshes when needed.';
+
+  @override
+  String get applePluginAppsBridgeUnavailable =>
+      'Bridge unavailable. Check the connection and retry.';
+
+  @override
+  String get applePluginAppsReview =>
+      'Review the app and development team, then sign and install.';
+
+  @override
+  String get applePluginAppsPickerFailed =>
+      'Could not open the IPA picker. Update Bridge and retry.';
+
+  @override
+  String get applePluginAppsConnectWatch => 'Connect Watch before installing.';
+
+  @override
+  String get applePluginAppsInstallUnconfirmed =>
+      'Install request could not be confirmed. Check progress before retrying.';
+
+  @override
+  String get applePluginAppsCancelUnconfirmed =>
+      'Cancellation could not be confirmed. Check the connection.';
+
+  @override
+  String get applePluginInstallSending => 'Sending app to Watch…';
+
+  @override
+  String get applePluginInstallInstalling => 'Installing on Watch…';
+
+  @override
+  String applePluginInstallPercent(String message, int percent) {
+    return '$message $percent%';
+  }
+
+  @override
+  String get applePluginInstallVerifying =>
+      'Checking installed version on Watch…';
+
+  @override
+  String get applePluginInstallDone => 'Installed and verified on Watch.';
+
+  @override
+  String get applePluginInstallCancelled => 'Installation canceled.';
+
+  @override
+  String get applePluginInstallTrust =>
+      'Unlock Watch and accept its Trust request.';
+
+  @override
+  String get applePluginInstallConnecting =>
+      'Connecting to Watch’s developer installer…';
+
+  @override
+  String get applePluginInstallPreparing => 'Preparing and signing the app…';
+
+  @override
+  String applePluginInstallBytes(String sent, String total) {
+    return '$sent / $total MB';
+  }
+
+  @override
+  String applePluginInstallRate(String rate) {
+    return '$rate KB/s';
+  }
+
+  @override
+  String get applePluginInstallBluetoothSlow =>
+      'Bluetooth transfers can take several minutes.';
+
+  @override
+  String get applePluginSharedWithFindMy =>
+      'Shared with Find My and Watch setup';
+
+  @override
+  String get applePluginRefreshAuthorization => 'Refresh authorization';
+
+  @override
+  String get applePluginInstallation => 'Installation';
+
+  @override
+  String get applePluginRefreshAccount => 'Refresh Apple Account';
+
+  @override
+  String get applePluginInstallApp => 'Install an app';
+
+  @override
+  String get applePluginInstallAppFooter =>
+      'Choose a standalone watchOS 10 IPA. Keep Watch nearby and unlocked, with Developer Mode enabled. Personal-team apps need signing again when their provisioning expires.';
+
+  @override
+  String get applePluginImportPrivateCopy =>
+      'Import a private copy for signing';
+
+  @override
+  String get applePluginChooseTeam => 'Choose a team';
+
+  @override
+  String applePluginRequiresWatchOs(String version) {
+    return 'Requires watchOS $version';
+  }
+
+  @override
+  String get applePluginCertificatesFooter =>
+      'Certificates affect other apps using the same signing identity. Revoke only certificates you no longer need.';
+
+  @override
+  String get applePluginEnterTrustedCode =>
+      'Enter the six-digit verification code from your trusted Apple device.';
+
+  @override
+  String get applePluginRecoveryChooseDevice =>
+      'Choose a device you recognize. Enter the screen-lock code or login password that device used when this recovery record was saved.';
+
+  @override
+  String get applePluginRecoveryVerified =>
+      'Trusted-device recovery verified and saved encrypted on this Android for up to 24 hours. Watch enrollment is still pending; Find Items is not enabled yet.';
+
+  @override
+  String get applePluginRecoveryReplyPending =>
+      'Recovery material was saved encrypted, but verification is incomplete. Recheck saved recovery without submitting another code.';
+
+  @override
+  String get applePluginRecoveryAuthExpired =>
+      'Apple authorization expired. Authorize again before selecting a device.';
+
+  @override
+  String get applePluginRecoveryNoDevice =>
+      'No recovery device could be matched to a verified keychain peer. No device code was submitted.';
+
+  @override
+  String get applePluginRecoveryAccountRequired =>
+      'Save your Apple Account on Android first.';
+
+  @override
+  String get applePluginRecoveryClosed =>
+      'Recovery cancelled. Saved Android sign-in and Watch pairing are retained.';
+
+  @override
+  String get applePluginRecoveryFailed =>
+      'Recovery did not complete. No automatic retry was made.';
+
+  @override
+  String get applePluginRecoveryUnavailable =>
+      'Recovery is unavailable. Recheck saved recovery before making another attempt.';
+
+  @override
+  String get applePluginRecoveryIntro =>
+      'Authorize with your Apple Account password to list trusted recovery devices. The next step uses the selected device’s screen-lock code or login password.';
+
+  @override
+  String get applePluginRecoveryTitle => 'Recover encrypted item access';
+
+  @override
+  String get applePluginTrustedDevice => 'Trusted device';
+
+  @override
+  String get applePluginDeviceCodePlaceholder =>
+      'Selected device’s code or login password';
+
+  @override
+  String get applePluginRecheckRecovery => 'Recheck saved recovery';
+
+  @override
+  String get applePluginCancelRemoveRecovery => 'Cancel and remove recovery';
+
+  @override
+  String get applePluginEnrollChecking => 'Checking Watch setup…';
+
+  @override
+  String get applePluginEnrollAuthorize =>
+      'Authorize your Apple Account to finish encrypted Find Items setup using your saved recovery.';
+
+  @override
+  String get applePluginEnrollWaiting =>
+      'Waiting for Watch to join your encrypted account…';
+
+  @override
+  String get applePluginEnrollRegistered =>
+      'Watch registered with your encrypted account. Open Find Items on Watch to check your items; encrypted synchronization may take a moment.';
+
+  @override
+  String get applePluginEnrollRecoveryRequired =>
+      'Saved recovery expired or is unavailable. Return to Find Items recovery first.';
+
+  @override
+  String get applePluginEnrollAuthExpired =>
+      'Temporary authorization expired. Check Find Items on Watch before authorizing another attempt.';
+
+  @override
+  String get applePluginEnrollReconnect =>
+      'Reconnect Watch before authorizing setup.';
+
+  @override
+  String get applePluginEnrollFailed =>
+      'Setup did not complete. Pairing and saved sign-in are retained.';
+
+  @override
+  String applePluginEnrollReference(String reference) {
+    return 'Apple reference: $reference.';
+  }
+
+  @override
+  String get applePluginEnrollKeepNearby =>
+      'Keep Watch worn, unlocked and beside your phone, with Wi-Fi on.';
 }

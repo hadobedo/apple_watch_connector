@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
+
+import '../../l10n/strings.dart';
 import '../../providers/watch_connection_provider.dart';
+import '../../services/apple_plugin_client.dart';
+import '../../theme/companion_spacing.dart';
+import '../../theme/ios_colors.dart';
 import '../../widgets/ios_list_section.dart';
 import '../../widgets/ios_list_tile.dart';
-import '../../services/apple_plugin_client.dart';
-import '../../l10n/strings.dart';
-import '../../theme/ios_colors.dart';
+import '../../widgets/ios_nav_bar.dart';
+import '../../widgets/liquid_glass/liquid_glass_tab_bar.dart';
 import 'find_items_recovery_screen.dart';
 
 class AppleAccountScreen extends StatefulWidget {
@@ -211,48 +215,48 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     'WATCH_ACCOUNT_PENDING',
   }.contains(_watchStatus);
 
-  String get _watchMessage {
-    if (_watchSignedIn) return 'Signed in on Watch';
+  String _watchMessage(AppLocalizations s) {
+    if (_watchSignedIn) return s.applePluginWatchSignedIn;
     if (_watchStatus == 'CHECKING' ||
         _watchStatus == 'WATCH_SIGN_IN_IN_PROGRESS' ||
         _busy &&
             _watchAttempt == null &&
             _watchStatus == 'WATCH_ACCOUNT_PENDING') {
-      return 'Checking Watch account…';
+      return s.applePluginWatchChecking;
     }
     if (_watchStatus == 'WATCH_NOT_CONNECTED' ||
         _watchAttempt == 'WATCH_NOT_CONNECTED') {
-      return 'Connect Watch to check sign-in';
+      return s.applePluginWatchConnectToCheck;
     }
     if (_watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED') {
-      return 'Apple verification code required';
+      return s.applePluginAppleCodeRequired;
     }
     if (_watchAttempt?.startsWith('WATCH_BUDDY_REFUSED_') ?? false) {
-      return 'Apple refused Watch sign-in';
+      return s.applePluginWatchRefused;
     }
     return switch (_watchAttempt ?? _watchStatus) {
       'WATCH_ACCOUNT_PENDING' ||
-      'WATCH_ACCOUNT_UNKNOWN' => 'Watch sign-in unknown',
-      'WATCH_ACCOUNT_SIGNED_OUT' => 'Signed out on Watch',
-      'WATCH_BUDDY_EXPIRED' => 'Watch authorization expired',
-      'WATCH_CONTEXT_UNAVAILABLE' => 'Watch authorization unavailable',
+      'WATCH_ACCOUNT_UNKNOWN' => s.applePluginWatchUnknown,
+      'WATCH_ACCOUNT_SIGNED_OUT' => s.applePluginWatchSignedOut,
+      'WATCH_BUDDY_EXPIRED' => s.applePluginWatchAuthExpired,
+      'WATCH_CONTEXT_UNAVAILABLE' => s.applePluginWatchAuthUnavailable,
       'WATCH_PASSWORD_SOURCE_UNAVAILABLE' ||
       'WATCH_PASSWORD_REQUIRED' ||
-      'WATCH_ANDROID_SIGN_IN_REQUIRED' => 'Apple authorization required',
-      'UNAVAILABLE' || 'TIMEOUT' => 'Watch account status unavailable',
-      _ => 'Watch sign-in did not complete',
+      'WATCH_ANDROID_SIGN_IN_REQUIRED' => s.applePluginAppleAuthRequired,
+      'UNAVAILABLE' || 'TIMEOUT' => s.applePluginWatchStatusUnavailable,
+      _ => s.applePluginWatchSignInIncomplete,
     };
   }
 
-  String get _recoveryMessage => switch (_recoveryStatus) {
-    'CHECKING' => 'Checking saved recovery…',
-    'RECOVERY_DEVICE_REQUIRED' => 'Trusted device passcode required',
-    'RECOVERY_APPLE_CODE_REQUIRED' => 'Apple verification code required',
-    'RECOVERY_VERIFIED' => 'Recovery verified. Check Watch enrollment.',
-    'RECOVERY_REPLY_PENDING' => 'Saved recovery needs verification',
-    'RECOVERY_AUTH_REQUIRED' => 'Recovery authorization required',
-    'BUSY' => 'Recovery in progress',
-    _ => 'Recovery status unavailable',
+  String _recoveryMessage(AppLocalizations s) => switch (_recoveryStatus) {
+    'CHECKING' => s.applePluginRecoveryChecking,
+    'RECOVERY_DEVICE_REQUIRED' => s.applePluginRecoveryDeviceRequired,
+    'RECOVERY_APPLE_CODE_REQUIRED' => s.applePluginAppleCodeRequired,
+    'RECOVERY_VERIFIED' => s.applePluginRecoveryVerifiedShort,
+    'RECOVERY_REPLY_PENDING' => s.applePluginRecoveryNeedsVerification,
+    'RECOVERY_AUTH_REQUIRED' => s.applePluginRecoveryAuthRequired,
+    'BUSY' => s.applePluginRecoveryInProgress,
+    _ => s.applePluginRecoveryStatusUnavailable,
   };
 
   @override
@@ -267,42 +271,33 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     super.dispose();
   }
 
-  String get _message {
-    if (_busy) return 'Working with Apple…';
+  String _message(AppLocalizations s) {
+    if (_busy) return s.applePluginWorking;
     if (_status == 'DEVELOPER_AUTHENTICATED') {
-      return 'Your Apple Account is shared by app signing and Find My setup. Saved authorization refreshes when needed. Apple may still ask you to verify your sign-in.';
+      return s.applePluginAuthDeveloperAuthenticated;
     }
     if (widget.signingMode && _status == 'ACCOUNT_STORAGE_UNAVAILABLE') {
-      return 'The saved Apple Account could not be opened. Prepare sign-in again to refresh it.';
+      return s.applePluginAuthStorageRefresh;
     }
     if (_status.startsWith('APPLE_REFUSED')) {
-      return 'Apple refused authentication (${_status.substring('APPLE_REFUSED'.length).replaceFirst('_', '')}).';
+      return s.applePluginAuthRefused(
+        _status.substring('APPLE_REFUSED'.length).replaceFirst('_', ''),
+      );
     }
     return switch (_status) {
-      'ACCOUNT_CONFLICT' =>
-        'Previous sign-ins use different Apple Accounts. Sign in to choose one shared account. Existing Watch pairing stays saved.',
-      'APPLE_SIGN_IN_REQUIRED' =>
-        'Apple needs fresh authorization. Refresh your shared sign-in below.',
-      'DEVICE_READY' =>
-        'This Android is ready. Enter your Apple Account and password.',
-      'DEVELOPER_SIGN_IN_REQUIRED' =>
-        'Sign in once for app signing, Find My setup and Watch services.',
-      'TWO_FACTOR_REQUIRED' =>
-        'Enter the six-digit code shown on your trusted Apple device. You can request a code below.',
-      'ANDROID_AUTHENTICATED_WATCH_PENDING' =>
-        'Your Apple Account is saved securely on Android.',
-      'ACCOUNT_STORAGE_UNAVAILABLE' =>
-        'The saved Apple Account could not be opened. Remove the saved sign-in before signing in again.',
-      'LOCAL_DEVICE_DATA_FAILED' =>
-        'Local Apple device authentication could not be prepared. Your Watch pairing is unchanged.',
-      'AUTHENTICATION_FAILED' =>
-        'Sign-in did not complete. Prepare this Android again before retrying.',
-      'AUTH_PROCESS_UNAVAILABLE' =>
-        'The authentication process stopped. Your Watch connection runs separately. Prepare again to retry.',
-      'EXPIRED' => 'Sign-in session expired. Prepare this Android again.',
-      'UNAVAILABLE' || 'TIMEOUT' =>
-        'Authentication service unavailable. Check that Bridge is updated.',
-      _ => 'Prepare this Android to sign in directly with Apple.',
+      'ACCOUNT_CONFLICT' => s.applePluginAuthConflict,
+      'APPLE_SIGN_IN_REQUIRED' => s.applePluginAuthFreshRequired,
+      'DEVICE_READY' => s.applePluginAuthDeviceReady,
+      'DEVELOPER_SIGN_IN_REQUIRED' => s.applePluginAuthDeveloperSignIn,
+      'TWO_FACTOR_REQUIRED' => s.applePluginAuthTwoFactor,
+      'ANDROID_AUTHENTICATED_WATCH_PENDING' => s.applePluginAuthSavedOnAndroid,
+      'ACCOUNT_STORAGE_UNAVAILABLE' => s.applePluginAuthStorageRemove,
+      'LOCAL_DEVICE_DATA_FAILED' => s.applePluginAuthLocalDeviceFailed,
+      'AUTHENTICATION_FAILED' => s.applePluginAuthFailed,
+      'AUTH_PROCESS_UNAVAILABLE' => s.applePluginAuthProcessStopped,
+      'EXPIRED' => s.applePluginAuthExpired,
+      'UNAVAILABLE' || 'TIMEOUT' => s.applePluginAuthServiceUnavailable,
+      _ => s.applePluginAuthPrepare,
     };
   }
 
@@ -319,9 +314,44 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
     }
   }
 
+  Widget _action(
+    String title,
+    VoidCallback onTap, {
+    String? subtitle,
+    bool destructive = false,
+  }) => IosListTile(
+    title: title,
+    subtitle: subtitle,
+    showChevron: false,
+    isAccentAction: !destructive,
+    isDestructive: destructive,
+    enabled: !_busy,
+    onTap: onTap,
+  );
+
+  Widget _codeField(AppLocalizations s, {Key? key}) =>
+      CupertinoTextField.borderless(
+        key: key,
+        controller: _code,
+        padding: const EdgeInsets.all(CompanionSpacing.cardInset),
+        placeholder: s.applePluginVerificationCode,
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        maxLength: 6,
+        autocorrect: false,
+        enableSuggestions: false,
+        enabled: !_busy,
+      );
+
+  static const _checkmark = Icon(
+    CupertinoIcons.check_mark,
+    color: IosColors.systemOrange,
+    size: 18,
+  );
+
   @override
   Widget build(BuildContext context) {
-    final localized = Strings.of(context);
+    final s = Strings.of(context);
     final verify = _status == 'TWO_FACTOR_REQUIRED';
     final ready = _status == 'DEVICE_READY';
     final signedIn = _signedIn;
@@ -331,270 +361,219 @@ class _AppleAccountScreenState extends State<AppleAccountScreen> {
         _watchAttempt == 'WATCH_BUDDY_TWO_FACTOR_REQUIRED';
     final watchSaved = _watchStatus == 'WATCH_ACCOUNT_SAVED';
     final canSignInWatch = signedIn && !watchVerify && _watchCanRetry;
+    final storageUnavailable = _status == 'ACCOUNT_STORAGE_UNAVAILABLE';
+    final bottomClearance = LiquidGlassChromeScope.bottomClearanceOf(context);
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(Strings.of(context).applePluginAccount),
+      backgroundColor: IosColors.systemBackground,
+      navigationBar: iosNavigationBar(
+        title: s.applePluginAccount,
+        previousPageTitle: widget.signingMode
+            ? s.applePluginWatchApps
+            : s.myWatch,
       ),
-      backgroundColor: IosColors.groupedBackground,
       child: SafeArea(
-        child: ListView(
+        bottom: false,
+        child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          children: [
-            if (!signedIn && !ready && !verify)
-              IosListSection(
-                children: [
-                  IosListTile(
-                    title: localized.applePluginImportAdi,
-                    subtitle: _status == 'MAC_ADI_INVALID'
-                        ? localized.applePluginAdiInvalid
-                        : null,
-                    onTap: _busy ? null : _importMacAdi,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            SliverList.list(
+              children: [
+                if (!signedIn && !ready && !verify)
+                  IosListSection(
+                    children: [
+                      IosListTile(
+                        title: s.applePluginImportAdi,
+                        subtitle: _status == 'MAC_ADI_INVALID'
+                            ? s.applePluginAdiInvalid
+                            : null,
+                        enabled: !_busy,
+                        onTap: _importMacAdi,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            if (!signedIn || widget.signingMode)
-              IosListSection(
-                header: 'One Apple Account',
-                footer:
-                    'Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.',
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          signedIn
-                              ? 'Apple Account saved'
-                              : 'Sign in with Apple Account',
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                          ),
+                if (!signedIn || widget.signingMode)
+                  IosListSection(
+                    header: s.applePluginOneAccount,
+                    footer: s.applePluginOneAccountFooter,
+                    children: [
+                      IosListTile(
+                        key: const Key('apple-auth-status'),
+                        icon: CupertinoIcons.person_crop_circle_fill,
+                        title: signedIn
+                            ? s.applePluginAccountSaved
+                            : s.applePluginSignInWithAccount,
+                        subtitle: _message(s),
+                        showChevron: false,
+                        trailing: _busy
+                            ? const CupertinoActivityIndicator()
+                            : signedIn
+                            ? _checkmark
+                            : null,
+                      ),
+                      if (!_busy && widget.signingMode && signedIn)
+                        _action(
+                          s.applePluginUseSavedSignIn,
+                          () => Navigator.of(context).pop(true),
                         ),
-                        const SizedBox(height: 12),
-                        Text(_message, key: const Key('apple-auth-status')),
-                        if (_busy)
-                          const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: CupertinoActivityIndicator(),
-                          ),
-                        if (!_busy && widget.signingMode && signedIn)
-                          CupertinoButton.filled(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            child: const Text('Use saved sign-in'),
-                          ),
-                        if (!_busy && !verify && !ready)
-                          CupertinoButton(
-                            onPressed: () => _send('appleAuthDeveloperPrepare'),
-                            child: Text(
-                              signedIn
-                                  ? 'Refresh Apple sign-in'
-                                  : 'Continue to sign in',
-                            ),
-                          ),
-                      ],
-                    ),
+                      if (!_busy && !verify && !ready)
+                        _action(
+                          signedIn
+                              ? s.applePluginRefreshSignIn
+                              : s.applePluginContinueSignIn,
+                          () => _send('appleAuthDeveloperPrepare'),
+                        ),
+                    ],
                   ),
-                ],
-              ),
-            if (ready)
-              IosListSection(
-                header: 'Sign in',
-                footer:
-                    'Credentials go directly to Apple. The trusted-device prompt may describe this as a Mac sign-in.',
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: CupertinoTextField(
-                      controller: _username,
-                      placeholder: Strings.of(context).applePluginAccountLogin,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.username],
-                      autocorrect: false,
-                      enabled: !_busy,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: CupertinoTextField(
-                      controller: _password,
-                      placeholder: Strings.of(context).applePluginPassword,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _login(),
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      enabled: !_busy,
-                    ),
-                  ),
-                  IosListTile(
-                    title: Strings.of(context).applePluginSignIn,
-                    icon: CupertinoIcons.person_crop_circle,
-                    enabled: !_busy,
-                    onTap: _login,
-                  ),
-                ],
-              ),
-            if (verify)
-              IosListSection(
-                header: 'Verify your account',
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: CupertinoTextField(
-                      controller: _code,
-                      placeholder: Strings.of(
-                        context,
-                      ).applePluginVerificationCode,
-                      keyboardType: TextInputType.number,
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      maxLength: 6,
-                      enabled: !_busy,
-                    ),
-                  ),
-                  IosListTile(
-                    title: Strings.of(context).applePluginVerifyCode,
-                    enabled: !_busy,
-                    onTap: _verify,
-                  ),
-                  IosListTile(
-                    title: 'Request code on trusted device',
-                    enabled: !_busy,
-                    onTap: () => _send('appleAuthRequestCode'),
-                  ),
-                ],
-              ),
-            if (!widget.signingMode)
-              IosListSection(
-                header: 'Apple Account setup',
-                children: [
-                  if (_librarySource != null)
-                    IosListTile(
-                      title: localized.applePluginLibrarySource,
-                      subtitle: switch (_librarySource) {
-                        'APPLE_MUSIC' => localized.applePluginLibrariesFromAppleMusic,
-                        'DOWNLOAD' => localized.applePluginLibrariesDownloaded,
-                        _ => localized.applePluginLibrariesUnverified,
-                      },
-                    ),
-                  if (signedIn)
-                    const IosListTile(
-                      title: 'Android account',
-                      subtitle: 'Signed in on Android',
-                      trailing: Icon(CupertinoIcons.check_mark),
-                    ),
-                  IosListTile(
-                    title: 'Watch account',
-                    subtitle: _watchMessage,
-                    trailing: _watchSignedIn
-                        ? const Icon(CupertinoIcons.check_mark)
-                        : null,
-                  ),
-                  if (signedIn)
-                    IosListTile(
-                      title: 'Find Items',
-                      subtitle: _recoveryMessage,
-                      enabled: !_busy,
-                      onTap: _openRecovery,
-                    ),
-                  if (canSignInWatch)
-                    IosListTile(
-                      title: _watchAttempt == null
-                          ? localized.applePluginSignInOnWatch
-                          : 'Retry Watch sign-in',
-                      enabled: !_busy,
-                      onTap: _signInWatch,
-                    ),
-                  if (watchVerify) ...[
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: CupertinoTextField(
-                        key: const Key('watch-apple-verification-code'),
-                        controller: _code,
-                        placeholder: localized.applePluginVerificationCode,
-                        keyboardType: TextInputType.number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        maxLength: 6,
+                if (ready)
+                  IosListSection(
+                    header: s.applePluginSignIn,
+                    footer: s.applePluginSignInFooter,
+                    children: [
+                      CupertinoTextField.borderless(
+                        controller: _username,
+                        padding: const EdgeInsets.all(
+                          CompanionSpacing.cardInset,
+                        ),
+                        placeholder: s.applePluginAccountLogin,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.username],
+                        autocorrect: false,
+                        enabled: !_busy,
+                      ),
+                      CupertinoTextField.borderless(
+                        controller: _password,
+                        padding: const EdgeInsets.all(
+                          CompanionSpacing.cardInset,
+                        ),
+                        placeholder: s.applePluginPassword,
+                        obscureText: true,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _login(),
                         autocorrect: false,
                         enableSuggestions: false,
                         enabled: !_busy,
                       ),
-                    ),
-                    IosListTile(
-                      title: 'Verify Watch code',
-                      enabled: !_busy,
-                      onTap: _verifyWatch,
-                    ),
-                    IosListTile(
-                      title: 'Request Watch code',
-                      enabled: !_busy,
-                      onTap: () => _send('appleAuthWatchBuddyRequestCode'),
-                    ),
-                    IosListTile(
-                      title: 'Cancel Watch sign-in',
-                      enabled: !_busy,
-                      onTap: () {
-                        _code.clear();
-                        setState(() => _watchAttempt = null);
-                        _send('appleAuthCancel');
-                      },
-                    ),
-                  ],
-                  if (signedIn && watchSaved)
-                    IosListTile(
-                      title: localized.applePluginEnableKeychain,
-                      subtitle: switch (_keychainStatus) {
-                        null => null,
-                        'KEYCHAIN_SYNC_ENABLED' => 'Keychain enabled',
-                        _ => 'Keychain setup did not complete',
-                      },
-                      enabled: !_busy,
-                      onTap: () => _send('appleAuthWatchEnableKeychain'),
-                    ),
-                  IosListTile(
-                    title: 'Refresh setup status',
-                    enabled: !_busy,
-                    onTap: () => _send('appleAuthStatus', null, true),
+                      _action(s.applePluginSignIn, _login),
+                    ],
                   ),
-                ],
-              ),
-            if (verify ||
-                (!widget.signingMode &&
-                    (signedIn || _status == 'ACCOUNT_STORAGE_UNAVAILABLE')))
-              IosListSection(
-                children: [
-                  if (!widget.signingMode && signedIn)
-                    IosListTile(
-                      title: 'Refresh Android sign-in',
-                      enabled: !_busy,
-                      onTap: () => _send('appleAuthDeveloperPrepare'),
-                    ),
-                  if (verify)
-                    IosListTile(
-                      title: 'Cancel sign-in',
-                      enabled: !_busy,
-                      onTap: () => _send(
-                        widget.signingMode
-                            ? 'appleAuthDeveloperCancel'
-                            : 'appleAuthCancel',
+                if (verify)
+                  IosListSection(
+                    header: s.applePluginVerifyAccount,
+                    children: [
+                      _codeField(s),
+                      _action(s.applePluginVerifyCode, _verify),
+                      _action(
+                        s.applePluginRequestTrustedCode,
+                        () => _send('appleAuthRequestCode'),
                       ),
-                    ),
-                  if (!widget.signingMode &&
-                      (signedIn || _status == 'ACCOUNT_STORAGE_UNAVAILABLE'))
-                    IosListTile(
-                      title: 'Remove saved Android sign-in',
-                      enabled: !_busy,
-                      onTap: () {
-                        _password.clear();
-                        _send('appleAuthSignOut');
-                      },
-                    ),
-                ],
-              ),
+                    ],
+                  ),
+                if (!widget.signingMode)
+                  IosListSection(
+                    header: s.applePluginSetup,
+                    children: [
+                      if (_librarySource != null)
+                        IosListTile(
+                          title: s.applePluginLibrarySource,
+                          subtitle: switch (_librarySource) {
+                            'APPLE_MUSIC' =>
+                              s.applePluginLibrariesFromAppleMusic,
+                            'DOWNLOAD' => s.applePluginLibrariesDownloaded,
+                            _ => s.applePluginLibrariesUnverified,
+                          },
+                        ),
+                      if (signedIn)
+                        IosListTile(
+                          title: s.applePluginAndroidAccount,
+                          subtitle: s.applePluginSignedInAndroid,
+                          trailing: _checkmark,
+                        ),
+                      IosListTile(
+                        title: s.applePluginWatchAccount,
+                        subtitle: _watchMessage(s),
+                        trailing: _watchSignedIn ? _checkmark : null,
+                      ),
+                      if (signedIn)
+                        IosListTile(
+                          title: s.applePluginFindItems,
+                          subtitle: _recoveryMessage(s),
+                          enabled: !_busy,
+                          onTap: _openRecovery,
+                        ),
+                      if (canSignInWatch)
+                        _action(
+                          _watchAttempt == null
+                              ? s.applePluginSignInOnWatch
+                              : s.applePluginRetryWatchSignIn,
+                          _signInWatch,
+                        ),
+                      if (watchVerify) ...[
+                        _codeField(
+                          s,
+                          key: const Key('watch-apple-verification-code'),
+                        ),
+                        _action(s.applePluginVerifyWatchCode, _verifyWatch),
+                        _action(
+                          s.applePluginRequestWatchCode,
+                          () => _send('appleAuthWatchBuddyRequestCode'),
+                        ),
+                        _action(s.applePluginCancelWatchSignIn, () {
+                          _code.clear();
+                          setState(() => _watchAttempt = null);
+                          _send('appleAuthCancel');
+                        }),
+                      ],
+                      if (signedIn && watchSaved)
+                        _action(
+                          s.applePluginEnableKeychain,
+                          () => _send('appleAuthWatchEnableKeychain'),
+                          subtitle: switch (_keychainStatus) {
+                            null => null,
+                            'KEYCHAIN_SYNC_ENABLED' =>
+                              s.applePluginKeychainEnabled,
+                            _ => s.applePluginKeychainUnavailable,
+                          },
+                        ),
+                      _action(
+                        s.applePluginRefreshSetupStatus,
+                        () => _send('appleAuthStatus', null, true),
+                      ),
+                    ],
+                  ),
+                if (verify ||
+                    (!widget.signingMode && (signedIn || storageUnavailable)))
+                  IosListSection(
+                    children: [
+                      if (!widget.signingMode && signedIn)
+                        _action(
+                          s.applePluginRefreshAndroidSignIn,
+                          () => _send('appleAuthDeveloperPrepare'),
+                        ),
+                      if (verify)
+                        _action(
+                          s.applePluginCancelSignIn,
+                          () => _send(
+                            widget.signingMode
+                                ? 'appleAuthDeveloperCancel'
+                                : 'appleAuthCancel',
+                          ),
+                        ),
+                      if (!widget.signingMode &&
+                          (signedIn || storageUnavailable))
+                        _action(s.applePluginRemoveAndroidSignIn, () {
+                          _password.clear();
+                          _send('appleAuthSignOut');
+                        }, destructive: true),
+                    ],
+                  ),
+                SizedBox(height: bottomClearance),
+              ],
+            ),
           ],
         ),
       ),

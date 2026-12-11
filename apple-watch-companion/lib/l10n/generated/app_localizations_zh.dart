@@ -3625,4 +3625,398 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get applePluginManageCertificates => '管理签名证书';
+
+  @override
+  String get applePluginWatchSignedIn => '已在手表上登录';
+
+  @override
+  String get applePluginWatchChecking => '正在检查手表账户…';
+
+  @override
+  String get applePluginWatchConnectToCheck => '请连接手表以检查登录状态';
+
+  @override
+  String get applePluginAppleCodeRequired => '需要 Apple 验证码';
+
+  @override
+  String get applePluginWatchRefused => 'Apple 拒绝了手表登录';
+
+  @override
+  String get applePluginWatchUnknown => '手表登录状态未知';
+
+  @override
+  String get applePluginWatchSignedOut => '已在手表上退出登录';
+
+  @override
+  String get applePluginWatchAuthExpired => '手表授权已过期';
+
+  @override
+  String get applePluginWatchAuthUnavailable => '手表授权不可用';
+
+  @override
+  String get applePluginAppleAuthRequired => '需要 Apple 授权';
+
+  @override
+  String get applePluginWatchStatusUnavailable => '手表账户状态不可用';
+
+  @override
+  String get applePluginWatchSignInIncomplete => '手表登录未完成';
+
+  @override
+  String get applePluginRecoveryChecking => '正在检查已保存的恢复…';
+
+  @override
+  String get applePluginRecoveryDeviceRequired => '需要受信任设备的密码';
+
+  @override
+  String get applePluginRecoveryVerifiedShort => '恢复已验证。请检查手表注册。';
+
+  @override
+  String get applePluginRecoveryNeedsVerification => '已保存的恢复需要验证';
+
+  @override
+  String get applePluginRecoveryAuthRequired => '需要恢复授权';
+
+  @override
+  String get applePluginRecoveryInProgress => '正在恢复';
+
+  @override
+  String get applePluginRecoveryStatusUnavailable => '恢复状态不可用';
+
+  @override
+  String get applePluginWorking => '正在与 Apple 通信…';
+
+  @override
+  String get applePluginAuthDeveloperAuthenticated =>
+      '你的 Apple 账户同时用于 App 签名和“查找”设置。已保存的授权会在需要时刷新。Apple 仍可能要求你验证登录。';
+
+  @override
+  String get applePluginAuthStorageRefresh => '无法打开已保存的 Apple 账户。请重新准备登录以刷新。';
+
+  @override
+  String applePluginAuthRefused(String reason) {
+    return 'Apple 拒绝了身份验证（$reason）。';
+  }
+
+  @override
+  String get applePluginAuthConflict =>
+      '之前的登录使用了不同的 Apple 账户。请登录以选择一个共用账户。现有的手表配对会保留。';
+
+  @override
+  String get applePluginAuthFreshRequired => 'Apple 需要重新授权。请在下方刷新共用登录。';
+
+  @override
+  String get applePluginAuthDeviceReady =>
+      '此 Android 设备已准备就绪。请输入你的 Apple 账户和密码。';
+
+  @override
+  String get applePluginAuthDeveloperSignIn => '登录一次即可用于 App 签名、“查找”设置和手表服务。';
+
+  @override
+  String get applePluginAuthTwoFactor =>
+      '请输入受信任 Apple 设备上显示的六位验证码。你可以在下方请求验证码。';
+
+  @override
+  String get applePluginAuthSavedOnAndroid => '你的 Apple 账户已安全保存在 Android 上。';
+
+  @override
+  String get applePluginAuthStorageRemove =>
+      '无法打开已保存的 Apple 账户。请先移除已保存的登录，再重新登录。';
+
+  @override
+  String get applePluginAuthLocalDeviceFailed =>
+      '无法准备本地 Apple 设备认证。你的手表配对未受影响。';
+
+  @override
+  String get applePluginAuthFailed => '登录未完成。请重新准备此 Android 设备后再重试。';
+
+  @override
+  String get applePluginAuthProcessStopped => '身份验证进程已停止。手表连接独立运行。请重新准备后重试。';
+
+  @override
+  String get applePluginAuthExpired => '登录会话已过期。请重新准备此 Android 设备。';
+
+  @override
+  String get applePluginAuthServiceUnavailable => '身份验证服务不可用。请检查 Bridge 是否已更新。';
+
+  @override
+  String get applePluginAuthPrepare => '准备此 Android 设备以直接登录 Apple。';
+
+  @override
+  String get applePluginOneAccount => '一个 Apple 账户';
+
+  @override
+  String get applePluginOneAccountFooter =>
+      '安全保存在此手机上，用于 App 签名、“查找”设置和手表服务。Apple 可能会再次要求验证。手表配对会保留。';
+
+  @override
+  String get applePluginAccountSaved => '已保存 Apple 账户';
+
+  @override
+  String get applePluginSignInWithAccount => '使用 Apple 账户登录';
+
+  @override
+  String get applePluginUseSavedSignIn => '使用已保存的登录';
+
+  @override
+  String get applePluginRefreshSignIn => '刷新 Apple 登录';
+
+  @override
+  String get applePluginContinueSignIn => '继续登录';
+
+  @override
+  String get applePluginSignInFooter =>
+      '凭据会直接发送给 Apple。受信任设备上的提示可能会将其显示为 Mac 登录。';
+
+  @override
+  String get applePluginVerifyAccount => '验证你的账户';
+
+  @override
+  String get applePluginRequestTrustedCode => '在受信任设备上请求验证码';
+
+  @override
+  String get applePluginSetup => 'Apple 账户设置';
+
+  @override
+  String get applePluginAndroidAccount => 'Android 账户';
+
+  @override
+  String get applePluginSignedInAndroid => '已在 Android 上登录';
+
+  @override
+  String get applePluginWatchAccount => '手表账户';
+
+  @override
+  String get applePluginFindItems => '查找物品';
+
+  @override
+  String get applePluginRetryWatchSignIn => '重试手表登录';
+
+  @override
+  String get applePluginVerifyWatchCode => '验证手表验证码';
+
+  @override
+  String get applePluginRequestWatchCode => '请求手表验证码';
+
+  @override
+  String get applePluginCancelWatchSignIn => '取消手表登录';
+
+  @override
+  String get applePluginRefreshSetupStatus => '刷新设置状态';
+
+  @override
+  String get applePluginRefreshAndroidSignIn => '刷新 Android 登录';
+
+  @override
+  String get applePluginCancelSignIn => '取消登录';
+
+  @override
+  String get applePluginRemoveAndroidSignIn => '移除已保存的 Android 登录';
+
+  @override
+  String get applePluginCheckingAccount => '正在检查 Apple 账户…';
+
+  @override
+  String get applePluginAppsConflict => '已保存的账户不一致。请登录一次以选择共用的 Apple 账户。';
+
+  @override
+  String get applePluginAppsFreshSignIn => 'Apple 需要重新登录。请在下方刷新你的 Apple 账户。';
+
+  @override
+  String get applePluginCertificateLimit => '已达到 Apple 证书数量上限。请先检查签名证书再重试。';
+
+  @override
+  String get applePluginStepFailed => '无法完成此步骤，请重试。';
+
+  @override
+  String applePluginStepFailedCode(String code) {
+    return '无法完成此步骤（Apple $code），请重试。';
+  }
+
+  @override
+  String get applePluginAppsSignInOnce => '登录一次即可用于手表 App 和“查找”设置。';
+
+  @override
+  String get applePluginAppsAccountReady => '使用一个已保存的 Apple 账户。签名授权会在需要时刷新。';
+
+  @override
+  String get applePluginAppsBridgeUnavailable => 'Bridge 不可用。请检查连接后重试。';
+
+  @override
+  String get applePluginAppsReview => '请检查 App 和开发团队，然后签名并安装。';
+
+  @override
+  String get applePluginAppsPickerFailed => '无法打开 IPA 选择器。请更新 Bridge 后重试。';
+
+  @override
+  String get applePluginAppsConnectWatch => '安装前请连接手表。';
+
+  @override
+  String get applePluginAppsInstallUnconfirmed => '无法确认安装请求。请先查看进度再重试。';
+
+  @override
+  String get applePluginAppsCancelUnconfirmed => '无法确认取消。请检查连接。';
+
+  @override
+  String get applePluginInstallSending => '正在将 App 发送到手表…';
+
+  @override
+  String get applePluginInstallInstalling => '正在安装到手表…';
+
+  @override
+  String applePluginInstallPercent(String message, int percent) {
+    return '$message $percent%';
+  }
+
+  @override
+  String get applePluginInstallVerifying => '正在检查手表上已安装的版本…';
+
+  @override
+  String get applePluginInstallDone => '已安装到手表并完成验证。';
+
+  @override
+  String get applePluginInstallCancelled => '安装已取消。';
+
+  @override
+  String get applePluginInstallTrust => '请解锁手表并接受其“信任”请求。';
+
+  @override
+  String get applePluginInstallConnecting => '正在连接手表的开发者安装程序…';
+
+  @override
+  String get applePluginInstallPreparing => '正在准备并签名 App…';
+
+  @override
+  String applePluginInstallBytes(String sent, String total) {
+    return '$sent / $total MB';
+  }
+
+  @override
+  String applePluginInstallRate(String rate) {
+    return '$rate KB/s';
+  }
+
+  @override
+  String get applePluginInstallBluetoothSlow => '蓝牙传输可能需要几分钟。';
+
+  @override
+  String get applePluginSharedWithFindMy => '与“查找”和手表设置共用';
+
+  @override
+  String get applePluginRefreshAuthorization => '刷新授权';
+
+  @override
+  String get applePluginInstallation => '安装';
+
+  @override
+  String get applePluginRefreshAccount => '刷新 Apple 账户';
+
+  @override
+  String get applePluginInstallApp => '安装 App';
+
+  @override
+  String get applePluginInstallAppFooter =>
+      '请选择独立运行的 watchOS 10 IPA。请将手表放在附近并保持解锁，同时启用开发者模式。个人团队的 App 在描述文件过期后需要重新签名。';
+
+  @override
+  String get applePluginImportPrivateCopy => '导入一份私有副本用于签名';
+
+  @override
+  String get applePluginChooseTeam => '选择团队';
+
+  @override
+  String applePluginRequiresWatchOs(String version) {
+    return '需要 watchOS $version';
+  }
+
+  @override
+  String get applePluginCertificatesFooter =>
+      '证书会影响使用同一签名身份的其他 App。请仅吊销不再需要的证书。';
+
+  @override
+  String get applePluginEnterTrustedCode => '请输入受信任 Apple 设备上的六位验证码。';
+
+  @override
+  String get applePluginRecoveryChooseDevice =>
+      '请选择你认识的设备。输入保存此恢复记录时该设备使用的锁屏密码或登录密码。';
+
+  @override
+  String get applePluginRecoveryVerified =>
+      '受信任设备恢复已验证，并已加密保存在此 Android 设备上，最长保留 24 小时。手表注册仍未完成，“查找物品”尚未启用。';
+
+  @override
+  String get applePluginRecoveryReplyPending =>
+      '恢复资料已加密保存，但验证尚未完成。请重新检查已保存的恢复，无需再次提交验证码。';
+
+  @override
+  String get applePluginRecoveryAuthExpired => 'Apple 授权已过期。请先重新授权，再选择设备。';
+
+  @override
+  String get applePluginRecoveryNoDevice => '没有恢复设备能与已验证的钥匙串对等设备匹配。未提交任何设备密码。';
+
+  @override
+  String get applePluginRecoveryAccountRequired =>
+      '请先在 Android 上保存你的 Apple 账户。';
+
+  @override
+  String get applePluginRecoveryClosed => '恢复已取消。已保存的 Android 登录和手表配对会保留。';
+
+  @override
+  String get applePluginRecoveryFailed => '恢复未完成。未进行自动重试。';
+
+  @override
+  String get applePluginRecoveryUnavailable => '恢复不可用。请先重新检查已保存的恢复，再进行尝试。';
+
+  @override
+  String get applePluginRecoveryIntro =>
+      '使用 Apple 账户密码授权以列出受信任的恢复设备。下一步将使用所选设备的锁屏密码或登录密码。';
+
+  @override
+  String get applePluginRecoveryTitle => '恢复加密物品访问权限';
+
+  @override
+  String get applePluginTrustedDevice => '受信任设备';
+
+  @override
+  String get applePluginDeviceCodePlaceholder => '所选设备的密码或登录密码';
+
+  @override
+  String get applePluginRecheckRecovery => '重新检查已保存的恢复';
+
+  @override
+  String get applePluginCancelRemoveRecovery => '取消并移除恢复';
+
+  @override
+  String get applePluginEnrollChecking => '正在检查手表设置…';
+
+  @override
+  String get applePluginEnrollAuthorize =>
+      '请授权你的 Apple 账户，以使用已保存的恢复完成加密的“查找物品”设置。';
+
+  @override
+  String get applePluginEnrollWaiting => '正在等待手表加入你的加密账户…';
+
+  @override
+  String get applePluginEnrollRegistered =>
+      '手表已注册到你的加密账户。请在手表上打开“查找物品”查看你的物品；加密同步可能需要一些时间。';
+
+  @override
+  String get applePluginEnrollRecoveryRequired => '已保存的恢复已过期或不可用。请先返回“查找物品”恢复。';
+
+  @override
+  String get applePluginEnrollAuthExpired => '临时授权已过期。请先在手表上检查“查找物品”，再授权新的尝试。';
+
+  @override
+  String get applePluginEnrollReconnect => '授权设置前请重新连接手表。';
+
+  @override
+  String get applePluginEnrollFailed => '设置未完成。配对和已保存的登录会保留。';
+
+  @override
+  String applePluginEnrollReference(String reference) {
+    return 'Apple 参考编号：$reference。';
+  }
+
+  @override
+  String get applePluginEnrollKeepNearby => '请佩戴手表并保持解锁，放在手机旁边，同时打开 Wi-Fi。';
 }
