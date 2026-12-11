@@ -732,6 +732,17 @@ final class ModernIdsAppServiceBridge {
             return;
         }
         publishHealthRegistryObservation(event);
+        if (!event.response && PairedSyncCodec.isService(event.topic)
+                && event.protobufType == PairedSyncCodec.PROTOBUF_TYPE_USER_DEFAULT_BACKUP) {
+            byte[] backup = event.payload();
+            try {
+                if (WatchAlarmChangeHint.isAlarmBackup(event.topic, event.protobufType, false, backup)) {
+                    // Payload-free: the app re-reads alarms through its own sync path.
+                    System.out.println(WatchAlarmChangeHint.LINE);
+                    System.out.flush();
+                }
+            } finally { HalTransportSession.wipe(backup); }
+        }
         UUID pigmentOwner = runner.activeIdsBridge == null
                 || !PigmentPreferenceCodec.isObservationEnvelope(event.topic, event.protobufType, event.response)
                 ? null : PigmentPreferenceOwnerPolicy.owner(

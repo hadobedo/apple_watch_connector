@@ -23,6 +23,9 @@ final class OperationalClockSync implements AutoCloseable {
     private long lastUnlock = -SyncCadence.UNLOCK_MIN_INTERVAL_MS;
 
     private final Runnable clockChanged = this::deliverHint;
+    private final Runnable watchAlarmsChanged = this::deliverWatchAlarmHint;
+    /** The Watch can push a few backups for one edit; one sync covers them. */
+    private static final long WATCH_ALARM_COALESCE_MS = 2_000;
     private final BroadcastReceiver deviceState =
             new BroadcastReceiver() {
                 @Override
@@ -72,11 +75,25 @@ final class OperationalClockSync implements AutoCloseable {
             cities.refresh();
         } else {
             session.handler().removeCallbacks(clockChanged);
+            session.handler().removeCallbacks(watchAlarmsChanged);
             hintPending = false;
             alarms.disconnected();
             timers.disconnected();
             cities.disconnected();
         }
+    }
+
+    /** Watch pushed an alarm backup (edit, toggle, fire or snooze on the Watch). Any thread. */
+    void watchAlarmsChanged() {
+        session.handler().post(() -> {
+            if (closed || !session.connected()) return;
+            session.handler().removeCallbacks(watchAlarmsChanged);
+            session.handler().postDelayed(watchAlarmsChanged, WATCH_ALARM_COALESCE_MS);
+        });
+    }
+
+    private void deliverWatchAlarmHint() {
+        if (!closed && session.connected() && clock.available()) alarms.changed();
     }
 
     void timerSourceChanged() {
