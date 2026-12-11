@@ -11,9 +11,9 @@
         <package android:name="dev.applewatchandroid.bridge" />
         <package android:name="dev.applewatchandroid.companion.apple_watch_companion" />
     </queries>
-    <application android:name="dev.applewatchandroid.bridge.PluginWatchLink" android:allowBackup="false" android:label="AWC Apple Services"
+    <application android:name="dev.applewatchandroid.bridge.PluginWatchLink" android:allowBackup="false" android:label="@string/app_name"
         android:networkSecurityConfig="@xml/apple_auth_network_security"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/AppTheme">
         <service android:name="dev.applewatchandroid.bridge.PluginConnectionService" android:exported="true"
             android:permission="dev.applewatchandroid.bridge.permission.PLUGIN_IPC" />
         <service android:name="dev.applewatchandroid.bridge.ApplePluginService" android:exported="true"

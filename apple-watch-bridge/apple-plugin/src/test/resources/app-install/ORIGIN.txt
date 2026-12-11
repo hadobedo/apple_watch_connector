@@ -1,1 +1,6 @@
-Synthetic Check.txt/Folder/Second.txt contents created by AWC in a temporary owned iPhone process. Serialized with iOS17.1.1 StreamingZip, not an app package or owner data. Check.txt mode0755; Second.txt0644. Native options NoCache/NoCentralDirectory/NoSeekOutput, stored compression. Native result true; temporary files and process removed. See research/watchos-deployment/ios17-synthetic-native-streamable-result.json and private reproducible capture script. No Watch installer operation.
+ios17-synthetic-native-streamable.zip is a format-test fixture. It holds only
+synthetic placeholder files (Check.txt, mode 0755, and Folder/Second.txt, mode
+0644) serialized in Apple's StreamingZip format with stored compression and the
+NoCache/NoCentralDirectory/NoSeekOutput options. It contains no app package, no
+account or device data and no other user data. It is used only to test parsing of
+that archive format.
