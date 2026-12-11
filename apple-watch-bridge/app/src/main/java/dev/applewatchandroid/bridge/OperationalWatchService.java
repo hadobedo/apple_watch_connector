@@ -83,6 +83,15 @@ public final class OperationalWatchService extends Service implements Operationa
     private AndroidContactsSync contacts;
 
     private boolean extensionBound;
+    private long extensionBindRetryAt;
+    private static final long EXTENSION_BIND_RETRY_MS = 60_000;
+    /** Plugin frames may hold only a few slots of the shared command queue so upstream commands keep headroom. */
+    static final int MAX_EXTENSION_IN_FLIGHT = 4;
+    private final java.util.concurrent.atomic.AtomicInteger extensionInFlight =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private record PendingSubscription(java.util.UUID epoch, byte[] frame) {}
+    private final java.util.concurrent.atomic.AtomicReference<PendingSubscription> pendingSubscription =
+            new java.util.concurrent.atomic.AtomicReference<>();
     private final android.content.ServiceConnection extensionPresence = new android.content.ServiceConnection() {
         @Override public void onServiceConnected(android.content.ComponentName name, android.os.IBinder service) {}
         @Override public void onServiceDisconnected(android.content.ComponentName name) {}
@@ -92,23 +101,46 @@ public final class OperationalWatchService extends Service implements Operationa
         }
     };
 
+    /** Binds the plugin only after it opted in through {@link IdsExtensionService}; main thread only. */
     private void maintainExtension(boolean ready) {
-        if (ready == extensionBound) return;
-        if (!ready) {
-            unbindService(extensionPresence);
+        boolean wanted = ready && IdsExtensionService.extensionEnabled(this);
+        if (wanted == extensionBound) return;
+        if (!wanted) {
+            unbindExtension();
             extensionBound = false;
             return;
         }
-        String extension = dev.applewatchandroid.bridge.plugin.IdsExtension.PACKAGE;
-        if (getPackageManager().checkSignatures(getPackageName(), extension)
-                != android.content.pm.PackageManager.SIGNATURE_MATCH) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now < extensionBindRetryAt) return;
         try {
-            var component = new android.content.ComponentName(extension,
+            var component = new android.content.ComponentName(dev.applewatchandroid.bridge.plugin.IdsExtension.PACKAGE,
                     dev.applewatchandroid.bridge.plugin.IdsExtension.EXTENSION_LIFECYCLE);
             extensionBound = bindService(new Intent().setComponent(component), extensionPresence, Context.BIND_AUTO_CREATE);
         } catch (SecurityException unavailable) {
             extensionBound = false;
         }
+        if (!extensionBound) {
+            // Android requires unbindService even when bindService returned false.
+            unbindExtension();
+            extensionBindRetryAt = now + EXTENSION_BIND_RETRY_MS;
+        } else {
+            extensionBindRetryAt = 0;
+        }
+    }
+
+    private void unbindExtension() {
+        try { unbindService(extensionPresence); }
+        catch (IllegalArgumentException notBound) { /* Nothing registered. */ }
+    }
+
+    static void extensionOptInChanged() {
+        OperationalWatchService service = active;
+        if (service == null) return;
+        service.main.post(() -> {
+            if (active != service) return;
+            service.extensionBindRetryAt = 0;
+            service.maintainExtension(service.connected && !service.stopping);
+        });
     }
 
     private volatile String sessionPairing;
@@ -401,13 +433,20 @@ public final class OperationalWatchService extends Service implements Operationa
         if (pair != null && epoch != null && service.connected && epoch.equals(service.transportEpoch)) {
             result.putString("pair", pair);
             result.putString("epoch", epoch.toString());
+            result.putBoolean("idsExtensionSupported", service.supportsModernServices);
         }
         return result;
     }
 
+    /** Only the modern IDS runner carries extension frames; legacy IDSBTLink sessions report unsupported. */
+    static boolean extensionSupported() {
+        OperationalWatchService service = active;
+        return service != null && service.connected && service.supportsModernServices;
+    }
+
     static boolean sendExtension(String prefix, IdsExtensionFrame frame) {
         OperationalWatchService service = active;
-        if (service == null) return false;
+        if (service == null || !service.supportsModernServices) return false;
         if (!IdsExtensionService.requiresMessageProtection(frame.topic()))
             return service.enqueueExtension(prefix, frame.epoch(), frame.encode());
         byte[] ciphertext = service.protectExtension(frame, true);
@@ -450,10 +489,24 @@ public final class OperationalWatchService extends Service implements Operationa
     static void subscribeExtension(java.util.Set<String> topics) {
         OperationalWatchService service = active;
         var epoch = readyEpoch();
-        if (service == null || epoch == null) return;
+        if (service == null || epoch == null || !service.supportsModernServices) return;
         byte[] frame = AppleBinaryPropertyList.encode(java.util.Map.of(
                 "epoch", epoch.toString(), "topics", new java.util.ArrayList<>(topics)));
-        service.enqueueExtension(IdsExtensionFrame.SUBSCRIBE, epoch, frame);
+        // Coalesce: at most one subscription write is queued and it always carries the latest topics.
+        PendingSubscription previous = service.pendingSubscription.getAndSet(new PendingSubscription(epoch, frame));
+        if (previous != null) {
+            wipe(previous.frame());
+            return;
+        }
+        try {
+            service.commandExecutor.execute(() -> {
+                PendingSubscription latest = service.pendingSubscription.getAndSet(null);
+                if (latest != null) service.writeExtension(IdsExtensionFrame.SUBSCRIBE, latest.epoch(), latest.frame());
+            });
+        } catch (RejectedExecutionException full) {
+            PendingSubscription dropped = service.pendingSubscription.getAndSet(null);
+            if (dropped != null) wipe(dropped.frame());
+        }
     }
 
     private boolean enqueueExtension(String prefix, java.util.UUID epoch, byte[] frame) {
@@ -462,26 +515,41 @@ public final class OperationalWatchService extends Service implements Operationa
             wipe(frame);
             return false;
         }
-        try {
-            commandExecutor.execute(() -> {
-                byte[] encoded = Base64.encode(frame, Base64.NO_WRAP);
-                try {
-                    synchronized (input) {
-                        if (!connected || rootInput != input || !epoch.equals(transportEpoch)) return;
-                        input.write(prefix);
-                        for (byte value : encoded) input.write(value & 0xff);
-                        input.write('\n');
-                        input.flush();
-                    }
-                } catch (IOException unavailable) {
-                    // A lost worker closes the epoch and invalidates the queued frame.
-                } finally { wipe(frame); wipe(encoded); }
-            });
-            return true;
-        } catch (RejectedExecutionException full) {
+        if (extensionInFlight.incrementAndGet() > MAX_EXTENSION_IN_FLIGHT) {
+            extensionInFlight.decrementAndGet();
             wipe(frame);
             return false;
         }
+        try {
+            commandExecutor.execute(() -> {
+                try { writeExtension(prefix, epoch, frame); }
+                finally { extensionInFlight.decrementAndGet(); }
+            });
+            return true;
+        } catch (RejectedExecutionException full) {
+            extensionInFlight.decrementAndGet();
+            wipe(frame);
+            return false;
+        }
+    }
+
+    /** Runs on the command executor. */
+    private void writeExtension(String prefix, java.util.UUID epoch, byte[] frame) {
+        BufferedWriter input = rootInput;
+        byte[] encoded = null;
+        try {
+            if (input == null) return;
+            encoded = Base64.encode(frame, Base64.NO_WRAP);
+            synchronized (input) {
+                if (!connected || rootInput != input || !epoch.equals(transportEpoch)) return;
+                input.write(prefix);
+                for (byte value : encoded) input.write(value & 0xff);
+                input.write('\n');
+                input.flush();
+            }
+        } catch (IOException unavailable) {
+            // A lost worker closes the epoch and invalidates the queued frame.
+        } finally { wipe(frame); wipe(encoded); }
     }
 
     static void start(Context context) {

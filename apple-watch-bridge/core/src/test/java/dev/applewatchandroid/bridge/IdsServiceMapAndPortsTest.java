@@ -1184,4 +1184,17 @@ public final class IdsServiceMapAndPortsTest {
                 assertNotNull(bare.rawBody());
             }
         }
+    @Test public void extensionUuidsCannotEvictHealthReplayWindow() {
+        try(var allocator=new IdsApplicationMessageAllocator(new SecureRandom())) {
+            UUID health=UUID.randomUUID();
+            allocator.nextRollingHealthRequest(health);
+            for(int i=0;i<2048;i++)allocator.nextExtension(UUID.randomUUID(),null,false);
+            assertThrows(IllegalArgumentException.class,()->allocator.nextRollingHealthRequest(health));
+            assertThrows(IllegalArgumentException.class,()->allocator.nextExtension(health,null,false));
+            UUID extension=UUID.randomUUID();
+            allocator.nextExtension(extension,null,false);
+            assertThrows(IllegalArgumentException.class,()->allocator.nextExtension(extension,null,false));
+            assertThrows(IllegalArgumentException.class,()->allocator.nextRollingHealthRequest(extension));
+        }
+    }
 }

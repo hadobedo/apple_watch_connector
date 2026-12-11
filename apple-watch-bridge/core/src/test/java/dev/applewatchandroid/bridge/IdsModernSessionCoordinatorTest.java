@@ -368,6 +368,36 @@ public final class IdsModernSessionCoordinatorTest {
         }
     }
 
+    @Test public void extensionSendDoesNotDisableUpstreamConnectorFallbackOnSharedLane() {
+        try (ModernSide phone = phone(); ModernSide watch = watch()) {
+            try (var start = phone.coordinator.startControl(); var ignored = pump(phone, watch, start)) { }
+            try (var start = phone.coordinator.startInitialLane(NanoRegistryPropertyCodec.CLASS_C_SERVICE);
+                 var ignored = pump(phone, watch, start)) { }
+            String lane = IdsServiceConnectorName.localDelivery(IdsUtunConnectionName.defaultPaired(
+                    IdsUtunConnectionName.PRIORITY_DEFAULT, IdsUtunConnectionName.PROTECTION_CLASS_C)).encode();
+            var borrowable = phone.coordinator.dataByService.values().stream()
+                    .filter(state -> state.connection != null && !lane.equals(state.service))
+                    .findFirst().orElseThrow();
+            try (var frame = new IdsExtensionFrame(UUID.randomUUID(), "com.apple.private.alloy.synthetic",
+                    IdsSocketPairCodec.COMMAND_DATA, -1, null, null, false, 0, 2, new byte[] {1, 2, 3});
+                 var sent = phone.coordinator.sendExtension(frame);
+                 var ignored = pump(phone, watch, sent)) { }
+
+            // Upstream later routes onto the same shared lane after its own connector is lost:
+            // it must still borrow another active Class-C connection, as without the plugin.
+            var shared = phone.coordinator.requireJoinedDataState(lane);
+            shared.connection.transportGone = true;
+            byte[] upstream = IdsSocketPairCodec.encodeData(new IdsSocketPairCodec.DataMessage(
+                    IdsSocketPairCodec.COMMAND_DATA, 1, 0, 0, null,
+                    UUID.randomUUID().toString().toUpperCase(Locale.ROOT), null, new byte[] {4}, null));
+            try (var output = new IdsModernSessionCoordinator.OutputBuilder()) {
+                phone.coordinator.dataChannelEngine.sendSocketPairFrame(shared, upstream, null, output);
+                assertTrue(shared.pendingFrames.isEmpty());
+                assertEquals(borrowable.connection.connectionId, shared.connection.connectionId);
+            } finally { wipe(upstream); }
+        }
+    }
+
     @Test public void wifiArchiveUsesClassCDataAndRequestsClientAckWithoutInventingReply() {
         try (ModernSide phone = phone(); ModernSide watch = watch()) {
             try (var start = phone.coordinator.startControl(); var ignored = pump(phone, watch, start)) { }

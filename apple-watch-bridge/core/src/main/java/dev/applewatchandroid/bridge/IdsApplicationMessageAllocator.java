@@ -32,6 +32,8 @@ final class IdsApplicationMessageAllocator
     private static final int ROLLING_HEALTH_UUID_WINDOW = 1024;
     private final java.util.Set<UUID> clientIds=new java.util.HashSet<>();
     private final java.util.LinkedHashSet<UUID> rollingHealthIds=new java.util.LinkedHashSet<>();
+    /** Plugin-supplied UUIDs keep their own window so they never evict Health replay protection. */
+    private final java.util.LinkedHashSet<UUID> rollingExtensionIds=new java.util.LinkedHashSet<>();
 
     IdsApplicationMessageAllocator(
             SecureRandom random) {
@@ -100,7 +102,8 @@ final class IdsApplicationMessageAllocator
     synchronized IdsModernSessionCoordinator.MessageMetadata nextHealthRequest(UUID message) {
         requireOpen();
         if(message==null || message.version()!=4 || message.variant()!=2 || clientIds.size()>=256
-                || clientIds.contains(message)) throw new IllegalArgumentException("Invalid/repeated Health message UUID");
+                || clientIds.contains(message) || rollingExtensionIds.contains(message))
+            throw new IllegalArgumentException("Invalid/repeated Health message UUID");
         var metadata=allocate(IdsSocketPairCodec.FLAG_EXPECTS_PEER_RESPONSE|IdsSocketPairCodec.FLAG_WANTS_APP_ACK,
                 null,message.toString().toUpperCase(java.util.Locale.ROOT));
         clientIds.add(message);return metadata;
@@ -114,7 +117,8 @@ final class IdsApplicationMessageAllocator
     synchronized IdsModernSessionCoordinator.MessageMetadata nextRollingHealthRequest(UUID message) {
         requireOpen();
         if (message == null || message.version() != 4 || message.variant() != 2
-                || rollingHealthIds.contains(message) || clientIds.contains(message)) {
+                || rollingHealthIds.contains(message) || clientIds.contains(message)
+                || rollingExtensionIds.contains(message)) {
             throw new IllegalArgumentException("Invalid/repeated Health message UUID");
         }
         var metadata = allocate(
@@ -158,16 +162,17 @@ final class IdsApplicationMessageAllocator
             UUID message, UUID responseTo, boolean expectsReply) {
         int flags = expectsReply ? IdsSocketPairCodec.FLAG_EXPECTS_PEER_RESPONSE : 0;
         if (message == null) return allocate(flags, responseTo == null ? null : responseTo.toString().toUpperCase(java.util.Locale.ROOT));
-        if (message.version() != 4 || message.variant() != 2 || rollingHealthIds.contains(message) || clientIds.contains(message))
+        if (message.version() != 4 || message.variant() != 2 || rollingHealthIds.contains(message)
+                || clientIds.contains(message) || rollingExtensionIds.contains(message))
             throw new IllegalArgumentException("Invalid/repeated IDS extension UUID");
         var metadata = allocate(flags, responseTo == null ? null : responseTo.toString().toUpperCase(java.util.Locale.ROOT),
                 message.toString().toUpperCase(java.util.Locale.ROOT));
-        if (rollingHealthIds.size() >= ROLLING_HEALTH_UUID_WINDOW) {
-            var oldest = rollingHealthIds.iterator();
+        if (rollingExtensionIds.size() >= ROLLING_HEALTH_UUID_WINDOW) {
+            var oldest = rollingExtensionIds.iterator();
             oldest.next();
             oldest.remove();
         }
-        rollingHealthIds.add(message);
+        rollingExtensionIds.add(message);
         return metadata;
     }
 
@@ -297,7 +302,7 @@ final class IdsApplicationMessageAllocator
         random = null;
         clientIds.clear();
         rollingHealthIds.clear();
-        rollingHealthIds.clear();
+        rollingExtensionIds.clear();
     }
 
     /** Test-only construction at the uint32 boundary. */

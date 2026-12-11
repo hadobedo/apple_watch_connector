@@ -1,7 +1,9 @@
 package dev.applewatchandroid.bridge;
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Binder;
 import android.os.Bundle;
@@ -28,6 +30,9 @@ public final class IdsExtensionService extends Service {
             "com.apple.private.alloy.anisette", "com.apple.private.alloy.fmd.local", SECURE_DICTIONARY);
     private static final Set<String> DATA = Set.of(
             "com.apple.private.alloy.accountssync", "com.apple.private.alloy.fmd.local");
+    private static final String OPT_IN_PREFS = "ids_extension";
+    /** The opted-in plugin install, identified by its first-install time so a reinstall must opt in again. */
+    private static final String OPT_IN_INSTALL = "enabledInstall";
     private WatchAccountMonitor accounts;
     private final Map<IBinder, Registration> registrations = new HashMap<>();
 
@@ -67,7 +72,9 @@ public final class IdsExtensionService extends Service {
             authorize();
             if (!allows(topic, command, type, false) || handler == null)
                 return false;
-            return add(new Selector(topic, command, type), handler);
+            if (!add(new Selector(topic, command, type), handler)) return false;
+            optIn();
+            return true;
         }
 
         @Override public void unregister(IIdsHandler handler) {
@@ -97,6 +104,17 @@ public final class IdsExtensionService extends Service {
         @Override public Bundle watchAccountStatus(String epoch, boolean refresh) {
             authorize();
             return accounts.read(epoch, refresh);
+        }
+
+        @Override public void disable() {
+            authorize();
+            synchronized (IdsExtensionService.this) {
+                registrations.forEach((key, registration) -> key.unlinkToDeath(registration.death(), 0));
+                registrations.clear();
+                syncTopics();
+            }
+            setOptIn(getOptInPrefs(IdsExtensionService.this), 0);
+            OperationalWatchService.extensionOptInChanged();
         }
 
         @Override public boolean requestWatchRegistry(String epoch, String requestId) {
@@ -133,6 +151,51 @@ public final class IdsExtensionService extends Service {
         } catch (PackageManager.NameNotFoundException absent) {
             return false;
         }
+    }
+
+    private void optIn() {
+        long install = pluginInstall(getPackageManager(), getPackageName());
+        SharedPreferences prefs = getOptInPrefs(this);
+        if (install == 0 || prefs.getLong(OPT_IN_INSTALL, 0) == install) return;
+        setOptIn(prefs, install);
+        OperationalWatchService.extensionOptInChanged();
+    }
+
+    private static SharedPreferences getOptInPrefs(Context context) {
+        return context.getSharedPreferences(OPT_IN_PREFS, MODE_PRIVATE);
+    }
+
+    private static void setOptIn(SharedPreferences prefs, long install) {
+        if (install == 0) prefs.edit().remove(OPT_IN_INSTALL).apply();
+        else prefs.edit().putLong(OPT_IN_INSTALL, install).apply();
+    }
+
+    /** First-install time of the signature-matched plugin, or 0 when absent or not signed like the Bridge. */
+    static long pluginInstall(PackageManager packages, String bridge) {
+        try {
+            if (packages.checkSignatures(bridge, IdsExtension.PACKAGE) != PackageManager.SIGNATURE_MATCH)
+                return 0;
+            return packages.getPackageInfo(IdsExtension.PACKAGE, PackageManager.PackageInfoFlags.of(0)).firstInstallTime;
+        } catch (PackageManager.NameNotFoundException absent) {
+            return 0;
+        }
+    }
+
+    /**
+     * True only after the installed, signature-matched plugin registered at least once and has not
+     * disabled itself since. A stale opt-in (uninstalled, reinstalled or re-signed plugin) is cleared.
+     */
+    static boolean extensionEnabled(Context context) {
+        SharedPreferences prefs = getOptInPrefs(context);
+        return optInValid(prefs, context.getPackageManager(), context.getPackageName());
+    }
+
+    static boolean optInValid(SharedPreferences prefs, PackageManager packages, String bridge) {
+        long stored = prefs.getLong(OPT_IN_INSTALL, 0);
+        if (stored == 0) return false;
+        if (pluginInstall(packages, bridge) == stored) return true;
+        setOptIn(prefs, 0);
+        return false;
     }
 
     private synchronized boolean add(Selector selector, IIdsHandler handler) {

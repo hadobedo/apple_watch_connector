@@ -575,6 +575,11 @@ final class HalHciTransportAdapter implements HciTransport {
             private OperationalAppEnvelope pollAppOutboundEnvelope() {
                 ProtocolHost.OutboundAppMessage msg;
                 while ((msg = session.outboundAppMessages.poll()) != null) {
+                    if (msg.extension != null || msg.subscription != null) {
+                        // IDS extensions run only on the modern IDS runner; drop them silently here.
+                        IdsExtensionWorker.discard(msg);
+                        continue;
+                    }
                     byte[] preparedUpdate = null;
                     byte[] preparedPing = null;
                     try {

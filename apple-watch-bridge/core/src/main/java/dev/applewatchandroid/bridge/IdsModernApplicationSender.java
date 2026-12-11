@@ -636,7 +636,7 @@ final class IdsModernApplicationSender {
                 try { frame = IdsSocketPairCodec.encodeData(envelope); }
                 finally { envelope.destroy(); }
             }
-            coord.dataChannelEngine.sendSocketPairFrame(state, frame, null, output);
+            coord.dataChannelEngine.sendSocketPairFrame(state, frame, null, output, false);
             coord.drainDeferredPackets(output);
             return output.build();
         } catch (RuntimeException failure) {

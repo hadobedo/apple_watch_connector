@@ -17,6 +17,20 @@ final class IdsExtensionWorker {
     private final Map<UUID, Stream> streams = new java.util.LinkedHashMap<>();
     private final Map<UUID, byte[]> pendingChunks = new java.util.LinkedHashMap<>();
 
+    /** Extension frames share the bounded outbound queue with upstream commands; cap their share. */
+    static final int MAX_QUEUED_FRAMES = 4;
+
+    static int queuedFrames(BlockingQueue<ProtocolHost.OutboundAppMessage> queue) {
+        int count = 0;
+        for (ProtocolHost.OutboundAppMessage queued : queue) if (queued.extension != null) count++;
+        return count;
+    }
+
+    /** Releases a queued extension message on paths that cannot deliver it (legacy link, teardown). */
+    static void discard(ProtocolHost.OutboundAppMessage message) {
+        if (message.extension != null) message.extension.close();
+    }
+
     static void readInput(String line, BlockingQueue<ProtocolHost.OutboundAppMessage> queue) {
         byte[] bytes = null;
         IdsExtensionFrame frame = null;
@@ -36,11 +50,18 @@ final class IdsExtensionWorker {
                     if (!(name instanceof String topic) || !IdsExtensionFrame.validTopic(topic)) return;
                     topics.add(topic);
                 }
-                queue.offer(new ProtocolHost.OutboundAppMessage(null,
-                        new Subscription(IdsExtensionFrame.uuid(map.get("epoch")), Set.copyOf(topics))));
+                var subscription = new Subscription(IdsExtensionFrame.uuid(map.get("epoch")), Set.copyOf(topics));
+                // Only the latest subscription matters; never let a burst occupy upstream queue slots.
+                queue.removeIf(queued -> queued.subscription != null);
+                if (!queue.offer(new ProtocolHost.OutboundAppMessage(null, subscription)))
+                    ProtocolHost.log("IDS extension subscription rejected: outbound queue is full.");
             } else {
                 frame = IdsExtensionFrame.decode(bytes);
-                if (queue.offer(new ProtocolHost.OutboundAppMessage(frame, null))) frame = null;
+                if (queuedFrames(queue) >= MAX_QUEUED_FRAMES) {
+                    ProtocolHost.log("IDS extension frame rejected: extension backlog is full.");
+                } else if (queue.offer(new ProtocolHost.OutboundAppMessage(frame, null))) {
+                    frame = null;
+                }
             }
         } catch (IllegalArgumentException invalid) {
             ProtocolHost.log("IDS extension input rejected.");

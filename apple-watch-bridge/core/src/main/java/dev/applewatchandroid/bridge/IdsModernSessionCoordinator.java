@@ -1188,7 +1188,6 @@ final class IdsModernSessionCoordinator
             throw new IllegalStateException(
                     "IDS data lane is not joined for " + service);
         }
-        if (exact) state.exactConnector = true;
         return state;
     }
 
@@ -2165,7 +2164,6 @@ final class IdsModernSessionCoordinator
         DataTransport connection;
         boolean needsReplacement;
         boolean awaitIncomingConnector;
-        boolean exactConnector;
         boolean handshakeSent;
         boolean handshakeReceived;
         boolean stateClosed;

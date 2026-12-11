@@ -1024,6 +1024,20 @@ final class IdsModernDataChannelEngine {
             byte[] frame,
             Long fragmentedMessageId,
             IdsModernSessionCoordinator.OutputBuilder output) {
+        sendSocketPairFrame(state, frame, fragmentedMessageId, output, true);
+    }
+
+    /**
+     * {@code borrowConnection} is a per-call choice: extension traffic asks for
+     * its exact lane without changing how upstream frames on the same shared
+     * lane fall back to another active connection.
+     */
+    void sendSocketPairFrame(
+            IdsModernSessionCoordinator.DataState state,
+            byte[] frame,
+            Long fragmentedMessageId,
+            IdsModernSessionCoordinator.OutputBuilder output,
+            boolean borrowConnection) {
         if (state == null) {
             throw new IllegalArgumentException(
                     "IDS data channel state is absent");
@@ -1034,7 +1048,7 @@ final class IdsModernDataChannelEngine {
             state.connection = null;
             connectionId = 0;
         }
-        if (connectionId == 0 && !state.exactConnector) {
+        if (connectionId == 0 && borrowConnection) {
             for (IdsModernSessionCoordinator.DataState candidate : coord.dataByService.values()) {
                 if (candidate.isRawStream() || candidate.connection == null || candidate.connection.transportGone || !coord.transport.isServiceActive(candidate.connection.connectionId)) {
                     continue;

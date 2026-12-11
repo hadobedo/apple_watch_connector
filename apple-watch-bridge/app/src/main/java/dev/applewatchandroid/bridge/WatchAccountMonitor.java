@@ -13,6 +13,8 @@ import java.util.concurrent.TimeUnit;
 /** Bound to the signed extension service. All observations require a matching operational epoch and request. */
 final class WatchAccountMonitor {
     private static final long MIN_INTERVAL = 600_000;
+    /** A read that never got a correlated reply must not lock refresh out for the full interval. */
+    private static final long FAILED_RETRY_INTERVAL = 30_000;
     private static final long TIMEOUT = 15_000;
     private final SharedPreferences prefs;
     private final int bootCount;
@@ -27,7 +29,17 @@ final class WatchAccountMonitor {
     }
 
     static boolean mayRead(boolean sameEpoch, boolean explicit, long age) {
-        return (!sameEpoch || explicit) && age >= MIN_INTERVAL;
+        return mayRead(sameEpoch, explicit, age, false);
+    }
+
+    static boolean mayRead(boolean sameEpoch, boolean explicit, long age, boolean lastFailed) {
+        return (!sameEpoch || explicit) && age >= (lastFailed ? FAILED_RETRY_INTERVAL : MIN_INTERVAL);
+    }
+
+    /** Pending (process died mid-read), unavailable and timed-out reads carry no correlated reply. */
+    static boolean failedSource(String source) {
+        return "ACCOUNT_LIST_PENDING".equals(source) || "ACCOUNT_LIST_UNAVAILABLE".equals(source)
+                || "ACCOUNT_LIST_TIMEOUT".equals(source);
     }
 
     private long age() {
@@ -55,13 +67,18 @@ final class WatchAccountMonitor {
         synchronized (this) {
             Bundle context = OperationalWatchService.extensionContext();
             if (expected == null || !expected.equals(context.getString("epoch"))) return Bundle.EMPTY;
+            if (!OperationalWatchService.extensionSupported()) {
+                context.putString("watchAccountState", WatchAccountQuery.State.UNKNOWN.name());
+                context.putString("watchAccountSource", "UNSUPPORTED");
+                return context;
+            }
             String pair = context.getString("pair");
             UUID epoch = UUID.fromString(expected);
             if (pending != null && !pending.epoch.equals(epoch)) finish(pending);
             if (pending == null) {
                 boolean samePair = pair.equals(prefs.getString("pair", null));
                 if (!mayRead(samePair && expected.equals(prefs.getString("epoch", null)), explicit,
-                        samePair ? age() : Long.MAX_VALUE)) {
+                        samePair ? age() : Long.MAX_VALUE, samePair && failedSource(prefs.getString("source", null)))) {
                     addCached(context);
                     return context;
                 }

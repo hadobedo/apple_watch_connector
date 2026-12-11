@@ -11,4 +11,6 @@ interface IIdsExtension {
     boolean send(String epoch, in Bundle message);
     boolean requestWatchRegistry(String epoch, String requestId);
     Bundle watchAccountStatus(String epoch, boolean refresh);
+    /** Withdraws the plugin's opt-in: drops its registrations and stops the Bridge binding it. */
+    void disable();
 }

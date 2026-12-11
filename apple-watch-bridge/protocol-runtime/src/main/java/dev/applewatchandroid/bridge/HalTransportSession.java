@@ -1823,6 +1823,7 @@ final class HalTransportSession {
         clearPriorityOutboundAppMessages();
         while ((queuedApplication = outboundAppMessages.poll()) != null) {
             wipe(queuedApplication.payload);
+            IdsExtensionWorker.discard(queuedApplication);
         }
         wipe(localIdsPublicBundle);
         localIdsPublicBundle = null;
