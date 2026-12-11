@@ -18,9 +18,11 @@ public final class AdiLibraryManifest {
     String expectedDigest(String name, String abi) throws JSONException {
         return value.getJSONObject("libraries").getJSONObject(abi).getJSONObject(name).getString("sha256");
     }
-    public String verify(File file,String abi) {
+    public String verify(File file,String abi){return verify(file,file.getName(),abi);}
+    /** Verifies {@code file} against the record for {@code name}, e.g. a download not yet renamed. */
+    public String verify(File file,String name,String abi) {
         try {
-            JSONObject record=value.getJSONObject("libraries").getJSONObject(abi).getJSONObject(file.getName());
+            JSONObject record=value.getJSONObject("libraries").getJSONObject(abi).getJSONObject(name);
             if(file.length()!=record.getLong("size"))return "Apple authentication library size mismatch";
             MessageDigest digest=MessageDigest.getInstance("SHA-256");
             try(var input=new FileInputStream(file)) {byte[] block=new byte[8192];int n;while((n=input.read(block))!=-1)digest.update(block,0,n);}

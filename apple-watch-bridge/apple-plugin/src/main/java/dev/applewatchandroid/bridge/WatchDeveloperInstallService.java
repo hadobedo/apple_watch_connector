@@ -12,6 +12,8 @@ public final class WatchDeveloperInstallService extends Service {
     private final Handler main=new Handler(Looper.getMainLooper());
     private static volatile boolean busy,queued;
     private AppleAuthenticationBroker authentication;
+    /** Whether this process is queuing, signing or installing a job; statuses without one are abandoned. */
+    static boolean active(){return busy || queued || WatchDeveloperInstaller.active();}
     static synchronized boolean queueSigning(android.content.Context context,UUID job,String team) {
         if(busy || queued)return false;queued=true;
         try {
@@ -31,6 +33,7 @@ public final class WatchDeveloperInstallService extends Service {
         UUID job;
         try{job=UUID.fromString(intent.getStringExtra("job"));}catch(Exception invalid){stopSelf(startId);return START_NOT_STICKY;}
         var directory=getFilesDir().toPath().resolve("watch-app-install").resolve(job.toString());
+        WatchAppJobCleanup.sweepAsync(this,job);
         String team=intent.getStringExtra("teamId");
         String pair=PluginWatchLink.currentPairing();UUID epoch=PluginWatchLink.readyEpoch(),request=UUID.randomUUID();
         if(pair==null || epoch==null || (intent.hasExtra("pair") && !pair.equals(intent.getStringExtra("pair"))) || !PluginWatchLink.sendCommand("REQUEST_REGISTRY",request,epoch)) {

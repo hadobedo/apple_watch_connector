@@ -12,6 +12,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +48,8 @@ public final class AdiLibraryFetcher {
     private static final String APK_URL =
             "https://apps.mzstatic.com/content/android-apple-music-apk/applemusic.apk";
 
+    private static final String DOWNLOAD_SUFFIX = ".download";
+
     private static final byte[] EOCD_SIGNATURE = {'P', 'K', 5, 6};
     private static final byte[] CENTRAL_SIGNATURE = {'P', 'K', 1, 2};
 
@@ -69,14 +73,30 @@ public final class AdiLibraryFetcher {
     }
 
     /**
+     * Checks one library against its pinned record.
+     *
+     * <p>{@code name} is the library's final name; {@code file} may be a temporary download that
+     * has not been renamed yet.
+     *
+     * @return null when the file is the reviewed build, otherwise why it is not
+     */
+    public interface Verifier {
+        String verify(File file, String name, String abi);
+    }
+
+    /**
      * Download {@code names} (bare file names, e.g. {@code libCoreADI.so}) for {@code abi} into
-     * {@code destination}, skipping any that are already there.
+     * {@code destination}, skipping any that are already there and pass {@code verifier}.
+     *
+     * <p>A cached file that fails verification - a download cut short by a killed process, say -
+     * is deleted and fetched again. New downloads go to a temporary file in the same directory
+     * and only replace the final name once they verify, so a partial file never sits under it.
      *
      * @return the number of bytes actually pulled over the network
      */
-    public static long fetchInto(File destination, String abi, List<String> names)
+    public static long fetchInto(File destination, String abi, List<String> names, Verifier verifier)
             throws IOException {
-        return fetchInto(destination, abi, names, APK_URL);
+        return fetchInto(destination, abi, names, verifier, APK_URL);
     }
 
     /**
@@ -91,17 +111,23 @@ public final class AdiLibraryFetcher {
      * more than one thread - the whole reason {@code LoadedOnce} exists - so a URL field swapped
      * by a test is a race in the app's own code path, and one a test could leave behind.
      */
-    static long fetchInto(File destination, String abi, List<String> names, String apkUrl)
-            throws IOException {
+    static long fetchInto(File destination, String abi, List<String> names, Verifier verifier,
+            String apkUrl) throws IOException {
         if (!destination.isDirectory() && !destination.mkdirs()) {
             throw new IOException("could not create " + destination);
         }
+        removeAbandonedDownloads(destination);
 
         final List<String> wanted = new ArrayList<>();
         for (final String name : names) {
-            if (!new File(destination, name).isFile()) {
-                wanted.add(name);
+            final File cached = new File(destination, name);
+            if (cached.isFile() && verifier.verify(cached, name, abi) == null) {
+                continue;
             }
+            if (cached.exists() && !cached.delete()) {
+                throw new IOException("could not remove unverified " + name);
+            }
+            wanted.add(name);
         }
         if (wanted.isEmpty()) {
             Log.i(TAG, "every library is already cached in " + destination);
@@ -127,9 +153,7 @@ public final class AdiLibraryFetcher {
                 throw new IOException(name + " does not look like an ELF file");
             }
 
-            try (FileOutputStream out = new FileOutputStream(new File(destination, name))) {
-                out.write(contents);
-            }
+            install(destination, name, abi, contents, verifier);
             downloaded += entry.compressedSize;
             Log.i(TAG, String.format("%s: %.2f MB unpacked", name, contents.length / 1e6));
         }
@@ -137,6 +161,40 @@ public final class AdiLibraryFetcher {
         Log.i(TAG, String.format("downloaded %.1f MB of %.0f MB (%.1f%%)",
                 downloaded / 1e6, apkSize / 1e6, 100.0 * downloaded / apkSize));
         return downloaded;
+    }
+
+    /** Write to a temporary sibling, verify, then atomically take the final name. */
+    private static void install(File destination, String name, String abi, byte[] contents,
+            Verifier verifier) throws IOException {
+        final File temporary = File.createTempFile(name + ".", DOWNLOAD_SUFFIX, destination);
+        try {
+            try (FileOutputStream out = new FileOutputStream(temporary)) {
+                out.write(contents);
+                out.getFD().sync();
+            }
+            final String error = verifier.verify(temporary, name, abi);
+            if (error != null) {
+                throw new IOException(name + ": " + error);
+            }
+            Files.move(temporary.toPath(), new File(destination, name).toPath(),
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary.toPath());
+        }
+    }
+
+    /** Temporary downloads left behind by a process that was killed mid-write. */
+    private static void removeAbandonedDownloads(File destination) {
+        final File[] leftovers = destination.listFiles(
+                (directory, name) -> name.endsWith(DOWNLOAD_SUFFIX));
+        if (leftovers == null) {
+            return;
+        }
+        for (final File leftover : leftovers) {
+            if (!leftover.delete()) {
+                Log.w(TAG, "could not remove " + leftover.getName());
+            }
+        }
     }
 
     private static long contentLength(String apkUrl) throws IOException {
@@ -256,10 +314,14 @@ public final class AdiLibraryFetcher {
         if (entry.method == 0) {
             return raw;
         }
-        // Raw deflate - no zlib header, hence nowrap.
-        try (InflaterInputStream inflater = new InflaterInputStream(
-                new ByteArrayInputStream(raw), new Inflater(true))) {
-            return readFully(inflater);
+        // Raw deflate - no zlib header, hence nowrap. A stream given its own Inflater does not
+        // end it on close, so release the native zlib state here.
+        final Inflater inflater = new Inflater(true);
+        try (InflaterInputStream input = new InflaterInputStream(
+                new ByteArrayInputStream(raw), inflater)) {
+            return readFully(input);
+        } finally {
+            inflater.end();
         }
     }
 

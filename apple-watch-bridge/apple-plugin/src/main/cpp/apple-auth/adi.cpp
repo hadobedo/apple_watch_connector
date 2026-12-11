@@ -16,6 +16,7 @@
 #include <dlfcn.h>
 #include <android/log.h>
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,23 @@ std::string to_utf8(JNIEnv *env, jstring value) {
         env->ReleaseStringUTFChars(value, chars);
     }
     return out;
+}
+
+/// Clears provisioning data and one-time passwords before their memory is released. Volatile
+/// writes keep the compiler from dropping the stores as dead.
+void wipe(void *data, size_t length) {
+    if (data == nullptr) {
+        return;
+    }
+    volatile unsigned char *bytes = static_cast<volatile unsigned char *>(data);
+    for (size_t i = 0; i < length; i++) {
+        bytes[i] = 0;
+    }
+}
+
+template <typename T>
+void wipe(std::vector<T> &values) {
+    wipe(values.data(), values.size() * sizeof(T));
 }
 
 /// See NativeAdi_checkMakeWorkQueueStub. Returns an empty string when the stub behaved.
@@ -201,6 +219,7 @@ Java_dev_applewatchandroid_bridge_appleauth_NativeAdi_provisioningStart(
             reinterpret_cast<unsigned char *>(spim.data()),
             static_cast<unsigned int>(spim_length),
             &cpim, &cpim_length, &session);
+    wipe(spim);
 
     jint results[2] = {static_cast<jint>(session), result};
     env->SetIntArrayRegion(out, 0, 2, results);
@@ -215,6 +234,7 @@ Java_dev_applewatchandroid_bridge_appleauth_NativeAdi_provisioningStart(
                             reinterpret_cast<const jbyte *>(cpim));
 
     using Dispose = int (*)(void *);
+    wipe(cpim, cpim_length);
     reinterpret_cast<Dispose>(dispose)(cpim);
 
     LOGI("ADIProvisioningStart ok: %u bytes of client metadata; values logged=false", cpim_length);
@@ -240,6 +260,8 @@ Java_dev_applewatchandroid_bridge_appleauth_NativeAdi_provisioningEnd(
             static_cast<unsigned int>(session),
             reinterpret_cast<unsigned char *>(ptm.data()), static_cast<unsigned int>(ptm_length),
             reinterpret_cast<unsigned char *>(tk.data()), static_cast<unsigned int>(tk_length));
+    wipe(ptm);
+    wipe(tk);
 
     LOGI("ADIProvisioningEnd = %d; values logged=false", result);
     return result;
@@ -287,6 +309,8 @@ Java_dev_applewatchandroid_bridge_appleauth_NativeAdi_otpRequest(
                             reinterpret_cast<const jbyte *>(otp));
 
     using Dispose = int (*)(void *);
+    wipe(machine_id, machine_id_length);
+    wipe(otp, otp_length);
     reinterpret_cast<Dispose>(dispose)(machine_id);
     reinterpret_cast<Dispose>(dispose)(otp);
 

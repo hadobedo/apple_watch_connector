@@ -20,8 +20,12 @@ final class AndroidAppleAnisette implements AppleAuthenticationClient.Anisette {
         // Prefer the user's installed Apple Music when it carries the reviewed library versions;
         // whatever is still missing comes from the pinned CDN download as before.
         AppleMusicInventory.copyPinnedFromInstalled(context,libs,manifest);
-        AdiLibraryFetcher.fetchInto(libs,"arm64-v8a",names);
-        for(String name:names){String error=manifest.verify(new File(libs,name),"arm64-v8a");if(error!=null)throw new IOException(error);}
+        AdiLibraryFetcher.fetchInto(libs,"arm64-v8a",names,manifest::verify);
+        for(String name:names){
+            File library=new File(libs,name);String error=manifest.verify(library,"arm64-v8a");
+            // An unverified file must not block later attempts: delete it so the next prepare fetches it again.
+            if(error!=null){if(!library.delete() && library.exists())error+="; could not remove it";throw new IOException(error);}
+        }
         System.loadLibrary("CoreFoundation");System.loadLibrary("mediaplatform");
         var identity=AdiDeviceIdentity.load(context);
         try {

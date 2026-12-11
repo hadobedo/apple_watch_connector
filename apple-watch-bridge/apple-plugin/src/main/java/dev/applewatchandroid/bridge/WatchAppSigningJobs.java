@@ -34,15 +34,20 @@ final class WatchAppSigningJobs {
             result.putString("appName",manifest.name());result.putString("bundleIdentifier",manifest.bundleIdentifier());
             result.putString("minimumWatchOs",manifest.minimumWatchOs());
             Files.write(directory.resolve("summary.bplist"),AppleBinaryPropertyList.encode(Map.of("appName",manifest.name(),"bundleIdentifier",manifest.bundleIdentifier(),"minimumWatchOs",manifest.minimumWatchOs())));
+            // This import replaces any earlier unsigned one; the current job and recent running jobs are kept.
+            WatchAppJobCleanup.sweepJobs(context.getFilesDir().toPath(),id,0,System.currentTimeMillis());
         }catch(Exception failure){result.putString("status","APP_IMPORT_FAILED");result.putString("installError",safeError(failure));remove(directory);}
         return result;
     }
     Bundle sign(Bundle arguments,AppleDeveloperPortal portal,String account) {
         Bundle result=new Bundle();Path directory=null;byte[] key=null;
         try {
-            UUID id=UUID.fromString(arguments.getString("installJob"));directory=directory(id);
+            UUID id=UUID.fromString(arguments.getString("installJob"));Path requested=directory(id);
             String team=arguments.getString("teamId"),pair=arguments.getString("watchContextPair"),epoch=arguments.getString("watchContextEpoch"),request=arguments.getString("watchContextTarget");
-            if(Files.exists(directory.resolve("install.bplist")) || Files.exists(directory.resolve("Application.app")))throw new IOException("Import this app again before retrying signing");
+            // Leave an already-signed (possibly installing) job's status and files alone.
+            if(Files.exists(requested.resolve("install.bplist")) || Files.exists(requested.resolve("Application.app")))throw new IOException("Import this app again before retrying signing");
+            if(!Files.isRegularFile(requested.resolve("source.ipa")))throw new IOException("Import this app again before retrying signing");
+            directory=requested;
             var target=target(context.getFilesDir().toPath(),pair,epoch,request);
             String device=(String)target.get("UDID"),version=(String)target.get("systemVersion");
             if(!(device instanceof String) || !device.matches("[A-Fa-f0-9-]{16,128}") || version==null)throw new IOException("Watch did not report its device identity");
@@ -105,6 +110,8 @@ final class WatchAppSigningJobs {
         try {
             var stamped=new LinkedHashMap<String,Object>(value);stamped.put("updatedAt",System.currentTimeMillis());
             Path temp=Files.createTempFile(directory,"status-",".bplist");Files.write(temp,AppleBinaryPropertyList.encode(stamped));Files.move(temp,directory.resolve("status.bplist"),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+            // A finished job never needs its IPA, bundle or archives again; retrying starts from a fresh import.
+            if(WatchAppInstallProgress.terminal(stamped.get("status") instanceof String phase?phase:null))WatchAppJobCleanup.releaseArtifacts(directory);
         }catch(IOException ignored){ }
     }
     private static String safeError(Throwable failure){
@@ -112,5 +119,5 @@ final class WatchAppSigningJobs {
         if(failure instanceof AppleDeveloperPortal.Failure apple)return "Apple refused "+(apple.operation==null?"the developer request":switch(apple.operation){case TEAMS->"team lookup";case DEVICES,ADD_DEVICE->"Watch registration";case CERTIFICATES,SUBMIT_CSR->"certificate setup";case APP_IDS,ADD_APP_ID->"app registration";case PROFILE->"provisioning";case REVOKE_CERTIFICATE->"certificate revocation";})+" (HTTP "+apple.httpStatus+(apple.appleCode==null?"":", code "+apple.appleCode)+").";
         return failure.getClass().getSimpleName();
     }
-    private static void remove(Path path){try(var entries=Files.walk(path)){for(Path entry:entries.sorted(Comparator.reverseOrder()).collect(java.util.stream.Collectors.toList()))Files.deleteIfExists(entry);}catch(IOException ignored){ }}
+    private static void remove(Path path){WatchAppJobCleanup.remove(path);}
 }

@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class WatchDeveloperInstaller {
     private static final ExecutorService WORKER=Executors.newSingleThreadExecutor();
     private static final AtomicBoolean ACTIVE=new AtomicBoolean();
+    static boolean active(){return ACTIVE.get();}
     static boolean start(Context context,UUID job,String pair,UUID epoch,String device,boolean verifyOnly,Runnable completed) {
         if(!ACTIVE.compareAndSet(false,true))return false;
         Context application=context.getApplicationContext();

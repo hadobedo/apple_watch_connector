@@ -119,7 +119,7 @@ public final class AppleAuthenticationService extends Service {
                 worker.execute(()->{Bundle result="appleAuthWatchPasswordlessCheck".equals(method)?checkWatchPasswordless():"appleAuthWatchSetupTokens".equals(method)?watchSetupTokens():"appleAuthPrepareWatchSetup".equals(method)?prepareWatchSetup(true):"appleAuthPrepareWatchPassword".equals(method)?prepareWatchSetup(false):watchDeviceData();main.post(()->{jobs--;send(recipient,id,result);});});return;
             }
             worker.execute(()-> {
-                String result;
+                String result;boolean forgotten=false;
                 try {
                     if("appleAuthCancel".equals(method)) {
                         closeRecovery();closeEnrollment();
@@ -131,7 +131,7 @@ public final class AppleAuthenticationService extends Service {
                         closeRecovery();closeEnrollment();AppleRecoveredSponsorStore.clear(AppleAuthenticationService.this);
                         closeTrustAuthorization();
                         closeWatchBuddy();
-                        if(session!=null)session.close();session=null;closeDeveloperProof();developerSession=false;savedAccount=false;accountSessions.clear();AppleTrustReadSnapshot.clear(AppleAuthenticationService.this);getSharedPreferences("watch_apple_account",MODE_PRIVATE).edit().remove("savedPair").apply();result="CANCELLED";
+                        if(session!=null)session.close();session=null;closeDeveloperProof();developerSession=false;savedAccount=false;accountSessions.clear();AppleTrustReadSnapshot.clear(AppleAuthenticationService.this);result="CANCELLED";forgotten=true;
                     } else if("appleAuthPrepare".equals(method) || "appleAuthDeveloperPrepare".equals(method) || "appleAuthProbe".equals(method)) {
                         closeDeveloperProof();developerSession="appleAuthDeveloperPrepare".equals(method);
                         closeDeveloperToken();if(session!=null)session.close();session=null;
@@ -172,9 +172,9 @@ public final class AppleAuthenticationService extends Service {
                     phase=result;saveMetadata(null,method);
                     if("appleAuthLogin".equals(method) && session!=null) {
                         AppleAuthenticationClient observed=session;
-                        main.postDelayed(()->worker.execute(()->{
+                        laterOnWorker(()->{
                             if(session==observed){observed.close();session=null;closeDeveloperProof();developerSession=false;phase=savedAccount?SAVED:"EXPIRED";saveMetadata(null);}
-                        }),300_000);
+                        },300_000);
                     }
                 } catch(Exception failure) {
                     if(failure instanceof AppleAuthenticationClient.Failure apple)result="APPLE_REFUSED"+(apple.appleCode==null?"_HTTP_"+apple.httpStatus:"_"+apple.appleCode);
@@ -182,7 +182,9 @@ public final class AppleAuthenticationService extends Service {
                     phase=result;saveMetadata(failure,method);
                     if(session!=null)session.close();session=null;closeDeveloperProof();developerSession=false;
                 } finally {if(password!=null)Arrays.fill(password,'\0');if(code!=null)Arrays.fill(code,'\0');}
-                String completed=result;main.post(()->{jobs--;send(recipient,id,completed);});
+                // The main process owns watch_apple_account; it clears savedPair when it sees this flag.
+                Bundle completed=new Bundle();completed.putString("status",result);if(forgotten)completed.putBoolean("watchAccountForgotten",true);
+                main.post(()->{jobs--;send(recipient,id,completed);});
             });
         }
     });
@@ -275,9 +277,11 @@ public final class AppleAuthenticationService extends Service {
     private void scheduleDeveloperTokenExpiry(AppleDeveloperTokens.Token observed) {
         long remaining=observed.expirySeconds()-System.currentTimeMillis()/1000;
         if(remaining<=0){if(developerToken==observed)closeDeveloperToken();return;}
-        main.postDelayed(()->{
-            if(!worker.isShutdown())worker.execute(()->{if(developerToken==observed)scheduleDeveloperTokenExpiry(observed);});
-        },Math.min(remaining,60)*1000);
+        laterOnWorker(()->{if(developerToken==observed)scheduleDeveloperTokenExpiry(observed);},Math.min(remaining,60)*1000);
+    }
+    /** Delayed worker task posted from any thread; a no-op once onDestroy has shut the worker down. */
+    private void laterOnWorker(Runnable task,long delayMillis) {
+        main.postDelayed(()->{if(!worker.isShutdown())worker.execute(task);},delayMillis);
     }
     /** Only status crosses IPC; developer credentials remain inside this private worker. */
     private String developerCheck() {
@@ -335,7 +339,7 @@ public final class AppleAuthenticationService extends Service {
                     watchEnrollment=new AppleWatchEnrollment(this,account,arguments.getString("watchContextPair"),arguments.getString("watchContextEpoch"));
                 }
                 var observed=watchEnrollment;
-                main.postDelayed(()->worker.execute(()->{if(watchEnrollment==observed&&!observed.cloudPrepared())closeEnrollment();}),300000);
+                laterOnWorker(()->{if(watchEnrollment==observed&&!observed.cloudPrepared())closeEnrollment();},300000);
             }
             if(watchEnrollment==null){Bundle result=new Bundle();result.putString("status","WATCH_ENROLL_AUTH_REQUIRED");return result;}
             Bundle result=switch(method) {
@@ -348,7 +352,7 @@ public final class AppleAuthenticationService extends Service {
                 default -> throw new IllegalArgumentException("Unknown enrollment method");
             };
             if("WATCH_ENROLL_AUTHORIZED".equals(result.getString("status"))) {
-                var observed=watchEnrollment;main.postDelayed(()->worker.execute(()->{if(watchEnrollment==observed)closeEnrollment();}),240000);
+                var observed=watchEnrollment;laterOnWorker(()->{if(watchEnrollment==observed)closeEnrollment();},240000);
             }
             return result;
         }catch(Exception failure){closeEnrollment();Bundle result=new Bundle();result.putString("status","WATCH_ENROLL_FAILED");result.putString("errorClass",failure.getClass().getSimpleName());return result;}
@@ -462,7 +466,7 @@ public final class AppleAuthenticationService extends Service {
                 watchBuddyUsername=host.username();watchBuddyAltDsid=host.accountIdentifier();
                 watchBuddySession=new AppleAuthenticationClient(anisette,exchange,SystemClock::elapsedRealtime,new SecureRandom(),watchBuddyContext);
                 var observed=watchBuddySession;
-                main.postDelayed(()->worker.execute(()->{if(watchBuddySession==observed)closeWatchBuddy();}),300_000);
+                laterOnWorker(()->{if(watchBuddySession==observed)closeWatchBuddy();},300_000);
                 if(password!=null)watchBuddySession.login(watchBuddyUsername,password);
                 else {
                     char[] token=accountSessions.authorized("ANDROID",freshAccount->AppleWatchSetupTokens.passwordless(freshAccount,anisette,exchange,System.currentTimeMillis()/1000));
@@ -616,7 +620,7 @@ public final class AppleAuthenticationService extends Service {
                 else checked="appleAuthTrustStart".equals(method)?trustAuthorization.start(password):trustAuthorization.verify(code);
                 if(checked==null) {
                     status="TRUST_AUTH_TWO_FACTOR_REQUIRED";var observed=trustAuthorization;
-                    main.postDelayed(()->worker.execute(()->{if(trustAuthorization==observed)closeTrustAuthorization();}),300_000);
+                    laterOnWorker(()->{if(trustAuthorization==observed)closeTrustAuthorization();},300_000);
                 } else {
                     response.putInt("viableBottles",checked.viableBottles());response.putInt("partialBottles",checked.partialBottles());
                     response.putInt("escrowRecords",checked.escrowRecords());response.putInt("recoverableRecords",checked.recoverableRecords());

@@ -22,6 +22,7 @@ final class AppleAuthenticationBroker implements AutoCloseable {
                 for(String key:List.of("watchCompanionClientInfo","watchCompanionDeviceId","watchAccountName","watchAltDsid","recoveryOptions","stage","developerTeams","installJob","appName","bundleIdentifier","minimumWatchOs","appExpiresAt","installError","developerCertificates")){String value=data.getString(key);if(value!=null)result.putString(key,value);}
                 if(data.containsKey("serverCode"))result.putLong("serverCode",data.getLong("serverCode"));
                 if(data.containsKey("httpStatus"))result.putInt("httpStatus",data.getInt("httpStatus"));
+                if(data.getBoolean("watchAccountForgotten"))result.putBoolean("watchAccountForgotten",true);
                 if(proof!=null)result.putByteArray("watchAnisetteProof",proof);
                 if(octagon!=null)result.putByteArray("nativeOctagonFrame",octagon);
                 if(token!=null)result.putCharArray("watchPasswordlessToken",token);

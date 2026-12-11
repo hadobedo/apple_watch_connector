@@ -47,4 +47,31 @@ public final class WatchAppInstallProgressTest {
         Files.write(directory.resolve("current.bplist"),AppleBinaryPropertyList.encode(Map.of("job","../other","pair","watch","name","Other")));
         assertTrue(WatchAppInstallProgress.read(files,"watch").isEmpty());assertNull(WatchAppInstallProgress.currentJob(files,"watch"));
     }
+
+    @Test public void nonTerminalStatusWithoutLiveWorkerIsAbandonedAfterGrace() {
+        long now=1_000_000_000L;
+        for(String phase:List.of("SIGNED_READY","SIGNING_APP","REGISTERING_APP","SOMETHING_NEW")) {
+            assertTrue(phase,WatchAppInstallProgress.abandoned(Map.of("status",phase,"updatedAt",now-60_000L),false,now));
+            assertFalse(phase,WatchAppInstallProgress.abandoned(Map.of("status",phase,"updatedAt",now-60_000L),true,now));
+            assertFalse(phase,WatchAppInstallProgress.abandoned(Map.of("status",phase,"updatedAt",now-1_000L),false,now));
+        }
+        for(String phase:WatchAppInstallProgress.TERMINAL)
+            assertFalse(phase,WatchAppInstallProgress.abandoned(Map.of("status",phase,"updatedAt",0L),false,now));
+        assertTrue(WatchAppInstallProgress.abandoned(null,false,now));
+        assertTrue(WatchAppInstallProgress.abandoned(Map.of("status","SIGNING_APP"),false,now));
+    }
+
+    @Test public void abandonedCurrentJobIsFailedAndReleasedSoScreensRecover() throws Exception {
+        Path files=temporary.newFolder().toPath();UUID job=UUID.randomUUID();String pair=UUID.randomUUID().toString();
+        Path directory=files.resolve("watch-app-install").resolve(job.toString());Files.createDirectories(directory);
+        Files.write(directory.resolve("source.ipa"),new byte[]{1});
+        WatchAppInstallProgress.select(files,job,pair,"Peepo");
+        WatchAppSigningJobs.status(directory,"SIGNED_READY",null);
+        long later=System.currentTimeMillis()+WatchAppInstallProgress.ABANDONED_AFTER_MS+1;
+        assertEquals("SIGNED_READY",WatchAppInstallProgress.read(files,pair,true,later).get("status"));
+        assertTrue(Files.exists(directory.resolve("source.ipa")));
+        var recovered=WatchAppInstallProgress.read(files,pair,false,later);
+        assertEquals("FAILED",recovered.get("status"));assertEquals(WatchAppInstallProgress.INTERRUPTED,recovered.get("code"));
+        assertFalse(Files.exists(directory.resolve("source.ipa")));assertTrue(Files.exists(directory.resolve("status.bplist")));
+    }
 }

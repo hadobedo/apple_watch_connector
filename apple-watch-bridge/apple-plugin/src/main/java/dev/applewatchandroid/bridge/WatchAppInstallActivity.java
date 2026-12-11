@@ -18,9 +18,8 @@ public final class WatchAppInstallActivity extends Activity {
     private Spinner teams;
     private Button choose,install,cancel,certificates;
     private final List<String> teamIds=new ArrayList<>();
-    private String job,pair,epoch,target;
+    private String job;
     private boolean busy,destroyed,installing,finishedJob;
-    private long registryDeadline;
     private static final String DEVELOPER_MODE_STEPS="On Watch: Settings → Privacy & Security → Developer Mode. Turn it on and allow Watch to restart. After restarting, confirm Turn On if asked, then unlock Watch and let it reconnect.";
     private final Runnable poll=new Runnable(){@Override public void run(){if(destroyed)return;refreshProgress();main.postDelayed(this,750);}};
     @Override public void onCreate(Bundle saved) {
@@ -55,6 +54,7 @@ public final class WatchAppInstallActivity extends Activity {
             UUID current=WatchAppInstallProgress.currentJob(getFilesDir().toPath(),selectedPair);
             if(current!=null){job=current.toString();installing=true;details.setText(String.valueOf(WatchAppInstallProgress.read(getFilesDir().toPath(),selectedPair).getOrDefault("appName","Watch app")));}
         }
+        WatchAppJobCleanup.sweepAsync(this,job==null?null:UUID.fromString(job));
         loadTeams();poll.run();
     }
     private void reviewCertificates(){
@@ -120,42 +120,36 @@ public final class WatchAppInstallActivity extends Activity {
     }
     private void begin(){
         if(busy || job==null || teamIds.isEmpty())return;
-        pair=PluginWatchLink.currentPairing();UUID ready=PluginWatchLink.readyEpoch();
-        if(pair==null || ready==null){status.setText("Connect your Watch, then try again.");return;}
+        String pair=PluginWatchLink.currentPairing();
+        if(pair==null || PluginWatchLink.readyEpoch()==null){status.setText("Connect your Watch, then try again.");return;}
         if(!pair.equals(getSharedPreferences("watch_app_install",MODE_PRIVATE).getString("developerModeReminderAcknowledgedPair",null))) {
-            final String selectedPair=pair;
             new android.app.AlertDialog.Builder(this).setTitle("Enable Developer Mode on Watch")
                 .setMessage("Apple requires Developer Mode for development-signed apps.\n\n"+DEVELOPER_MODE_STEPS)
                 .setNegativeButton("Not yet",null).setPositiveButton("I've enabled it",(dialog,which)->{
-                    getSharedPreferences("watch_app_install",MODE_PRIVATE).edit().putString("developerModeReminderAcknowledgedPair",selectedPair).apply();begin();
+                    getSharedPreferences("watch_app_install",MODE_PRIVATE).edit().putString("developerModeReminderAcknowledgedPair",pair).apply();begin();
                 }).show();return;
         }
-        epoch=ready.toString();target=UUID.randomUUID().toString();
-        busy(true);status.setText("Checking the connected Watch identity…");registryDeadline=SystemClock.elapsedRealtime()+60_000;
-        if(!PluginWatchLink.sendCommand("REQUEST_REGISTRY",UUID.fromString(target),ready)){busy(false);status.setText("Watch is not connected.");return;}
-        waitForTarget();
-    }
-    private void waitForTarget(){
-        if(destroyed)return;
-        if(!pair.equals(PluginWatchLink.currentPairing()) || !epoch.equals(String.valueOf(PluginWatchLink.readyEpoch()))){busy(false);status.setText("Watch connection changed. Retry on the current connection.");return;}
-        try{WatchAppSigningJobs.target(getFilesDir().toPath(),pair,epoch,target);}
-        catch(Exception pending){if(SystemClock.elapsedRealtime()<registryDeadline){main.postDelayed(this::waitForTarget,500);return;}busy(false);status.setText("Watch identity check timed out. Keep Watch awake and try again.");return;}
-        var arguments=new Bundle();arguments.putString("installJob",job);arguments.putString("teamId",teamIds.get(teams.getSelectedItemPosition()));
-        arguments.putString("watchContextPair",pair);arguments.putString("watchContextEpoch",epoch);arguments.putString("watchContextTarget",target);
-        status.setText("Preparing Apple provisioning and signing…");installing=true;cancel.setEnabled(false);
-        request("watchAppSign",arguments,result->{
-            if(!"SIGNED_READY".equals(result.getString("status"))){installing=false;busy(false);status.setText("App signing did not complete.\n"+result.getString("installError",result.getString("status","UNAVAILABLE"))+numericError(result));return;}
-            if(!pair.equals(PluginWatchLink.currentPairing()) || !epoch.equals(String.valueOf(PluginWatchLink.readyEpoch()))){installing=false;busy(false);status.setText("Signed, but Watch reconnected during signing. Choose the IPA again to prepare a fresh install.");return;}
-            startService(new Intent(this,WatchDeveloperInstallService.class).putExtra("job",job));
-            status.setText("Connecting to Watch's developer installer…");cancel.setEnabled(true);details.append("\nSigned app expires: "+result.getString("appExpiresAt"));
-        });
+        // The service checks the Watch identity, signs, then installs. It outlives this screen, so rotation or
+        // closing it cannot strand a signed job; progress comes back through the job's status file.
+        boolean queued;
+        try{queued=WatchDeveloperInstallService.queueSigning(this,UUID.fromString(job),teamIds.get(teams.getSelectedItemPosition()));}
+        catch(IllegalArgumentException | IllegalStateException unavailable){status.setText("Could not start signing. Choose the IPA again, then retry.");return;}
+        if(!queued){status.setText("Another Watch app installation is still running. Try again when it finishes.");return;}
+        installing=true;cancel.setEnabled(false);updateButtons();status.setText("Checking the connected Watch identity…");
     }
     private void refreshProgress(){
         if(!installing || job==null)return;
         try {
-            Path path=directory().resolve("status.bplist");if(Files.size(path)>65536)return;
-            Object decoded=AppleBinaryPropertyList.decode(Files.readAllBytes(path));if(!(decoded instanceof Map<?,?> value) || !(value.get("status") instanceof String phase))return;
+            Map<?,?> value=WatchAppInstallProgress.status(directory());
+            // Signing or installing died with its process (or signed with nobody left to install): fail it so this
+            // screen recovers and the user can choose the IPA again.
+            if(WatchAppInstallProgress.abandoned(value,WatchDeveloperInstallService.active(),System.currentTimeMillis())) {
+                WatchAppInstallProgress.interrupt(directory());value=Map.of("status","FAILED","code",WatchAppInstallProgress.INTERRUPTED);
+            }
+            if(value==null || !(value.get("status") instanceof String phase))return;
             String text=switch(phase){
+                case "CHECKING_WATCH"->"Checking the connected Watch identity…";
+                case "SIGNED_READY"->"Signed. Connecting to Watch's developer installer…";
                 case "REGISTERING_WATCH"->"Registering Watch with your development team…";
                 case "SIGNING_CERTIFICATE"->"Preparing your encrypted signing identity…";
                 case "REGISTERING_APP"->"Registering this app identifier…";
@@ -178,7 +172,7 @@ public final class WatchAppInstallActivity extends Activity {
                 default->null;
             };
             if(text!=null)status.setText(("PLACEHOLDER".equals(value.get("installStage")) && !List.of("INSTALLED","FAILED","CANCELLED").contains(phase)?"Preparing Watch's app installation…\n":"")+text);
-            boolean terminal=List.of("INSTALLED","FAILED","CANCELLED").contains(phase);
+            boolean terminal=WatchAppInstallProgress.terminal(phase);
             Long percent="TRANSFERRING_DEVELOPER".equals(phase) && value.get("bytesSent") instanceof Long sent && value.get("totalBytes") instanceof Long total && total>0?Math.min(100,sent*100/total):value.get("installPercent") instanceof Long nativePercent?nativePercent:null;
             progress.setVisibility(terminal?View.GONE:View.VISIBLE);progress.setIndeterminate(percent==null);if(percent!=null)progress.setProgress(percent.intValue());
             cancel.setEnabled(List.of("CONNECTING_DEVELOPER","DEVELOPER_CONNECTED","TRUST_REQUIRED","TRANSFERRING_DEVELOPER","INSTALLING","VERIFYING_INSTALL").contains(phase));
@@ -192,6 +186,8 @@ public final class WatchAppInstallActivity extends Activity {
     }
     private String installationFailure(Map<?,?> value) {
         Object code=value.get("code");
+        if(WatchAppInstallProgress.INTERRUPTED.equals(code))
+            return "Signing or installation was interrupted before it finished. Choose the IPA again to retry.";
         if("WATCH_FREE_PROFILE_SOURCE_REJECTED".equals(code))
             return "Watch rejected this app's free provisioning profile because this installation method does not support it. Developer Mode and retrying will not resolve this error. Free-account installation needs a developer installation method that is not implemented yet.";
         if("WATCH_DEVELOPER_MODE_REQUIRED".equals(code)) {
@@ -203,6 +199,10 @@ public final class WatchAppInstallActivity extends Activity {
             if(value.get("nativeError") instanceof Map<?,?> error && error.get("domain") instanceof String domain)
                 details="\nDetails: "+domain+" / "+error.get("code");
             return "Watch rejected the app installation. Error 17 alone does not identify the cause."+details;
+        }
+        if(value.get("serverCode") instanceof Long apple) {
+            if(apple==7460L)return "Apple development-certificate limit reached (7460). Review signing certificates, then choose the IPA again.";
+            return "App signing did not complete.\n"+code+" (Apple code "+apple+")";
         }
         return "Installation did not complete.\n"+code;
     }

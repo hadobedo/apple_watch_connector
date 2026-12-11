@@ -33,6 +33,7 @@ public final class ApplePluginService extends Service {
     private final WatchBuddyContextRead buddy = new WatchBuddyContextRead();
     private final NativeKeychainSync keychain = new NativeKeychainSync();
     private final Consumer<Bundle> keychainListener = this::keychainReply;
+    private final Runnable keychainTimeout = () -> finishKeychain("KEYCHAIN_SYNC_TIMEOUT");
     private String keychainPair;
     private UUID keychainEpoch;
     private Consumer<Bundle> keychainCompletion;
@@ -43,6 +44,7 @@ public final class ApplePluginService extends Service {
         super.onCreate();
         auth = new AppleAuthenticationBroker(this);
         signIn = new NativeWatchAccountSignIn(auth);
+        WatchAppJobCleanup.sweepAsync(this, null);
     }
 
     @Override public IBinder onBind(Intent intent) { return endpoint.getBinder(); }
@@ -77,13 +79,22 @@ public final class ApplePluginService extends Service {
                 default -> {
                     if (AppleAuthenticationBroker.handles(method) && !Set.of("watchAppImport", "watchAppSign").contains(method)) {
                         if ("appleAuthCancel".equals(method) || "appleAuthSignOut".equals(method)) cancelWatchFlows();
-                        auth.request(id, method, args, reply);
+                        auth.request(id, method, args, result -> {
+                            // watch_apple_account belongs to this process; the account worker only reports the sign-out.
+                            if (result.getBoolean("watchAccountForgotten")) forgetSavedWatchAccount();
+                            reply.accept(result);
+                        });
                     } else reply.accept(status("UNAVAILABLE"));
                 }
             }
         } catch (IllegalArgumentException | IllegalStateException invalid) { reply.accept(status("UNAVAILABLE")); }
         finally { args.clear(); }
         return true;
+    }
+
+    private void forgetSavedWatchAccount() {
+        getSharedPreferences("watch_apple_account", MODE_PRIVATE).edit()
+                .remove("savedPair").remove("savedEpoch").remove("savedAt").apply();
     }
 
     private boolean savedOnWatch() {
@@ -247,7 +258,7 @@ public final class ApplePluginService extends Service {
         PluginWatchLink.addListener(keychainListener);
         long now = android.os.SystemClock.elapsedRealtime();
         sendKeychain(keychain.begin(UUID.randomUUID(), now + 60_000, now));
-        if (keychainCompletion != null) main.postDelayed(() -> finishKeychain("KEYCHAIN_SYNC_TIMEOUT"), 60_000);
+        if (keychainCompletion != null) main.postDelayed(keychainTimeout, 60_000);
     }
 
     private void keychainReply(Bundle event) {
@@ -276,7 +287,8 @@ public final class ApplePluginService extends Service {
         var completion = keychainCompletion;
         if (completion == null) return;
         keychainCompletion = null;
-        main.removeCallbacksAndMessages(null);
+        // Only the keychain timeout: pending account-status replies share this handler.
+        main.removeCallbacks(keychainTimeout);
         PluginWatchLink.removeListener(keychainListener);
         keychain.reset();
         completion.accept(status(outcome));
@@ -286,7 +298,9 @@ public final class ApplePluginService extends Service {
         String pair = PluginWatchLink.currentPairing();
         Bundle result = status("NO_INSTALLATION");
         if (pair == null) return result;
-        for (var entry : WatchAppInstallProgress.read(getFilesDir().toPath(), pair).entrySet()) {
+        var progress = WatchAppInstallProgress.read(getFilesDir().toPath(), pair,
+                WatchDeveloperInstallService.active(), System.currentTimeMillis());
+        for (var entry : progress.entrySet()) {
             if (entry.getValue() instanceof String text) result.putString(entry.getKey(), text);
             else if (entry.getValue() instanceof Long number) result.putLong(entry.getKey(), number);
         }
