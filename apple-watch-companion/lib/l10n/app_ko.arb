@@ -808,6 +808,7 @@
   "clockShortPaused": "짧은 타이머를 공유하려면 다시 시작하세요.",
   "clockNoCities": "시계로 보내려면 Android 시계에서 도시를 추가하세요.",
   "clockSynced": "동기화됨",
+  "clockAlarmSnoozeNote": "워치에서 알람을 다시 알림하거나 끄면 이 휴대폰에서도 똑같이 처리됩니다. Apple Watch의 다시 알림은 항상 9분이므로, 시계 앱 설정에서 다시 알림 시간을 9분으로 맞춰 두세요.",
   "clockCitiesSent": "도시 {count}개 전송됨",
   "clockNewTimer": "새 시계 타이머",
   "clockTimerLabel": "이름(선택 사항)",

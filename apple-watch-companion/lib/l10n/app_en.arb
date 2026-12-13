@@ -2421,6 +2421,7 @@
   "clockShortPaused": "Resume the short paused timer to share it.",
   "clockNoCities": "Add a city in Android Clock to send it to Watch.",
   "clockSynced": "Synced",
+  "clockAlarmSnoozeNote": "Snoozing or stopping an alarm on your watch should snooze or stop it on this phone too. Apple Watch always snoozes for 9 minutes, so set Snooze length to 9 minutes in your Clock app's settings to keep them in step.",
   "clockCitiesSent": "{count, plural, one{1 city sent} other{{count} cities sent}}",
   "@clockCitiesSent": {
     "placeholders": {

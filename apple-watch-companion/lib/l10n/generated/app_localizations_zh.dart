@@ -2552,6 +2552,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clockSynced => '已同步';
 
   @override
+  String get clockAlarmSnoozeNote =>
+      '在手表上稍后提醒或关闭闹钟时，这部手机上的闹钟也应会一起稍后提醒或关闭。Apple Watch 的稍后提醒固定为 9 分钟，请在时钟应用设置中把稍后提醒时长也设为 9 分钟，让两边保持一致。';
+
+  @override
   String clockCitiesSent(int count) {
     return '已发送 $count 个城市';
   }

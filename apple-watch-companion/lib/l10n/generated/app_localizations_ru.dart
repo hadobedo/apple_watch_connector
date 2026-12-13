@@ -2676,6 +2676,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clockSynced => 'Синхронизировано';
 
   @override
+  String get clockAlarmSnoozeNote =>
+      'Если отложить или выключить будильник на часах, он должен отложиться или выключиться и на этом телефоне. Apple Watch всегда откладывает на 9 минут, поэтому поставьте 9 минут в настройках повтора в приложении «Часы», чтобы они совпадали.';
+
+  @override
   String clockCitiesSent(int count) {
     return 'Отправлено городов: $count';
   }

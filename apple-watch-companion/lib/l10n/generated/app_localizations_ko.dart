@@ -2601,6 +2601,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get clockSynced => '동기화됨';
 
   @override
+  String get clockAlarmSnoozeNote =>
+      '워치에서 알람을 다시 알림하거나 끄면 이 휴대폰에서도 똑같이 처리됩니다. Apple Watch의 다시 알림은 항상 9분이므로, 시계 앱 설정에서 다시 알림 시간을 9분으로 맞춰 두세요.';
+
+  @override
   String clockCitiesSent(int count) {
     return '도시 $count개 전송됨';
   }

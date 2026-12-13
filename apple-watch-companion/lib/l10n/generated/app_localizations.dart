@@ -4919,6 +4919,12 @@ abstract class AppLocalizations {
   /// **'Synced'**
   String get clockSynced;
 
+  /// No description provided for @clockAlarmSnoozeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozing or stopping an alarm on your watch should snooze or stop it on this phone too. Apple Watch always snoozes for 9 minutes, so set Snooze length to 9 minutes in your Clock app\'s settings to keep them in step.'**
+  String get clockAlarmSnoozeNote;
+
   /// No description provided for @clockCitiesSent.
   ///
   /// In en, this message translates to:
