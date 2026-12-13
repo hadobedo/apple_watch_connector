@@ -25,6 +25,16 @@ final class AndroidAlarmSync implements AutoCloseable {
     private final ExecutorService worker =
             new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(8));
     private final Runnable poll = () -> schedule(true);
+    /** A Watch snooze/dismiss is relayed only while it is this fresh (phone and Watch use network time). */
+    private static final long WATCH_ACTION_WINDOW_MS = 90_000;
+    private final Map<String, WatchAlarmChangeHint.Event> watchActions = new ConcurrentHashMap<>();
+    private final Set<String> relayedWatchActions = ConcurrentHashMap.newKeySet();
+    /**
+     * Snooze/dismiss relay only needs the phone and the stored links, so it never waits behind a
+     * Watch alarm read (those stall while the Watch is ringing).
+     */
+    private final ExecutorService relay =
+            new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(1));
     private volatile boolean closed, scheduled;
     private boolean moreWork;
     private volatile long viewingUntil;
@@ -363,6 +373,111 @@ final class AndroidAlarmSync implements AutoCloseable {
         }
     }
 
+    /** Watch snoozed or stopped an alarm: relayed right away against a fresh phone read. */
+    void watchActions(List<WatchAlarmChangeHint.Event> actions) {
+        if (closed || actions.isEmpty()) return;
+        session.log("ALARM WATCH ACTION received; count=" + actions.size() + "; alarm details logged=false.");
+        for (var action : actions) watchActions.put(action.id(), action);
+        try {
+            relay.execute(this::relayWatchActions);
+        } catch (RejectedExecutionException queued) {
+            // A queued pass picks these up.
+        }
+    }
+
+    private void relayWatchActions() {
+        if (closed || watchActions.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        var due = new ArrayList<WatchAlarmChangeHint.Event>();
+        var dismissals = new HashSet<String>();
+        for (var action : new ArrayList<>(watchActions.values())) {
+            watchActions.remove(action.id(), action);
+            boolean dismiss =
+                    action.dismissedAt() > 0
+                            && Math.abs(now - action.dismissedAt()) <= WATCH_ACTION_WINDOW_MS
+                            && action.dismissedAt() >= action.modifiedAt() - 2_000;
+            boolean snooze =
+                    !dismiss
+                            && action.snoozeUntil() > now
+                            && Math.abs(now - action.modifiedAt()) <= WATCH_ACTION_WINDOW_MS;
+            if (!dismiss && !snooze) continue;
+            String key = action.id() + (dismiss ? ":dismiss:" + action.dismissedAt() : ":snooze:" + action.snoozeUntil());
+            if (!relayedWatchActions.add(key)) continue;
+            if (relayedWatchActions.size() > 64) {
+                relayedWatchActions.clear();
+                relayedWatchActions.add(key);
+            }
+            due.add(action);
+            if (dismiss) dismissals.add(action.id());
+        }
+        if (due.isEmpty()) return;
+        String pair = session.pairing();
+        UUID epoch = session.epoch();
+        if (!enabled() || pair == null || epoch == null) {
+            relayLog(due, dismissals, "skipped; reason=SYNC_OFF");
+            return;
+        }
+        AlarmMirrorLedger links;
+        Map<Long, AndroidAlarmCodec.Alarm> phone = new HashMap<>();
+        try {
+            links = storedLedger(UUID.fromString(pair));
+            for (var alarm :
+                    clock.alarms(epoch, new AndroidAlarmCodec.Request(
+                                    AndroidAlarmCodec.Action.READ, -1, null, null))
+                            .alarms()) phone.put(alarm.id(), alarm);
+        } catch (Exception failed) {
+            if (failed instanceof InterruptedException) Thread.currentThread().interrupt();
+            relayLog(due, dismissals, "not relayed; errorClass=" + failed.getClass().getSimpleName());
+            return;
+        }
+        for (var action : due) {
+            boolean dismiss = dismissals.contains(action.id());
+            String kind = "ALARM WATCH " + (dismiss ? "DISMISS" : "SNOOZE");
+            AlarmMirrorLedger.Link link = null;
+            for (var candidate : links.links.values())
+                if (action.matches(candidate.watch())) {
+                    link = candidate;
+                    break;
+                }
+            var alarm = link == null ? null : phone.get(link.phone());
+            String outcome;
+            if (link == null) outcome = "skipped; reason=NOT_MIRRORED";
+            // Only an occurrence that is ringing or snoozed on the phone is touched.
+            else if (alarm == null || !alarm.firing()) outcome = "skipped; reason=PHONE_NOT_RINGING";
+            else {
+                try {
+                    clock.watchAlarmAction(dismiss, alarm.value());
+                    outcome = "relayed to phone";
+                } catch (Exception failed) {
+                    if (failed instanceof InterruptedException) Thread.currentThread().interrupt();
+                    outcome = "not relayed; errorClass=" + failed.getClass().getSimpleName();
+                }
+            }
+            session.log(kind + " " + outcome + "; alarm details logged=false.");
+        }
+    }
+
+    private void relayLog(List<WatchAlarmChangeHint.Event> due, Set<String> dismissals, String outcome) {
+        for (var action : due)
+            session.log("ALARM WATCH " + (dismissals.contains(action.id()) ? "DISMISS" : "SNOOZE")
+                    + " " + outcome + "; alarm details logged=false.");
+    }
+
+    /** Read-only copy of the links, so the relay never touches the sync worker's ledger. */
+    private AlarmMirrorLedger storedLedger(UUID pair) throws IOException {
+        String encoded = prefs(session.context()).getString(pair + ".ledger", null);
+        if (encoded == null) return new AlarmMirrorLedger(pair);
+        byte[] bytes = null;
+        try {
+            bytes = android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP);
+            return AlarmMirrorLedger.decode(pair, bytes);
+        } catch (RuntimeException invalid) {
+            throw new IOException("Alarm checkpoint unavailable");
+        } finally {
+            if (bytes != null) Arrays.fill(bytes, (byte) 0);
+        }
+    }
+
     private Snapshot synchronize(Snapshot state) throws Exception {
         for (var link : new ArrayList<>(ledger.links.values())) {
             var p = state.phone.get(link.phone());
@@ -645,6 +760,7 @@ final class AndroidAlarmSync implements AutoCloseable {
         closed = true;
         session.handler().removeCallbacks(poll);
         worker.shutdownNow();
+        relay.shutdownNow();
         if (active == this) active = null;
         cached = new Bundle();
     }

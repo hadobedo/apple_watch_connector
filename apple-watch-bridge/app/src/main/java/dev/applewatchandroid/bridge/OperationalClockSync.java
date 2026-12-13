@@ -84,9 +84,10 @@ final class OperationalClockSync implements AutoCloseable {
     }
 
     /** Watch pushed an alarm backup (edit, toggle, fire or snooze on the Watch). Any thread. */
-    void watchAlarmsChanged() {
+    void watchAlarmsChanged(java.util.List<WatchAlarmChangeHint.Event> actions) {
         session.handler().post(() -> {
             if (closed || !session.connected()) return;
+            alarms.watchActions(actions);
             session.handler().removeCallbacks(watchAlarmsChanged);
             session.handler().postDelayed(watchAlarmsChanged, WATCH_ALARM_COALESCE_MS);
         });

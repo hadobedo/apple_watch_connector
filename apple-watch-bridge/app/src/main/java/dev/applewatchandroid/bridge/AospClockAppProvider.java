@@ -153,6 +153,40 @@ final class AospClockAppProvider implements ClockAppProvider {
         return reply;
     }
 
+    /**
+     * Public AlarmClock API (ACTION_SNOOZE_ALARM / ACTION_DISMISS_ALARM), which DeskClock and
+     * Google Clock handle through their own state machine. Started as root so no background
+     * activity start exemption is needed; the caller only asks while this alarm is ringing.
+     */
+    @Override
+    public void watchAlarmAction(boolean dismiss, AlarmValue alarm) throws Exception {
+        String pkg = installedPackage(session.context());
+        if (!available() || pkg == null || !PACKAGES.contains(pkg)) throw new NotSent();
+        String command =
+                "am start -a "
+                        + (dismiss
+                                ? "android.intent.action.DISMISS_ALARM"
+                                        + " --es android.intent.extra.alarm.SEARCH_MODE android.time"
+                                        + " --ei android.intent.extra.alarm.HOUR " + alarm.hour()
+                                        + " --ei android.intent.extra.alarm.MINUTES " + alarm.minute()
+                                : "android.intent.action.SNOOZE_ALARM")
+                        + " --ez android.intent.extra.alarm.SKIP_UI true -p " + pkg;
+        Process process =
+                new ProcessBuilder(RootShellCommand.arguments(command))
+                        .redirectErrorStream(true)
+                        .start();
+        try {
+            process.getOutputStream().close();
+            try (var output = process.getInputStream()) {
+                output.transferTo(java.io.OutputStream.nullOutputStream());
+            }
+            if (!process.waitFor(15, TimeUnit.SECONDS) || process.exitValue() != 0)
+                throw new IOException("Clock alarm action not started");
+        } finally {
+            process.destroy();
+        }
+    }
+
     private interface Receipt<T> {
         T decode(byte[] bytes, UUID request, UUID epoch) throws Exception;
     }

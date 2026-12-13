@@ -20,6 +20,9 @@ interface ClockAppProvider {
 
     List<NativeWorldClockCodec.City> readCities(UUID epoch) throws Exception;
 
+    /** Snooze or dismiss the phone alarm that is ringing (or snoozed) at {@code alarm}'s time. */
+    void watchAlarmAction(boolean dismiss, AlarmValue alarm) throws Exception;
+
     final class NotSent extends IOException {
         NotSent() {
             super("Android Clock request not queued");

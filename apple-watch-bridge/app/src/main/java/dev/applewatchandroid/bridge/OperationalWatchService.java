@@ -920,9 +920,11 @@ public final class OperationalWatchService extends Service implements Operationa
                         // material is refused, so it cannot silently replace the activated pair.
                         writeLine("BOND-STORE-FAILED");
                         log("OPERATIONAL unexpected new bond refused; existing keys retained.");
-                    } else if (line.equals(WatchAlarmChangeHint.LINE)) {
+                    } else if (line.startsWith(WatchAlarmChangeHint.LINE)) {
+                        var watchAlarms = WatchAlarmChangeHint.parseLine(line);
                         var clockSync = clocks;
-                        if (clockSync != null && active == this && connected) clockSync.watchAlarmsChanged();
+                        if (watchAlarms != null && clockSync != null && active == this && connected)
+                            clockSync.watchAlarmsChanged(watchAlarms);
                     } else if (line.startsWith(FindMyPhoneIpcCodec.REQUEST_PREFIX)) {
                         phone.handlePhonePingRequest(line.substring(FindMyPhoneIpcCodec.REQUEST_PREFIX.length()));
                     } else if (line.startsWith(NativeNearbyGattProbeWire.EVENT)) {

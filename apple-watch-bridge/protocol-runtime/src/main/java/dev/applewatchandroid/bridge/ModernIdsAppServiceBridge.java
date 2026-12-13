@@ -736,9 +736,11 @@ final class ModernIdsAppServiceBridge {
                 && event.protobufType == PairedSyncCodec.PROTOBUF_TYPE_USER_DEFAULT_BACKUP) {
             byte[] backup = event.payload();
             try {
-                if (WatchAlarmChangeHint.isAlarmBackup(event.topic, event.protobufType, false, backup)) {
-                    // Payload-free: the app re-reads alarms through its own sync path.
-                    System.out.println(WatchAlarmChangeHint.LINE);
+                var watchAlarms = WatchAlarmChangeHint.events(
+                        event.topic, event.protobufType, false, backup, System.currentTimeMillis());
+                if (watchAlarms != null) {
+                    // Identifiers and timestamps only; the app re-reads alarms through its own sync path.
+                    System.out.println(WatchAlarmChangeHint.line(watchAlarms));
                     System.out.flush();
                 }
             } finally { HalTransportSession.wipe(backup); }
