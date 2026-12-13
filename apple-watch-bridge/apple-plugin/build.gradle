@@ -1,3 +1,6 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 plugins {
     id "com.android.application"
 }
@@ -62,6 +65,12 @@ android {
 
 apply from: rootProject.file("gradle/android-signing.gradle")
 
+interface PluginExecOps {
+    @Inject ExecOperations getExecOperations()
+}
+def execOps = objects.newInstance(PluginExecOps).execOperations
+def pluginNdkDir = androidComponents.sdkComponents.ndkDirectory
+
 def macProofSource = file("mac-apple-proof")
 def macProofJni = layout.buildDirectory.dir("generated/macProofJni")
 tasks.register("buildMacAppleProof") {
@@ -70,9 +79,9 @@ tasks.register("buildMacAppleProof") {
     doLast {
         def cargo = providers.gradleProperty("cargoExecutable").getOrElse(
             new File(System.getProperty("user.home"), ".cargo/bin/cargo").absolutePath)
-        exec {
+        execOps.exec {
             commandLine "python3", new File(macProofSource, "build-android.py"),
-                "--ndk", new File(android.sdkDirectory, "ndk/${android.ndkVersion}"), "--cargo", cargo,
+                "--ndk", pluginNdkDir.get().asFile, "--cargo", cargo,
                 "--output", new File(macProofJni.get().asFile, "arm64-v8a/libadi_core.so")
         }
     }
@@ -87,10 +96,10 @@ tasks.register("buildWatchAppSigner") {
     outputs.file(watchSignerJni.map { new File(it.asFile, "arm64-v8a/libawc_watch_app_signer.so") })
     doLast {
         def cargo = providers.gradleProperty("cargoExecutable").getOrElse(new File(System.getProperty("user.home"), ".cargo/bin/cargo").absolutePath)
-        exec {
+        execOps.exec {
             workingDir watchSigner
-            environment "ANDROID_NDK_HOME", new File(android.sdkDirectory, "ndk/${android.ndkVersion}").absolutePath
-            environment "ANDROID_NDK_ROOT", new File(android.sdkDirectory, "ndk/${android.ndkVersion}").absolutePath
+            environment "ANDROID_NDK_HOME", pluginNdkDir.get().asFile.absolutePath
+            environment "ANDROID_NDK_ROOT", pluginNdkDir.get().asFile.absolutePath
             commandLine cargo, "ndk", "--target", "arm64-v8a", "--platform", "26", "-o", watchSignerJni.get().asFile.absolutePath, "build", "--release", "--locked"
         }
     }
