@@ -226,7 +226,9 @@ public class AppleAuthenticationClientTest {
             var actual=AppleAuthenticationPlist.decode(body);var current=(Map<?,?>)actual.get("Request");
             assertEquals(expected.get("Header"),actual.get("Header"));assertEquals(request.keySet(),current.keySet());
             for(String key:List.of("o","u","ps"))assertEquals(request.get(key),current.get(key));
-            assertEquals(((byte[])request.get("A2k")).length,((byte[])current.get("A2k")).length);
+            // A is sent in minimal form, so about 1 in 256 runs it is a byte (or more) shorter.
+            int nativeA=((byte[])request.get("A2k")).length,sentA=((byte[])current.get("A2k")).length;
+            assertTrue(sentA<=nativeA&&sentA>=nativeA-8);
             var cpd=(Map<?,?>)current.get("cpd");assertEquals(nativeCpd.keySet(),cpd.keySet());
             for(var entry:nativeCpd.entrySet())if(!entry.getKey().equals("X-Apple-I-Request-UUID"))assertEquals(entry.getValue(),cpd.get(entry.getKey()));
             return reply(200,Map.of("Status",Map.of("ec",-20101L)));
