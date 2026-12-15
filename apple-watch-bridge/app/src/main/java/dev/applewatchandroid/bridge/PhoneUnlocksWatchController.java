@@ -123,8 +123,19 @@ final class PhoneUnlocksWatchController {
                 UnlockedNotice.cancel(host.context());
             // The watch locks when it goes back on a wrist. Optionally unlock it then if this phone is in use.
             if (type == NativePhoneUnlocksWatch.WATCH_LOCK_STATE && out.log().endsWith("unlocked=0")
-                    && unlockWhenWatchLocks(host.context())) trigger("watch locked while phone in use");
+                    && unlockWhenWatchLocks(host.context()) && phoneInUse()) trigger("watch locked while phone in use");
         } finally { if (payload != null) Arrays.fill(payload, (byte) 0); }
+    }
+
+    /**
+     * Screen on and unlocked behind a real lock screen. "Not locked" alone is also true during the
+     * lock-after-timeout grace period, under Smart Lock, or with no lock screen at all.
+     */
+    private boolean phoneInUse() {
+        var power = host.context().getSystemService(android.os.PowerManager.class);
+        var keyguard = host.context().getSystemService(KeyguardManager.class);
+        return power != null && power.isInteractive() && keyguard != null && keyguard.isDeviceSecure()
+                && !keyguard.isDeviceLocked();
     }
 
     private void trigger(String why) { trigger(why, 0); }

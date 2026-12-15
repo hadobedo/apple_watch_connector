@@ -1195,8 +1195,8 @@ public final class CompanionBridgeService extends Service implements BridgeIpcDi
     }
 
     /**
-     * Companion's Unlock screen. Turning on, checking or resetting phone unlock needs Android's
-     * credential prompt (WatchUnlockSettingsActivity), so only "off" is accepted here for it.
+     * Companion's Unlock screen. For unlocking this phone with the Watch, only turning it off is
+     * handled here: on, check and reset need Android's credential prompt (WatchUnlockSettingsActivity).
      * Unlocking the Watch with this phone is gated by the Watch passcode on the Watch itself.
      */
     private Bundle handleWatchUnlockCommand(String method, Bundle data, String requestId) {

@@ -129,7 +129,8 @@ final class NativePairedUnlockAction {
                 if (length[0] < 0 || length[0] > end - at) throw new IllegalArgumentException();
                 int len = (int) length[0];
                 StringBuilder nested = new StringBuilder("{");
-                boolean ok = depth < 2 && len > 0 && len <= 64;
+                // Short status messages only: never parse 32-byte (secret-sized) or larger fields.
+                boolean ok = depth < 2 && len > 0 && len < 32;
                 if (ok) {
                     try { describe(b, at, at + len, nested, depth + 1); }
                     catch (IllegalArgumentException notMessage) { ok = false; }

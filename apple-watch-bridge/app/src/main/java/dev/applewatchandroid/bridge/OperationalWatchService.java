@@ -1397,6 +1397,7 @@ public final class OperationalWatchService extends Service implements Operationa
 
     @Override public void onDestroy() {
         maintainExtension(false);
+        if (phoneUnlocksWatch != null) phoneUnlocksWatch.transport(null);
         // System kills, app updates, and shutdowns must preserve owner auto-resume preference;
         // explicit owner/notification stops already cleared it before onDestroy().
         requestStop("service destroyed", false);

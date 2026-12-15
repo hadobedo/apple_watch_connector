@@ -87,8 +87,19 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
     } on MissingPluginException {
       if (mounted) setState(() => _failed = true);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        _scheduleSetupPoll();
+      }
     }
+  }
+
+  /// Keeps polling while setup runs, even after a failed poll or one that found the screen busy.
+  void _scheduleSetupPoll() {
+    if (!_watchSetupRunning || (_setupPoll?.isActive ?? false)) return;
+    _setupPoll = Timer(const Duration(seconds: 1), () {
+      if (mounted) _run();
+    });
   }
 
   void _trackWatchSetup() {
@@ -99,12 +110,7 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
       _watchSetupRunning = false;
       _watchSetupFailed = true;
     }
-    _setupPoll?.cancel();
-    if (_watchSetupRunning) {
-      _setupPoll = Timer(const Duration(seconds: 1), () {
-        if (mounted) _run();
-      });
-    }
+    if (!_watchSetupRunning) _setupPoll?.cancel();
   }
 
   Future<void> _prompt(String action) async {
