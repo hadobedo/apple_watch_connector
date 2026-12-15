@@ -2611,7 +2611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get androidWatchUnlockDetails =>
-      'Wear your unlocked, passcode-protected Watch nearby. After a failed fingerprint, Android can ask the Watch for a fresh proof. Bluetooth signal strength cannot measure distance or prevent relays.';
+      'After a failed fingerprint, your unlocked Watch can unlock this phone when it\'s nearby.';
 
   @override
   String get unlockScreenTitle => 'Unlock';
@@ -2626,22 +2626,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockConnectWatch => 'Connect your Watch first.';
 
   @override
-  String get unlockEnrollHint =>
-      'Turn this on and enter your phone PIN to set it up.';
-
-  @override
   String get unlockCredentialNeeded =>
       'Verify your phone PIN, pattern or password.';
 
   @override
-  String get unlockEnrolled => 'On';
-
-  @override
   String get unlockCheckFailed =>
       'Couldn\'t reach your Watch. Keep it on, unlocked and nearby, then try again.';
-
-  @override
-  String get unlockEnabled => 'On';
 
   @override
   String get unlockVerified =>
@@ -2659,18 +2649,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlockWatchWithPhoneDetails =>
-      'When you unlock this phone, your Watch unlocks too, as long as you\'re wearing it and it\'s nearby. Turning this on asks for your Watch passcode on the Watch.';
+      'Unlocking this phone also unlocks your Watch while you\'re wearing it.';
 
   @override
   String get unlockWatchWithPhone => 'Unlock Watch with this phone';
 
   @override
-  String get unlockWatchWhenWorn =>
-      'Also unlock the Watch when you put it on while using this phone';
+  String get unlockWatchWhenWorn => 'Unlock Watch when you put it on';
 
   @override
   String get unlockWatchWhenWornHint =>
-      'When off, the Watch only unlocks when you unlock this phone, like on an iPhone.';
+      'Only while this phone is unlocked and in use.';
 
   @override
   String get unlockWatchConnect => 'Connect your Watch to set this up.';
@@ -2678,12 +2667,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unlockWatchEnterPasscode =>
       'Enter your passcode on the Watch now.';
-
-  @override
-  String get unlockWatchOn => 'On';
-
-  @override
-  String get unlockWatchOff => 'Off';
 
   @override
   String get unlockWatchSetupFailed =>

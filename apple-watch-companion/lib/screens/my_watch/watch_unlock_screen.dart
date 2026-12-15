@@ -144,7 +144,6 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
 
   String? _phoneStatus(AppLocalizations s) {
     final result = switch (_promptResult) {
-      'ENABLED' => s.unlockEnabled,
       'VERIFIED' => s.unlockVerified,
       'FAILED' => s.unlockCheckFailed,
       'CREDENTIAL' => s.unlockCredentialNeeded,
@@ -158,11 +157,11 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
     if (!_flag('watchUnlockSupported')) return s.unlockUnsupportedAndroid;
     if (!_phonePrivileged) return s.unlockNeedsPrivilege;
     if (!_flag('watchConnected')) return s.unlockConnectWatch;
-    if (!_flag('watchUnlockEnrolled')) return s.unlockEnrollHint;
     if (_flag('watchUnlockEnabled') && _flag('phoneCredentialRequired')) {
       return s.unlockCredentialNeeded;
     }
-    return s.unlockEnrolled;
+    // A plain on or off state needs no line: the switch already shows it.
+    return null;
   }
 
   bool get _phonePrivileged =>
@@ -175,7 +174,7 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
     if (_watchSetupRunning) return s.unlockWatchEnterPasscode;
     if (_watchSetupFailed) return s.unlockWatchSetupFailed;
     if (!_flag('unlockWatchReady')) return s.unlockWatchConnect;
-    return _flag('unlockWatchEnabled') ? s.unlockWatchOn : s.unlockWatchOff;
+    return null;
   }
 
   @override

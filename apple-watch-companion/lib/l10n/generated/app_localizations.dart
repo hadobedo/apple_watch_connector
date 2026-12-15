@@ -4802,7 +4802,7 @@ abstract class AppLocalizations {
   /// No description provided for @androidWatchUnlockDetails.
   ///
   /// In en, this message translates to:
-  /// **'Wear your unlocked, passcode-protected Watch nearby. After a failed fingerprint, Android can ask the Watch for a fresh proof. Bluetooth signal strength cannot measure distance or prevent relays.'**
+  /// **'After a failed fingerprint, your unlocked Watch can unlock this phone when it\'s nearby.'**
   String get androidWatchUnlockDetails;
 
   /// No description provided for @unlockScreenTitle.
@@ -4829,35 +4829,17 @@ abstract class AppLocalizations {
   /// **'Connect your Watch first.'**
   String get unlockConnectWatch;
 
-  /// No description provided for @unlockEnrollHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn this on and enter your phone PIN to set it up.'**
-  String get unlockEnrollHint;
-
   /// No description provided for @unlockCredentialNeeded.
   ///
   /// In en, this message translates to:
   /// **'Verify your phone PIN, pattern or password.'**
   String get unlockCredentialNeeded;
 
-  /// No description provided for @unlockEnrolled.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get unlockEnrolled;
-
   /// No description provided for @unlockCheckFailed.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t reach your Watch. Keep it on, unlocked and nearby, then try again.'**
   String get unlockCheckFailed;
-
-  /// No description provided for @unlockEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get unlockEnabled;
 
   /// No description provided for @unlockVerified.
   ///
@@ -4886,7 +4868,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockWatchWithPhoneDetails.
   ///
   /// In en, this message translates to:
-  /// **'When you unlock this phone, your Watch unlocks too, as long as you\'re wearing it and it\'s nearby. Turning this on asks for your Watch passcode on the Watch.'**
+  /// **'Unlocking this phone also unlocks your Watch while you\'re wearing it.'**
   String get unlockWatchWithPhoneDetails;
 
   /// No description provided for @unlockWatchWithPhone.
@@ -4898,13 +4880,13 @@ abstract class AppLocalizations {
   /// No description provided for @unlockWatchWhenWorn.
   ///
   /// In en, this message translates to:
-  /// **'Also unlock the Watch when you put it on while using this phone'**
+  /// **'Unlock Watch when you put it on'**
   String get unlockWatchWhenWorn;
 
   /// No description provided for @unlockWatchWhenWornHint.
   ///
   /// In en, this message translates to:
-  /// **'When off, the Watch only unlocks when you unlock this phone, like on an iPhone.'**
+  /// **'Only while this phone is unlocked and in use.'**
   String get unlockWatchWhenWornHint;
 
   /// No description provided for @unlockWatchConnect.
@@ -4918,18 +4900,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your passcode on the Watch now.'**
   String get unlockWatchEnterPasscode;
-
-  /// No description provided for @unlockWatchOn.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get unlockWatchOn;
-
-  /// No description provided for @unlockWatchOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get unlockWatchOff;
 
   /// No description provided for @unlockWatchSetupFailed.
   ///

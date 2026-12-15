@@ -80,8 +80,8 @@ void main() {
         final strings = lookupAppLocalizations(locale);
         expect(find.text(strings.unlockWatchWithPhone), findsOneWidget);
         expect(find.text(strings.androidWatchUnlock), findsOneWidget);
-        expect(find.text(strings.unlockWatchOff), findsOneWidget);
-        expect(find.text(strings.unlockEnrolled), findsOneWidget);
+        expect(find.text(strings.unlockWatchConnect), findsNothing);
+        expect(find.text(strings.unlockConnectWatch), findsNothing);
         expect(provider.commands, ['getWatchUnlockStatus']);
       },
     );
@@ -106,7 +106,6 @@ void main() {
       tester.widget<CupertinoSwitch>(_switchFor(strings.unlockWatchWithPhone)).value,
       isTrue,
     );
-    expect(find.text(strings.unlockWatchOn), findsWidgets);
   });
 
   testWidgets('Watch setup that times out says so', (tester) async {

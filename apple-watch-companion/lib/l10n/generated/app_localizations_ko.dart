@@ -2540,7 +2540,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get androidWatchUnlockDetails =>
-      '암호가 설정된 시계의 잠금을 풀고 손목에 착용한 채 휴대전화 가까이에 두세요. 지문 인식에 실패하면 Android가 시계에 새 인증을 요청할 수 있습니다. 블루투스 신호 세기로는 거리를 측정하거나 릴레이 공격을 막을 수 없습니다.';
+      '지문 인식에 실패하면 가까이 있는 잠금 해제된 시계로 이 휴대전화의 잠금을 풀 수 있습니다.';
 
   @override
   String get unlockScreenTitle => '잠금 해제';
@@ -2555,20 +2555,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unlockConnectWatch => '먼저 시계를 연결하세요.';
 
   @override
-  String get unlockEnrollHint => '이 옵션을 켜고 휴대전화 PIN을 입력해 설정하세요.';
-
-  @override
   String get unlockCredentialNeeded => '휴대전화 PIN, 패턴 또는 비밀번호를 확인하세요.';
-
-  @override
-  String get unlockEnrolled => '켜짐';
 
   @override
   String get unlockCheckFailed =>
       '시계에 연결할 수 없습니다. 시계를 착용하고 잠금을 해제한 채 가까이 두고 다시 시도하세요.';
-
-  @override
-  String get unlockEnabled => '켜짐';
 
   @override
   String get unlockVerified => '시계가 응답했습니다. 휴대전화 잠금 상태는 그대로입니다.';
@@ -2584,29 +2575,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get unlockWatchWithPhoneDetails =>
-      '이 휴대전화의 잠금을 풀면 시계를 착용하고 가까이 있을 때 시계도 함께 잠금 해제됩니다. 켜면 시계에서 암호를 입력하라는 화면이 나타납니다.';
+      '이 휴대전화의 잠금을 풀면 착용 중인 시계도 함께 잠금 해제됩니다.';
 
   @override
   String get unlockWatchWithPhone => '이 휴대전화로 시계 잠금 해제';
 
   @override
-  String get unlockWatchWhenWorn => '이 휴대전화를 사용하는 중에 시계를 착용해도 잠금 해제';
+  String get unlockWatchWhenWorn => '시계를 착용하면 잠금 해제';
 
   @override
-  String get unlockWatchWhenWornHint =>
-      '끄면 iPhone처럼 이 휴대전화의 잠금을 풀 때만 시계가 잠금 해제됩니다.';
+  String get unlockWatchWhenWornHint => '이 휴대전화가 잠금 해제되어 사용 중일 때만.';
 
   @override
   String get unlockWatchConnect => '설정하려면 시계를 연결하세요.';
 
   @override
   String get unlockWatchEnterPasscode => '지금 시계에서 암호를 입력하세요.';
-
-  @override
-  String get unlockWatchOn => '켜짐';
-
-  @override
-  String get unlockWatchOff => '꺼짐';
 
   @override
   String get unlockWatchSetupFailed =>

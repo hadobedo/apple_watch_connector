@@ -2614,7 +2614,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get androidWatchUnlockDetails =>
-      'Держите разблокированные часы с код-паролем на запястье рядом с телефоном. После неудачного распознавания отпечатка Android может запросить подтверждение у часов. Уровень сигнала Bluetooth не измеряет расстояние и не защищает от ретрансляции.';
+      'Если отпечаток не распознан, разблокированные часы рядом могут разблокировать этот телефон.';
 
   @override
   String get unlockScreenTitle => 'Разблокировка';
@@ -2629,22 +2629,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockConnectWatch => 'Сначала подключите часы.';
 
   @override
-  String get unlockEnrollHint =>
-      'Включите эту функцию и введите PIN-код телефона, чтобы её настроить.';
-
-  @override
   String get unlockCredentialNeeded =>
       'Подтвердите PIN-код, графический ключ или пароль телефона.';
 
   @override
-  String get unlockEnrolled => 'Вкл.';
-
-  @override
   String get unlockCheckFailed =>
       'Не удалось связаться с часами. Наденьте их, разблокируйте и держите рядом, затем повторите попытку.';
-
-  @override
-  String get unlockEnabled => 'Вкл.';
 
   @override
   String get unlockVerified =>
@@ -2662,30 +2652,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unlockWatchWithPhoneDetails =>
-      'Когда вы разблокируете этот телефон, часы тоже разблокируются, если они на руке и рядом. При включении часы попросят ввести код-пароль.';
+      'Когда вы разблокируете этот телефон, часы на руке тоже разблокируются.';
 
   @override
   String get unlockWatchWithPhone => 'Разблокировать часы с этого телефона';
 
   @override
-  String get unlockWatchWhenWorn =>
-      'Также разблокировать часы, когда вы надеваете их, пока пользуетесь телефоном';
+  String get unlockWatchWhenWorn => 'Разблокировать часы при надевании';
 
   @override
   String get unlockWatchWhenWornHint =>
-      'Если выключено, часы разблокируются только при разблокировке этого телефона, как с iPhone.';
+      'Только пока этот телефон разблокирован и используется.';
 
   @override
   String get unlockWatchConnect => 'Подключите часы, чтобы настроить это.';
 
   @override
   String get unlockWatchEnterPasscode => 'Введите код-пароль на часах.';
-
-  @override
-  String get unlockWatchOn => 'Вкл.';
-
-  @override
-  String get unlockWatchOff => 'Выкл.';
 
   @override
   String get unlockWatchSetupFailed =>
