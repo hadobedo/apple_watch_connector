@@ -2615,7 +2615,82 @@ class AppLocalizationsRu extends AppLocalizations {
       'Держите разблокированные часы с код-паролем на запястье рядом с телефоном. После неудачного распознавания отпечатка Android может запросить подтверждение у часов. Уровень сигнала Bluetooth не измеряет расстояние и не защищает от ретрансляции.';
 
   @override
-  String get openUnlockSettings => 'Открыть настройки разблокировки';
+  String get unlockScreenTitle => 'Разблокировка';
+
+  @override
+  String get unlockCheckWatch => 'Проверить часы без разблокировки';
+
+  @override
+  String get unlockNeedsPrivilege =>
+      'Требуется привилегированный модуль Bridge.';
+
+  @override
+  String get unlockConnectWatch => 'Подключите сопряжённые часы в Companion.';
+
+  @override
+  String get unlockEnrollHint =>
+      'Для регистрации включите разблокировку и подтвердите код телефона.';
+
+  @override
+  String get unlockCredentialNeeded =>
+      'Подтвердите PIN-код, графический ключ или пароль телефона.';
+
+  @override
+  String get unlockEnrolled => 'Часы зарегистрированы.';
+
+  @override
+  String get unlockCheckFailed =>
+      'Проверка не удалась. Наденьте и разблокируйте часы, поднесите их к телефону и повторите попытку.';
+
+  @override
+  String get unlockEnabled => 'Разблокировка с часами включена.';
+
+  @override
+  String get unlockVerified =>
+      'Часы проверены. Состояние блокировки телефона не изменилось.';
+
+  @override
+  String get unlockUnsupportedAndroid =>
+      'Разблокировка с часами требует Android 14 или новее.';
+
+  @override
+  String get unlockReset => 'Сбросить регистрацию разблокировки';
+
+  @override
+  String get unlockResetDone =>
+      'Регистрация разблокировки очищена. Можно зарегистрировать часы повторно без пересопряжения.';
+
+  @override
+  String get unlockWatchWithPhoneDetails =>
+      'Когда вы разблокируете этот телефон, часы тоже разблокируются, если они на руке и рядом. При включении часы попросят ввести код-пароль.';
+
+  @override
+  String get unlockWatchWithPhone => 'Разблокировать часы с этого телефона';
+
+  @override
+  String get unlockWatchWhenWorn =>
+      'Также разблокировать часы, когда вы надеваете их, пока пользуетесь телефоном';
+
+  @override
+  String get unlockWatchWhenWornHint =>
+      'Если выключено, всё как на iPhone: часы разблокируются только при разблокировке телефона.';
+
+  @override
+  String get unlockWatchConnect => 'Подключите часы, чтобы настроить это.';
+
+  @override
+  String get unlockWatchEnterPasscode => 'Введите код-пароль на часах.';
+
+  @override
+  String get unlockWatchOn =>
+      'Включено. Разблокировка телефона должна разблокировать часы, пока они на руке.';
+
+  @override
+  String get unlockWatchOff => 'Выключено.';
+
+  @override
+  String get unlockWatchSetupFailed =>
+      'Настройка не завершилась. Наденьте и разблокируйте часы, затем попробуйте ещё раз.';
 
   @override
   String get clockSyncTitle => 'Синхронизация часов';

@@ -2495,7 +2495,71 @@ class AppLocalizationsZh extends AppLocalizations {
       '请在手机附近佩戴已设置密码且已解锁的手表。指纹识别失败后，Android 可以向手表请求新的身份验证。蓝牙信号强度无法测量距离或防止中继攻击。';
 
   @override
-  String get openUnlockSettings => '打开解锁设置';
+  String get unlockScreenTitle => '解锁';
+
+  @override
+  String get unlockCheckWatch => '仅验证手表，不解锁手机';
+
+  @override
+  String get unlockNeedsPrivilege => '需要具有特权的 Bridge 模块。';
+
+  @override
+  String get unlockConnectWatch => '请在 Companion 中连接已配对的手表。';
+
+  @override
+  String get unlockEnrollHint => '打开手表解锁并验证手机凭据以注册。';
+
+  @override
+  String get unlockCredentialNeeded => '请验证手机 PIN 码、图案或密码。';
+
+  @override
+  String get unlockEnrolled => '手表已注册。';
+
+  @override
+  String get unlockCheckFailed => '验证失败。请佩戴已解锁的手表，靠近手机后重试。';
+
+  @override
+  String get unlockEnabled => '已启用手表解锁。';
+
+  @override
+  String get unlockVerified => '手表验证成功。手机锁定状态未改变。';
+
+  @override
+  String get unlockUnsupportedAndroid => '手表解锁需要 Android 14 或更高版本。';
+
+  @override
+  String get unlockReset => '重置手表解锁注册';
+
+  @override
+  String get unlockResetDone => '已清除手表解锁注册。无需取消配对即可重新注册。';
+
+  @override
+  String get unlockWatchWithPhoneDetails =>
+      '解锁此手机时，只要你戴着手表且手表在附近，手表也会一起解锁。开启时需要在手表上输入手表密码。';
+
+  @override
+  String get unlockWatchWithPhone => '用此手机解锁手表';
+
+  @override
+  String get unlockWatchWhenWorn => '使用此手机时戴上手表也自动解锁';
+
+  @override
+  String get unlockWatchWhenWornHint => '关闭时与 iPhone 相同：只有解锁此手机时手表才会解锁。';
+
+  @override
+  String get unlockWatchConnect => '请先连接手表再进行设置。';
+
+  @override
+  String get unlockWatchEnterPasscode => '请现在在手表上输入密码。';
+
+  @override
+  String get unlockWatchOn => '已开启。戴着手表时，解锁此手机应会解锁手表。';
+
+  @override
+  String get unlockWatchOff => '已关闭。';
+
+  @override
+  String get unlockWatchSetupFailed => '设置未完成。请戴好手表并保持解锁，然后重试。';
 
   @override
   String get clockSyncTitle => '时钟同步';

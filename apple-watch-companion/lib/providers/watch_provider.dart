@@ -385,7 +385,13 @@ class WatchProvider extends ChangeNotifier {
     return value is Map ? Map<String, dynamic>.from(value) : const {};
   }
 
-  Future<bool> openWatchUnlockSettings() => _bridge.openWatchUnlockSettings();
+  Future<bool> openWatchUnlockPrompt(String action) =>
+      _bridge.openWatchUnlockPrompt(action);
+
+  Future<Map<String, dynamic>> watchUnlockCommand(
+    String method, [
+    Map<String, dynamic>? arguments,
+  ]) => phoneServicesCommand(method, arguments);
 
   Future<bool> requestNotificationAccess() =>
       _bridge.requestNotificationAccess();

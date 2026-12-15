@@ -169,6 +169,26 @@ class BridgeNotificationIpcTest {
     }
 
     @Test
+    fun unlockScreenMethodsAndFieldsReachFlutter() {
+        for (method in listOf(
+            "getWatchUnlockStatus", "disableWatchUnlock", "startUnlockWatchWithPhone",
+            "stopUnlockWatchWithPhone", "setUnlockWatchWhenWorn",
+        )) assertTrue(method, method in CompanionBridgeContract.allowedBridgeMethods)
+        val flags = listOf(
+            "watchUnlockSupported", "androidUnlockPrivilege", "watchUnlockPermission", "watchConnected",
+            "watchUnlockEnrolled", "watchUnlockEnabled", "phoneCredentialRequired", "unlockWatchReady",
+            "unlockWatchEnabled", "unlockWatchSetupPending", "unlockWatchWhenWorn",
+        )
+        val response = BridgeStateProjection.fromResponseSource(
+            "req-unlock",
+            "OK",
+            MapKeyValueSource(flags.associateWith { true } + ("lastPromptResult" to "ENABLED")),
+        )
+        for (flag in flags) assertEquals(flag, true, response[flag])
+        assertEquals("ENABLED", response["lastPromptResult"])
+    }
+
+    @Test
     fun companionBridgeContractAllowsPhase4MethodsAndValidatesPackagesArg() {
         assertTrue("listNotificationApps" in CompanionBridgeContract.allowedBridgeMethods)
         assertTrue("getNotificationAppIcons" in CompanionBridgeContract.allowedBridgeMethods)

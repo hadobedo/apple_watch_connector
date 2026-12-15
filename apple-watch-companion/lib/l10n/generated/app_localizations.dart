@@ -4805,11 +4805,137 @@ abstract class AppLocalizations {
   /// **'Wear your unlocked, passcode-protected Watch nearby. After a failed fingerprint, Android can ask the Watch for a fresh proof. Bluetooth signal strength cannot measure distance or prevent relays.'**
   String get androidWatchUnlockDetails;
 
-  /// No description provided for @openUnlockSettings.
+  /// No description provided for @unlockScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open unlock settings'**
-  String get openUnlockSettings;
+  /// **'Unlock'**
+  String get unlockScreenTitle;
+
+  /// No description provided for @unlockCheckWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Watch without unlocking'**
+  String get unlockCheckWatch;
+
+  /// No description provided for @unlockNeedsPrivilege.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch unlock requires the privileged Bridge module.'**
+  String get unlockNeedsPrivilege;
+
+  /// No description provided for @unlockConnectWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your paired Watch in Companion.'**
+  String get unlockConnectWatch;
+
+  /// No description provided for @unlockEnrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To enroll, turn on Watch unlock and verify your phone credential.'**
+  String get unlockEnrollHint;
+
+  /// No description provided for @unlockCredentialNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone PIN, pattern or password.'**
+  String get unlockCredentialNeeded;
+
+  /// No description provided for @unlockEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch enrollment is ready.'**
+  String get unlockEnrolled;
+
+  /// No description provided for @unlockCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch check failed. Keep your Watch worn, unlocked and nearby, then retry.'**
+  String get unlockCheckFailed;
+
+  /// No description provided for @unlockEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch unlock is enabled.'**
+  String get unlockEnabled;
+
+  /// No description provided for @unlockVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch verified. The phone stayed in its current lock state.'**
+  String get unlockVerified;
+
+  /// No description provided for @unlockUnsupportedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch unlock requires Android 14 or newer.'**
+  String get unlockUnsupportedAndroid;
+
+  /// No description provided for @unlockReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Watch unlock enrollment'**
+  String get unlockReset;
+
+  /// No description provided for @unlockResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch unlock enrollment cleared. You can enroll again without unpairing.'**
+  String get unlockResetDone;
+
+  /// No description provided for @unlockWatchWithPhoneDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'When you unlock this phone, your Watch unlocks too, as long as you\'re wearing it and it\'s nearby. Turning this on asks for your Watch passcode on the Watch.'**
+  String get unlockWatchWithPhoneDetails;
+
+  /// No description provided for @unlockWatchWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Watch with this phone'**
+  String get unlockWatchWithPhone;
+
+  /// No description provided for @unlockWatchWhenWorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Also unlock the Watch when you put it on while using this phone'**
+  String get unlockWatchWhenWorn;
+
+  /// No description provided for @unlockWatchWhenWornHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off works like an iPhone: the Watch only unlocks when you unlock this phone.'**
+  String get unlockWatchWhenWornHint;
+
+  /// No description provided for @unlockWatchConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your Watch to set this up.'**
+  String get unlockWatchConnect;
+
+  /// No description provided for @unlockWatchEnterPasscode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your passcode on the Watch now.'**
+  String get unlockWatchEnterPasscode;
+
+  /// No description provided for @unlockWatchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Unlocking this phone should unlock your Watch while you wear it.'**
+  String get unlockWatchOn;
+
+  /// No description provided for @unlockWatchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off.'**
+  String get unlockWatchOff;
+
+  /// No description provided for @unlockWatchSetupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup didn\'t finish. Keep your Watch on and unlocked, then try again.'**
+  String get unlockWatchSetupFailed;
 
   /// Clock settings page title.
   ///

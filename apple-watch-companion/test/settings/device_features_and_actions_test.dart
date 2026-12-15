@@ -1,13 +1,9 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:apple_watch_companion/l10n/strings.dart';
 import 'package:apple_watch_companion/models/phone_find_state.dart';
 import 'package:apple_watch_companion/models/watch_connection_state.dart';
 import 'package:apple_watch_companion/models/watch_features.dart';
-import 'package:apple_watch_companion/providers/watch_provider.dart';
-import 'package:apple_watch_companion/screens/my_watch/watch_unlock_screen.dart';
 import 'package:apple_watch_companion/services/watch_bridge_service.dart';
 import 'package:apple_watch_companion/widgets/phone_find_panel.dart';
 import 'package:apple_watch_companion/widgets/watch_features_panel.dart';
@@ -29,20 +25,6 @@ Map<String, dynamic> _phoneFindSnapshot({
   'phoneFindDidPlay': played,
   'phoneFindObservedAt': 1000000,
 };
-
-class _UnlockProvider extends ChangeNotifier implements WatchProvider {
-  bool available = false;
-  int opens = 0;
-
-  @override
-  Future<bool> openWatchUnlockSettings() async {
-    opens++;
-    return available;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -233,7 +215,7 @@ void main() {
     );
   });
 
-  group('Phone Find, Features, and Watch Unlock UI', () {
+  group('Phone Find and Features UI', () {
     testWidgets(
       'Stop waits for actual observation and handles refusal without optimistic idle',
       tags: ['widget'],
@@ -364,39 +346,5 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
-
-    for (final locale in Strings.supportedLocales) {
-      testWidgets(
-        'Watch unlock handles Bridge availability in ${locale.languageCode}',
-        tags: ['widget'],
-        (tester) async {
-          final provider = _UnlockProvider();
-          await tester.pumpWidget(
-            ChangeNotifierProvider<WatchProvider>.value(
-              value: provider,
-              child: CupertinoApp(
-                locale: locale,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: Strings.supportedLocales,
-                home: const WatchUnlockScreen(),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final strings = lookupAppLocalizations(locale);
-          expect(find.text(strings.androidWatchUnlockDetails), findsOneWidget);
-          await tester.tap(find.text(strings.openUnlockSettings));
-          await tester.pumpAndSettle();
-          expect(find.text(strings.bridgeUnavailable), findsOneWidget);
-          await tester.tap(find.text(strings.ok));
-          await tester.pumpAndSettle();
-          provider.available = true;
-          await tester.tap(find.text(strings.openUnlockSettings));
-          await tester.pumpAndSettle();
-          expect(find.byType(CupertinoAlertDialog), findsNothing);
-          expect(provider.opens, 2);
-        },
-      );
-    }
   });
 }

@@ -619,8 +619,12 @@ mixin BridgeCommands {
   /// Unpairs the current Apple Watch and wipes keys.
   Future<bool> unpairWatch() => _invokeConfirmed('unpairWatch');
 
-  Future<bool> openWatchUnlockSettings() =>
-      _invokeExpectedStatus('openWatchUnlockSettings', 'OPENED');
+  /// Shows the Bridge's phone-credential prompt for `enable`, `check` or `reset`.
+  Future<bool> openWatchUnlockPrompt(String action) => _invokeExpectedStatus(
+    'openWatchUnlockSettings',
+    'OPENED',
+    {'action': action},
+  );
 
   Future<bool> requestNotificationAccess() =>
       _invokeExpectedStatus('requestNotificationAccess', 'OPENED');

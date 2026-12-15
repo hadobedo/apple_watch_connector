@@ -29,7 +29,9 @@ import javax.crypto.spec.GCMParameterSpec;
  * Runs only on the service's main handler. Setup must be started by the user (see {@link #startSetup}).
  */
 final class PhoneUnlocksWatchController {
-    private static final long MIN_RETRIGGER_MS = 5_000;
+    private static final long MIN_RETRIGGER_MS = 5_000, UNLOCK_RECHECK_MS = 250;
+    private static final int UNLOCK_RECHECKS = 8;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
     private static final String PREFS = "phone-unlocks-watch", WHEN_WATCH_LOCKS = "unlockWhenWatchLocks";
     private final OperationalSessionAccess host;
     private final Store store;
@@ -113,12 +115,19 @@ final class PhoneUnlocksWatchController {
         } finally { if (payload != null) Arrays.fill(payload, (byte) 0); }
     }
 
-    private void trigger(String why) {
+    private void trigger(String why) { trigger(why, 0); }
+
+    private void trigger(String why, int attempt) {
         if (engine == null || epoch == null || !engine.enabled()) return;
         var keyguard = host.context().getSystemService(KeyguardManager.class);
-        if (keyguard != null && keyguard.isDeviceLocked()) return;
+        if (keyguard != null && keyguard.isDeviceLocked()) {
+            // USER_PRESENT can arrive just before Android marks the device unlocked; look again shortly.
+            if (attempt < UNLOCK_RECHECKS) main.postDelayed(() -> trigger(why, attempt + 1), UNLOCK_RECHECK_MS);
+            else log("unlock skipped (" + why + "): phone still locked");
+            return;
+        }
         long now = SystemClock.elapsedRealtime();
-        if (now - lastTrigger < MIN_RETRIGGER_MS) return;
+        if (now - lastTrigger < MIN_RETRIGGER_MS) { log("unlock skipped (" + why + "): just tried"); return; }
         lastTrigger = now;
         log("unlock attempt: " + why);
         apply(engine.startUnlock(now));
@@ -157,7 +166,8 @@ final class PhoneUnlocksWatchController {
     private void register() {
         if (receiverRegistered) return;
         var filter = new IntentFilter(Intent.ACTION_USER_PRESENT);
-        if (android.os.Build.VERSION.SDK_INT >= 33) host.context().registerReceiver(phoneUnlocked, filter, Context.RECEIVER_NOT_EXPORTED);
+        // USER_PRESENT is protected but sent by System UI, which never reaches NOT_EXPORTED receivers.
+        if (android.os.Build.VERSION.SDK_INT >= 33) host.context().registerReceiver(phoneUnlocked, filter, Context.RECEIVER_EXPORTED);
         else host.context().registerReceiver(phoneUnlocked, filter);
         receiverRegistered = true;
     }

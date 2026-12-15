@@ -20,6 +20,8 @@ internal object CompanionBridgeContract {
         "getCallsStatus", "setCallsEnabled", "getContactsStatus", "setContactsEnabled", "syncContacts",
         "getCallHistoryStatus", "setCallHistoryEnabled", "syncCallHistory",
         "getSmsStatus", "setSmsSyncEnabled", "setSmsSendEnabled", "setSmsReceivingNumber", "syncSms",
+        "getWatchUnlockStatus", "disableWatchUnlock", "startUnlockWatchWithPhone", "stopUnlockWatchWithPhone",
+        "setUnlockWatchWhenWorn",
         "getClockSync", "setClockSync", "refreshClockSync", "clockTimerAction", "clockAlarmAction",
         "querySoftwareUpdate", "checkSoftwareUpdate", "acceptSoftwareUpdateTerms", "readSoftwareUpdateTerms", "downloadSoftwareUpdate", "installSoftwareUpdate",
         "rebootWatch", "listWatchSysdiagnose", "collectWatchSysdiagnose",
@@ -125,8 +127,12 @@ internal class CompanionFlutterBridge(private val activity: Activity, engine: Fl
         if (call.method == "getState") { result.success(client.observedState); return }
         if (call.method == "openWatchUnlockSettings") {
             try {
+                val action = call.argument<String>("action")
+                if (action !in setOf("enable", "check", "reset")) {
+                    result.error("INVALID_ARGUMENT", "Unknown unlock action", null); return
+                }
                 activity.startActivity(Intent().setComponent(ComponentName(client.bridgePackage,
-                    "${client.bridgePackage}.WatchUnlockSettingsActivity")))
+                    "${client.bridgePackage}.WatchUnlockSettingsActivity")).putExtra("action", action))
                 result.success(mapOf("status" to "OPENED"))
             } catch (_: SecurityException) { result.error("UNAVAILABLE", "Bridge settings denied", null) }
             catch (_: android.content.ActivityNotFoundException) { result.error("UNAVAILABLE", "Update Bridge first", null) }

@@ -235,6 +235,8 @@ public final class CompanionBridgeService extends Service implements BridgeIpcDi
                     reply(message.replyTo, RESPONSE, result);
                     return;
                 }
+                Bundle unlockResult = handleWatchUnlockCommand(method, data, requestId);
+                if (unlockResult != null) { reply(message.replyTo, RESPONSE, unlockResult); return; }
                 if ("getCallsStatus".equals(method) || "setCallsEnabled".equals(method)) {
                     if ("setCallsEnabled".equals(method)) {
                         BridgeInCallService.enabled(this, data.getBoolean("value", false));
@@ -1190,6 +1192,37 @@ public final class CompanionBridgeService extends Service implements BridgeIpcDi
 
     private static void optionalLong(Bundle state, String key, Long value) {
         if (value != null) state.putLong(key, value);
+    }
+
+    /**
+     * Companion's Unlock screen. Turning on, checking or resetting phone unlock needs Android's
+     * credential prompt (WatchUnlockSettingsActivity), so only "off" is accepted here for it.
+     * Unlocking the Watch with this phone is gated by the Watch passcode on the Watch itself.
+     */
+    private Bundle handleWatchUnlockCommand(String method, Bundle data, String requestId) {
+        boolean ok;
+        switch (method == null ? "" : method) {
+            case "getWatchUnlockStatus" -> ok = true;
+            case "disableWatchUnlock" -> ok = AndroidWatchUnlockAgent.enabled(this, false);
+            case "startUnlockWatchWithPhone" -> ok = OperationalWatchService.phoneUnlocksWatch("setup", 0);
+            case "stopUnlockWatchWithPhone" -> ok = OperationalWatchService.phoneUnlocksWatch("disable", 0);
+            case "setUnlockWatchWhenWorn" -> {
+                PhoneUnlocksWatchController.unlockWhenWatchLocks(this, data.getBoolean("value", false));
+                ok = true;
+            }
+            default -> { return null; }
+        }
+        Bundle result = AndroidWatchUnlockAgent.status(this);
+        result.putBoolean("watchUnlockPermission", checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
+                == PackageManager.PERMISSION_GRANTED);
+        result.putBoolean("watchConnected", OperationalWatchService.nativeUnlockProbeReady());
+        result.putString("lastPromptResult", WatchUnlockSettingsActivity.lastResult(this));
+        result.putBoolean("unlockWatchReady", OperationalWatchService.phoneUnlocksWatchReady());
+        result.putBoolean("unlockWatchEnabled", OperationalWatchService.phoneUnlocksWatchEnabled());
+        result.putBoolean("unlockWatchSetupPending", OperationalWatchService.phoneUnlocksWatchSetupPending());
+        result.putBoolean("unlockWatchWhenWorn", PhoneUnlocksWatchController.unlockWhenWatchLocks(this));
+        result.putAll(response(requestId, ok ? "OK" : "UNAVAILABLE"));
+        return result;
     }
 
     private Bundle handleClockCommand(String method, Bundle data, String id) {

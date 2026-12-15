@@ -2544,7 +2544,75 @@ class AppLocalizationsKo extends AppLocalizations {
       '암호가 설정된 시계의 잠금을 풀고 손목에 착용한 채 휴대전화 가까이에 두세요. 지문 인식에 실패하면 Android가 시계에 새 인증을 요청할 수 있습니다. 블루투스 신호 세기로는 거리를 측정하거나 릴레이 공격을 막을 수 없습니다.';
 
   @override
-  String get openUnlockSettings => '잠금 해제 설정 열기';
+  String get unlockScreenTitle => '잠금 해제';
+
+  @override
+  String get unlockCheckWatch => '휴대전화를 잠금 해제하지 않고 시계 확인';
+
+  @override
+  String get unlockNeedsPrivilege => '권한이 부여된 Bridge 모듈이 필요합니다.';
+
+  @override
+  String get unlockConnectWatch => 'Companion에서 페어링된 시계를 연결하세요.';
+
+  @override
+  String get unlockEnrollHint => '등록하려면 시계 잠금 해제를 켜고 휴대전화 인증을 완료하세요.';
+
+  @override
+  String get unlockCredentialNeeded => '휴대전화 PIN, 패턴 또는 비밀번호를 확인하세요.';
+
+  @override
+  String get unlockEnrolled => '시계가 등록되었습니다.';
+
+  @override
+  String get unlockCheckFailed =>
+      '인증에 실패했습니다. 잠금 해제된 시계를 착용하고 휴대전화 가까이에서 다시 시도하세요.';
+
+  @override
+  String get unlockEnabled => '시계 잠금 해제가 켜졌습니다.';
+
+  @override
+  String get unlockVerified => '시계 인증을 완료했습니다. 휴대전화 잠금 상태는 그대로입니다.';
+
+  @override
+  String get unlockUnsupportedAndroid => '시계 잠금 해제에는 Android 14 이상이 필요합니다.';
+
+  @override
+  String get unlockReset => '시계 잠금 해제 등록 재설정';
+
+  @override
+  String get unlockResetDone =>
+      '시계 잠금 해제 등록이 초기화되었습니다. 페어링을 해제하지 않고 다시 등록할 수 있습니다.';
+
+  @override
+  String get unlockWatchWithPhoneDetails =>
+      '이 휴대전화의 잠금을 풀면 시계를 착용하고 가까이 있을 때 시계도 함께 잠금 해제됩니다. 켜면 시계에서 암호를 입력하라는 화면이 나타납니다.';
+
+  @override
+  String get unlockWatchWithPhone => '이 휴대전화로 시계 잠금 해제';
+
+  @override
+  String get unlockWatchWhenWorn => '이 휴대전화를 사용하는 중에 시계를 착용해도 잠금 해제';
+
+  @override
+  String get unlockWatchWhenWornHint =>
+      '끄면 iPhone처럼 이 휴대전화의 잠금을 풀 때만 시계가 잠금 해제됩니다.';
+
+  @override
+  String get unlockWatchConnect => '설정하려면 시계를 연결하세요.';
+
+  @override
+  String get unlockWatchEnterPasscode => '지금 시계에서 암호를 입력하세요.';
+
+  @override
+  String get unlockWatchOn => '켜짐. 시계를 착용하고 있으면 이 휴대전화의 잠금을 풀 때 시계도 잠금 해제됩니다.';
+
+  @override
+  String get unlockWatchOff => '꺼짐.';
+
+  @override
+  String get unlockWatchSetupFailed =>
+      '설정을 완료하지 못했습니다. 시계를 착용하고 잠금을 푼 상태에서 다시 시도하세요.';
 
   @override
   String get clockSyncTitle => '시계 동기화';

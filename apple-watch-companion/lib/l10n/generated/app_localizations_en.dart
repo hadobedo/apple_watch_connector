@@ -2613,7 +2613,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wear your unlocked, passcode-protected Watch nearby. After a failed fingerprint, Android can ask the Watch for a fresh proof. Bluetooth signal strength cannot measure distance or prevent relays.';
 
   @override
-  String get openUnlockSettings => 'Open unlock settings';
+  String get unlockScreenTitle => 'Unlock';
+
+  @override
+  String get unlockCheckWatch => 'Check Watch without unlocking';
+
+  @override
+  String get unlockNeedsPrivilege =>
+      'Watch unlock requires the privileged Bridge module.';
+
+  @override
+  String get unlockConnectWatch => 'Connect your paired Watch in Companion.';
+
+  @override
+  String get unlockEnrollHint =>
+      'To enroll, turn on Watch unlock and verify your phone credential.';
+
+  @override
+  String get unlockCredentialNeeded =>
+      'Verify your phone PIN, pattern or password.';
+
+  @override
+  String get unlockEnrolled => 'Watch enrollment is ready.';
+
+  @override
+  String get unlockCheckFailed =>
+      'Watch check failed. Keep your Watch worn, unlocked and nearby, then retry.';
+
+  @override
+  String get unlockEnabled => 'Watch unlock is enabled.';
+
+  @override
+  String get unlockVerified =>
+      'Watch verified. The phone stayed in its current lock state.';
+
+  @override
+  String get unlockUnsupportedAndroid =>
+      'Watch unlock requires Android 14 or newer.';
+
+  @override
+  String get unlockReset => 'Reset Watch unlock enrollment';
+
+  @override
+  String get unlockResetDone =>
+      'Watch unlock enrollment cleared. You can enroll again without unpairing.';
+
+  @override
+  String get unlockWatchWithPhoneDetails =>
+      'When you unlock this phone, your Watch unlocks too, as long as you\'re wearing it and it\'s nearby. Turning this on asks for your Watch passcode on the Watch.';
+
+  @override
+  String get unlockWatchWithPhone => 'Unlock Watch with this phone';
+
+  @override
+  String get unlockWatchWhenWorn =>
+      'Also unlock the Watch when you put it on while using this phone';
+
+  @override
+  String get unlockWatchWhenWornHint =>
+      'Off works like an iPhone: the Watch only unlocks when you unlock this phone.';
+
+  @override
+  String get unlockWatchConnect => 'Connect your Watch to set this up.';
+
+  @override
+  String get unlockWatchEnterPasscode =>
+      'Enter your passcode on the Watch now.';
+
+  @override
+  String get unlockWatchOn =>
+      'On. Unlocking this phone should unlock your Watch while you wear it.';
+
+  @override
+  String get unlockWatchOff => 'Off.';
+
+  @override
+  String get unlockWatchSetupFailed =>
+      'Setup didn\'t finish. Keep your Watch on and unlocked, then try again.';
 
   @override
   String get clockSyncTitle => 'Clock Sync';

@@ -2,28 +2,5 @@
 <resources>
     <!-- TODO: Review translation with a native speaker. -->
     <string name="unlock_title">Разблокировка телефона с Apple Watch</string>
-    <string name="unlock_details">Держите разблокированные часы с код-паролем на запястье рядом с телефоном. После неудачного распознавания отпечатка Android может запросить подтверждение у часов. Уровень сигнала Bluetooth не измеряет расстояние и не защищает от ретрансляции.</string>
-    <string name="unlock_check">Проверить часы без разблокировки</string>
-    <string name="unlock_privilege">Требуется привилегированный модуль Bridge.</string>
-    <string name="unlock_connect">Подключите сопряжённые часы в Companion.</string>
-    <string name="unlock_enroll_hint">Для регистрации включите разблокировку и подтвердите код телефона.</string>
     <string name="unlock_credential">Подтвердите PIN-код, графический ключ или пароль телефона.</string>
-    <string name="unlock_enrolled">Часы зарегистрированы.</string>
-    <string name="unlock_checking">Проверка часов и сигнала Bluetooth…</string>
-    <string name="unlock_failed">Проверка не удалась. Наденьте и разблокируйте часы, поднесите их к телефону и повторите попытку.</string>
-    <string name="unlock_enabled">Разблокировка с часами включена.</string>
-    <string name="unlock_verified">Часы проверены. Состояние блокировки телефона не изменилось.</string>
-    <string name="unlock_unsupported_android">Разблокировка с часами требует Android 14 или новее.</string>
-    <string name="unlock_reset">Сбросить регистрацию разблокировки</string>
-    <string name="unlock_reset_done">Регистрация разблокировки очищена. Можно зарегистрировать часы повторно без пересопряжения.</string>
-    <string name="watch_unlock_title">Разблокировка Apple Watch с этого телефона</string>
-    <string name="watch_unlock_details">Когда вы разблокируете этот телефон, часы тоже разблокируются, если они на руке и рядом. При включении часы попросят ввести код-пароль.</string>
-    <string name="watch_unlock_switch">Разблокировать часы с этого телефона</string>
-    <string name="watch_unlock_when_locks">Также разблокировать часы, когда вы надеваете их, пока пользуетесь телефоном</string>
-    <string name="watch_unlock_when_locks_hint">Если выключено, всё как на iPhone: часы разблокируются только при разблокировке телефона.</string>
-    <string name="watch_unlock_connect">Подключите часы, чтобы настроить это.</string>
-    <string name="watch_unlock_enter_passcode">Введите код-пароль на часах.</string>
-    <string name="watch_unlock_on">Включено. Разблокировка телефона должна разблокировать часы, пока они на руке.</string>
-    <string name="watch_unlock_off">Выключено.</string>
-    <string name="watch_unlock_setup_failed">Настройка не завершилась. Наденьте и разблокируйте часы, затем попробуйте ещё раз.</string>
 </resources>

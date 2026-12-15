@@ -406,7 +406,7 @@ internal object BridgeStateProjection {
                     put("termsUtf8", terms)
                 }
             }
-            for (key in listOf("featureStatus", "receivingNumber", "setting", "packageName")) {
+            for (key in listOf("featureStatus", "receivingNumber", "setting", "packageName", "lastPromptResult")) {
                 data.getString(key)?.let { put(key, it) }
             }
             if (data.containsKey("value")) {
@@ -427,6 +427,17 @@ internal object BridgeStateProjection {
                 "enabled",
                 "soundEnabled",
                 "lastLightsPlayed",
+                "watchUnlockSupported",
+                "androidUnlockPrivilege",
+                "watchUnlockPermission",
+                "watchConnected",
+                "watchUnlockEnrolled",
+                "watchUnlockEnabled",
+                "phoneCredentialRequired",
+                "unlockWatchReady",
+                "unlockWatchEnabled",
+                "unlockWatchSetupPending",
+                "unlockWatchWhenWorn",
             )) {
                 if (data.containsKey(key)) put(key, data.getBoolean(key))
             }
