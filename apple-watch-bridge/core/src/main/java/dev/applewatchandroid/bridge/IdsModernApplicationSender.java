@@ -409,8 +409,10 @@ final class IdsModernApplicationSender {
                 && protobufType == NanoRegistryClassDCodec.TYPE_PING);
         boolean clockIntent = NativeTimerIntentCodec.TOPIC.equals(topic)
                 && protobufType == NativeTimerIntentCodec.REQUEST_TYPE;
+        // pairedunlockd answers with an IDS response (203) to the request's own identifier.
+        boolean pairedUnlockRequest = NativePairedUnlockAction.TOPIC.equals(topic);
         IdsModernSessionCoordinator.MessageMetadata metadata =
-                nanoRegistryRequest || nssRequest || findMyRequest || clockIntent ? coord.applicationMessages.nextRequestExpectingPeerResponseAndAppAck()
+                nanoRegistryRequest || nssRequest || findMyRequest || clockIntent || pairedUnlockRequest ? coord.applicationMessages.nextRequestExpectingPeerResponseAndAppAck()
                         : coord.applicationMessages.nextOneWayRequestingAppAck();
         return sendApplicationProtobuf(
                 topic,
@@ -657,7 +659,8 @@ final class IdsModernApplicationSender {
         }
         boolean sealedUnlock = NativeAutoUnlockEnvelope.TOPIC.equals(topic);
         if (sealedUnlock) {
-            if (protobufType != NativeAutoUnlockEnvelope.PROTOBUF_TYPE || response)
+            if (protobufType != NativeAutoUnlockEnvelope.PROTOBUF_TYPE
+                    && protobufType != NativePhoneUnlocksWatch.CLASS_A_KEY_RESPONSE || response)
                 throw new IllegalArgumentException("Unexpected protected unlock request");
             HealthDataEventCodec.requireEncryptedDictionary(payload);
         }

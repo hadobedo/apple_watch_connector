@@ -20,6 +20,12 @@ public final class WatchUnlockSettingsActivity extends Activity {
     private Switch enabled;
     private CancellationSignal cancellation;
     private boolean busy, destroyed, rendering;
+    // Unlock Apple Watch with this phone (the reverse direction).
+    private TextView watchStatus;
+    private Switch watchEnabled, watchWhenLocks;
+    private boolean watchSetupRunning;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable watchPoll = this::pollWatchSetup;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,6 +59,7 @@ public final class WatchUnlockSettingsActivity extends Activity {
         reset.setText(R.string.unlock_reset);
         layout.addView(reset);
         reset.setOnClickListener(v -> verifyReset());
+        addWatchSection(layout, inset);
         var scroll = new ScrollView(this);
         scroll.addView(layout);
         setContentView(scroll);
@@ -61,6 +68,75 @@ public final class WatchUnlockSettingsActivity extends Activity {
     @Override public void onResume() {
         super.onResume();
         if (!busy) refresh();
+        refreshWatch(0);
+    }
+
+    private void addWatchSection(LinearLayout layout, int inset) {
+        var title = new TextView(this);
+        title.setText(R.string.watch_unlock_title);
+        title.setTextAppearance(android.R.style.TextAppearance_Material_Subhead);
+        title.setPadding(0, inset * 2, 0, inset / 2);
+        layout.addView(title);
+        var details = new TextView(this);
+        details.setText(R.string.watch_unlock_details);
+        layout.addView(details);
+        watchStatus = new TextView(this);
+        layout.addView(watchStatus);
+        watchEnabled = new Switch(this);
+        watchEnabled.setText(R.string.watch_unlock_switch);
+        layout.addView(watchEnabled);
+        watchEnabled.setOnCheckedChangeListener((button, value) -> {
+            if (rendering) return;
+            if (value) startWatchSetup();
+            else {
+                watchSetupRunning = false;
+                main.removeCallbacks(watchPoll);
+                refreshWatch(OperationalWatchService.phoneUnlocksWatch("disable", 0) ? R.string.watch_unlock_off : R.string.watch_unlock_connect);
+            }
+        });
+        watchWhenLocks = new Switch(this);
+        watchWhenLocks.setText(R.string.watch_unlock_when_locks);
+        layout.addView(watchWhenLocks);
+        watchWhenLocks.setOnCheckedChangeListener((button, value) -> {
+            if (!rendering) PhoneUnlocksWatchController.unlockWhenWatchLocks(this, value);
+        });
+        var hint = new TextView(this);
+        hint.setText(R.string.watch_unlock_when_locks_hint);
+        layout.addView(hint);
+    }
+
+    private void startWatchSetup() {
+        // The Watch asks for its own passcode; that is the real check before this phone gets a key.
+        if (!OperationalWatchService.phoneUnlocksWatch("setup", 0)) { refreshWatch(R.string.watch_unlock_connect); return; }
+        watchSetupRunning = true;
+        refreshWatch(R.string.watch_unlock_enter_passcode);
+        main.postDelayed(watchPoll, 1000);
+    }
+
+    private void pollWatchSetup() {
+        if (destroyed || !watchSetupRunning) return;
+        if (OperationalWatchService.phoneUnlocksWatchEnabled()) {
+            watchSetupRunning = false;
+            refreshWatch(R.string.watch_unlock_on);
+        } else if (!OperationalWatchService.phoneUnlocksWatchSetupPending()) {
+            watchSetupRunning = false;
+            refreshWatch(R.string.watch_unlock_setup_failed);
+        } else main.postDelayed(watchPoll, 1000);
+    }
+
+    /** message 0 picks the status from the current state. */
+    private void refreshWatch(int message) {
+        boolean ready = OperationalWatchService.phoneUnlocksWatchReady();
+        boolean on = OperationalWatchService.phoneUnlocksWatchEnabled();
+        rendering = true;
+        watchEnabled.setChecked(on || watchSetupRunning);
+        watchWhenLocks.setChecked(PhoneUnlocksWatchController.unlockWhenWatchLocks(this));
+        rendering = false;
+        watchEnabled.setEnabled(ready && !watchSetupRunning);
+        watchWhenLocks.setEnabled(on);
+        if (message == 0) message = watchSetupRunning ? R.string.watch_unlock_enter_passcode
+                : !ready ? R.string.watch_unlock_connect : on ? R.string.watch_unlock_on : R.string.watch_unlock_off;
+        watchStatus.setText(message);
     }
 
     private void refresh() {
@@ -166,6 +242,7 @@ public final class WatchUnlockSettingsActivity extends Activity {
 
     @Override protected void onDestroy() {
         destroyed = true;
+        main.removeCallbacks(watchPoll);
         if (cancellation != null) cancellation.cancel();
         OperationalWatchService.cancelBluetoothUnlockCheck();
         super.onDestroy();

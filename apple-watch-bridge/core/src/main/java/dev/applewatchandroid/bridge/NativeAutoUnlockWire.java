@@ -113,6 +113,7 @@ final class NativeAutoUnlockWire {
     /** Transport bounds only. The enrollment controller must bind the native session and peer. */
     static void requirePayload(int type, byte[] payload) {
         if ((type != NativeAutoUnlockEnvelope.PROTOBUF_TYPE && type != ATTESTED_SETUP_RESPONSE
+                && type != NativePhoneUnlocksWatch.CLASS_A_KEY_REQUEST
                 && type != NativePairedUnlockStatus.REQUEST && type != NativePairedUnlockStatus.RESPONSE) || payload == null
                 || payload.length == 0 || payload.length > NativeAutoUnlockEnvelope.MAX_PAYLOAD + 64)
             throw new IllegalArgumentException("Unsupported native Auto Unlock transport payload");

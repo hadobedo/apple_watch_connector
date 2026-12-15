@@ -15,4 +15,14 @@
     <string name="unlock_unsupported_android">Watch unlock requires Android 14 or newer.</string>
     <string name="unlock_reset">Reset Watch unlock enrollment</string>
     <string name="unlock_reset_done">Watch unlock enrollment cleared. You can enroll again without unpairing.</string>
+    <string name="watch_unlock_title">Unlock Apple Watch with this phone</string>
+    <string name="watch_unlock_details">When you unlock this phone, your Watch unlocks too, as long as you\'re wearing it and it\'s nearby. Turning this on asks for your Watch passcode on the Watch.</string>
+    <string name="watch_unlock_switch">Unlock Watch with this phone</string>
+    <string name="watch_unlock_when_locks">Also unlock the Watch when you put it on while using this phone</string>
+    <string name="watch_unlock_when_locks_hint">Off works like an iPhone: the Watch only unlocks when you unlock this phone.</string>
+    <string name="watch_unlock_connect">Connect your Watch to set this up.</string>
+    <string name="watch_unlock_enter_passcode">Enter your passcode on the Watch now.</string>
+    <string name="watch_unlock_on">On. Unlocking this phone should unlock your Watch while you wear it.</string>
+    <string name="watch_unlock_off">Off.</string>
+    <string name="watch_unlock_setup_failed">Setup didn\'t finish. Keep your Watch on and unlocked, then try again.</string>
 </resources>

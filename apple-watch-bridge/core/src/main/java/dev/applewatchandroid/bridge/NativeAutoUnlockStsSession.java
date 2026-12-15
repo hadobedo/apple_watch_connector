@@ -50,8 +50,21 @@ final class NativeAutoUnlockStsSession implements AutoCloseable {
 
     /** Consume exactly one responder packet, and permanently erase this attempt on any result. */
     Finish finish(byte[] response) {
+        return finish(response, null);
+    }
+
+    /**
+     * Escrow authentication as initiator: the final packet additionally carries the secret the
+     * responder escrowed during setup (counter 3), proving this side holds it.
+     */
+    Finish finishEscrow(byte[] response, byte[] escrowSecret) {
+        if (escrowSecret == null || escrowSecret.length != 32) { close(); throw invalid(); }
+        return finish(response, escrowSecret);
+    }
+
+    private Finish finish(byte[] response, byte[] escrowSecret) {
         byte[] key = null, signature = null, transcript = new byte[64];
-        byte[] secret = null, localSignature = new byte[64], encryptedSignature = null;
+        byte[] secret = null, localSignature = new byte[64], encryptedSignature = null, encryptedEscrow = null;
         try {
             if (role != Role.INITIATOR || state != 1 || response == null || response.length != 137
                     || response[0] != 0x30 || response[1] != (byte) 0x81 || response[2] != (byte) 0x86
@@ -68,14 +81,19 @@ final class NativeAutoUnlockStsSession implements AutoCloseable {
             System.arraycopy(response, 5, transcript, 32, 32);
             Ed25519.sign(signingSeed, 0, transcript, 0, transcript.length, localSignature, 0);
             encryptedSignature = crypt(key, 2, localSignature, 0, 64);
-            byte[] packet = new byte[68];
-            packet[0] = 0x30; packet[1] = 0x42; packet[2] = (byte) 0x81; packet[3] = 64;
+            byte[] packet = new byte[escrowSecret == null ? 68 : 102];
+            packet[0] = 0x30; packet[1] = (byte) (packet.length - 2); packet[2] = (byte) 0x81; packet[3] = 64;
             System.arraycopy(encryptedSignature, 0, packet, 4, 64);
+            if (escrowSecret != null) {
+                encryptedEscrow = crypt(key, 3, escrowSecret, 0, 32);
+                packet[68] = (byte) 0x82; packet[69] = 32;
+                System.arraycopy(encryptedEscrow, 0, packet, 70, 32);
+            }
             return new Finish(packet, secret);
         } catch (GeneralSecurityException | RuntimeException rejected) {
             throw invalid();
         } finally {
-            for (byte[] value : new byte[][]{key, signature, transcript, secret, localSignature, encryptedSignature}) {
+            for (byte[] value : new byte[][]{key, signature, transcript, secret, localSignature, encryptedSignature, encryptedEscrow}) {
                 if (value != null) Arrays.fill(value, (byte) 0);
             }
             close();

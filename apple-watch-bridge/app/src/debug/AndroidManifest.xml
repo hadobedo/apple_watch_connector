@@ -5,6 +5,7 @@
         <receiver android:name=".LocalFindMyPhoneProbe" android:exported="false" />
         <receiver android:name=".LocalClockFaceReadProbe" android:exported="false" />
         <receiver android:name=".LocalWatchRebootProbe" android:exported="false" />
+        <receiver android:name=".LocalPairedUnlockProbe" android:exported="false" />
         <receiver android:name=".LocalDiagnosticInventoryProbe" android:exported="false" />
         <receiver android:name=".LocalDiagnosticCollectionProbe" android:exported="false" />
     </application>

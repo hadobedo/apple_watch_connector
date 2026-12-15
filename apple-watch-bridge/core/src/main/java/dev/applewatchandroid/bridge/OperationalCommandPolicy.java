@@ -13,6 +13,11 @@ final class OperationalCommandPolicy {
         }
         if (line.equals(WatchUnlockSession.WAKE_COMMAND)) return true;
         if (line.equals(NativePairedUnlockStatus.COMMAND)) return true;
+        if (NativePairedUnlockAction.allows(line)) return true;
+        if (line.startsWith(NativePhoneUnlocksWatch.COMMAND)) {
+            try { java.util.Arrays.fill(NativePhoneUnlocksWatch.commandPayload(line), (byte) 0); return true; }
+            catch (RuntimeException invalid) { return false; }
+        }
         if (line.startsWith(NativeAutoUnlockWire.KEY_REPLY)) {
             byte[] payload=null;
             try { payload=NativeAutoUnlockWire.keyReply(line);return true; }

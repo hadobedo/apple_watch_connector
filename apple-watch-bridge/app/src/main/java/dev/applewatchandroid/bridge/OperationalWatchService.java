@@ -73,6 +73,7 @@ public final class OperationalWatchService extends Service implements Operationa
     private volatile BufferedWriter rootInput;
     private volatile java.util.UUID transportEpoch;
     private WatchUnlockKeyPreflight unlockKeyPreflight;
+    private PhoneUnlocksWatchController phoneUnlocksWatch;
     private BluetoothWatchUnlockAuthenticator bluetoothUnlock;
     private BridgeIdentityStore identityStore;
     private OperationalHealthController health;
@@ -405,6 +406,56 @@ public final class OperationalWatchService extends Service implements Operationa
             callback.accept(result);
         });
     }
+    private void phoneUnlocksWatchTransport(java.util.UUID liveEpoch) {
+        String pair = sessionPairing;
+        if (liveEpoch == null || pair == null) {
+            if (phoneUnlocksWatch != null) phoneUnlocksWatch.transport(null);
+            return;
+        }
+        java.util.UUID pairId = java.util.UUID.fromString(pair);
+        if (phoneUnlocksWatch == null || !pairId.equals(phoneUnlocksWatchPair)) {
+            if (phoneUnlocksWatch != null) phoneUnlocksWatch.transport(null);
+            phoneUnlocksWatch = new PhoneUnlocksWatchController(this, pairId);
+            phoneUnlocksWatchPair = pairId;
+        }
+        phoneUnlocksWatch.transport(liveEpoch);
+    }
+    private java.util.UUID phoneUnlocksWatchPair;
+
+    /** Unlock with iPhone controls: "setup" (passcodeType 0/2), "unlock", "disable". Main thread. */
+    static boolean phoneUnlocksWatch(String step, int passcodeType) {
+        var service = active;
+        if (service == null || service.phoneUnlocksWatch == null || !service.connected) return false;
+        var controller = service.phoneUnlocksWatch;
+        switch (step) {
+            case "setup" -> { return controller.startSetup(passcodeType); }
+            case "unlock" -> { controller.unlockNow(); return true; }
+            case "disable" -> { controller.disable(); return true; }
+            default -> { return false; }
+        }
+    }
+    /** IDS class-A seal ({ekd, sed}) for the watch's saved peer key, as the native service does. */
+    static byte[] sealUnlockClassA(byte[] plain) throws Exception {
+        var service = active;
+        if (service == null || service.health == null) throw new IllegalStateException("No live session");
+        byte[] peer = service.health.savedHealthPeerKey();
+        try { return service.identityStore.encryptHealthData(plain, peer); }
+        finally { wipe(peer); }
+    }
+    static boolean phoneUnlocksWatchEnabled() {
+        var service = active;
+        return service != null && service.phoneUnlocksWatch != null && service.phoneUnlocksWatch.enabled();
+    }
+    static boolean phoneUnlocksWatchSetupPending() {
+        var service = active;
+        return service != null && service.phoneUnlocksWatch != null && service.phoneUnlocksWatch.setupPending();
+    }
+    static boolean phoneUnlocksWatchReady() {
+        var service = active;
+        return service != null && service.phoneUnlocksWatch != null && service.connected
+                && service.phoneUnlocksWatch.live();
+    }
+
     static boolean requestUnlockWake(java.util.UUID epoch,long deadline) {
         var service=active;
         return service!=null && service.enqueueCommand(WatchUnlockSession.WAKE_COMMAND,java.util.UUID.randomUUID(),epoch,deadline);
@@ -779,6 +830,7 @@ public final class OperationalWatchService extends Service implements Operationa
                 main.postDelayed(readySync, ReconnectSyncGate.SETTLE_MS);
             }
             if (!ready && unlockKeyPreflight != null) unlockKeyPreflight.disconnected();
+            phoneUnlocksWatchTransport(ready ? stateEpoch : null);
             updateUnlockAuthenticator();
             if (clocks != null) clocks.transportState(ready && connected, rootClockTransport);
             maintainExtension(connected && !stopping);
@@ -1250,11 +1302,13 @@ public final class OperationalWatchService extends Service implements Operationa
                 try (copy) {
                     if (!connected || stopping || !epoch.equals(transportEpoch)) return;
                     if (unlockKeyPreflight != null) unlockKeyPreflight.receive(copy);
+                    if (phoneUnlocksWatch != null) phoneUnlocksWatch.receive(copy);
                     if (bluetoothUnlock != null) bluetoothUnlock.application(copy);
                 }
             });
         } catch (Exception invalid) {
-            log("WATCH UNLOCK rejected inbound envelope");
+            log("WATCH UNLOCK rejected inbound envelope; topic=" + event.topic + " type=" + event.protobufType
+                    + " bytes=" + event.payloadLength() + " error=" + invalid.getClass().getSimpleName());
         } finally { wipe(payload); wipe(plain); wipe(peer); }
     }
 

@@ -732,6 +732,24 @@ final class ModernIdsAppServiceBridge {
             return;
         }
         publishHealthRegistryObservation(event);
+        if (NativePairedUnlockAction.TOPIC.equals(event.topic)
+                || NativeAutoUnlockEnvelope.TOPIC.equals(event.topic)
+                || NativePairedUnlockStatus.TOPIC.equals(event.topic)
+                        && event.protobufType != NativePairedUnlockStatus.RESPONSE) {
+            // Debug visibility for Unlock with iPhone: message shape only, no keys, tokens or identifiers.
+            byte[] probe = event.payload();
+            try {
+                log("PAIRED UNLOCK RX: topic=" + event.topic + " type=" + event.protobufType
+                        + " response=" + event.response + " bytes=" + (probe == null ? 0 : probe.length)
+                        + (!NativePairedUnlockStatus.TOPIC.equals(event.topic)
+                                ? " fields=" + NativePairedUnlockAction.summary(probe) : "")
+                        + (NativeAutoUnlockEnvelope.TOPIC.equals(event.topic)
+                                ? " shape=" + NativePairedUnlockAction.shape(probe) : "")
+                        + (event.protobufType == NativePairedUnlockAction.REQUEST_COMPLETED
+                                ? " error=" + NativePairedUnlockAction.errorSummary(probe) : "")
+                        + "; key material logged=false.");
+            } finally { HalTransportSession.wipe(probe); }
+        }
         if (!event.response && PairedSyncCodec.isService(event.topic)
                 && event.protobufType == PairedSyncCodec.PROTOBUF_TYPE_USER_DEFAULT_BACKUP) {
             byte[] backup = event.payload();
