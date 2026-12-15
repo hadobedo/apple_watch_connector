@@ -9,14 +9,14 @@ import java.util.UUID;
 /**
  * Explicit local Unlock-with-iPhone controls. "state" reads the Watch passcode state; "prompt" only
  * shows the Watch's passcode prompt (setup is ignored); "setup" also accepts the Watch's setup;
- * "unlock" tries an unlock now; "disable" turns it off on the Watch and forgets the keys.
+ * "unlock" tries an unlock now; "lock" locks it again; "disable" turns it off on the Watch and forgets the keys.
  */
 public final class LocalPairedUnlockProbe extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         if (intent == null || !"dev.applewatchandroid.bridge.PAIRED_UNLOCK_PROBE".equals(intent.getAction())) return;
         String step = intent.getStringExtra("step");
         int passcodeType = intent.getIntExtra("passcodeType", 0);
-        if ("setup".equals(step) || "unlock".equals(step) || "disable".equals(step)) {
+        if ("setup".equals(step) || "unlock".equals(step) || "disable".equals(step) || "lock".equals(step)) {
             Log.i("PairedUnlockProbe", "step=" + step + " accepted=" + OperationalWatchService.phoneUnlocksWatch(step, passcodeType)
                     + " enabled=" + OperationalWatchService.phoneUnlocksWatchEnabled());
             return;

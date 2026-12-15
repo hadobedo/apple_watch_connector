@@ -56,6 +56,7 @@ final class PhoneUnlocksWatchController {
         epoch = liveEpoch;
         if (liveEpoch == null) {
             if (engine != null) { engine.close(); engine = null; }
+            UnlockedNotice.cancel(host.context());
             unregister();
             return;
         }
@@ -96,6 +97,13 @@ final class PhoneUnlocksWatchController {
 
     void unlockNow() { trigger("manual"); }
 
+    /** The notification's "Lock" button: lock the watch again right away. */
+    void lockNow() {
+        UnlockedNotice.cancel(host.context());
+        if (engine == null || epoch == null) { log("lock skipped: watch not connected"); return; }
+        apply(engine.relock());
+    }
+
     void receive(BridgeApplicationEventCodec.Event event) {
         if (engine == null || event.response) return;
         int type = event.protobufType;
@@ -109,6 +117,10 @@ final class PhoneUnlocksWatchController {
         try {
             var out = engine.receive(type, payload, SystemClock.elapsedRealtime());
             apply(out);
+            if (type == NativePhoneUnlocksWatch.SESSION_CONFIRMATION && "watch unlocked".equals(out.log()))
+                UnlockedNotice.show(host.context());
+            else if (type == NativePhoneUnlocksWatch.WATCH_LOCK_STATE && out.log().endsWith("unlocked=0"))
+                UnlockedNotice.cancel(host.context());
             // The watch locks when it goes back on a wrist. Optionally unlock it then if this phone is in use.
             if (type == NativePhoneUnlocksWatch.WATCH_LOCK_STATE && out.log().endsWith("unlocked=0")
                     && unlockWhenWatchLocks(host.context())) trigger("watch locked while phone in use");
@@ -179,6 +191,47 @@ final class PhoneUnlocksWatchController {
     }
 
     private void log(String line) { host.log("UNLOCK WATCH: " + line + "; key material logged=false."); }
+
+    /** "Watch unlocked with this phone" banner with a Lock button, like the iPhone's. */
+    private static final class UnlockedNotice {
+        private static final String CHANNEL = "watch_unlocked", TAG = "watch-unlocked";
+        private static final long SHOW_MS = 10_000;
+
+        static void show(Context context) {
+            var manager = context.getSystemService(android.app.NotificationManager.class);
+            if (manager == null) return;
+            var channel = new android.app.NotificationChannel(CHANNEL,
+                    context.getString(R.string.unlocked_notice_channel), android.app.NotificationManager.IMPORTANCE_HIGH);
+            channel.setSound(null, null);
+            channel.enableVibration(false);
+            channel.setShowBadge(false);
+            manager.createNotificationChannel(channel);
+            var lock = android.app.PendingIntent.getService(context, 111,
+                    new Intent(context, OperationalWatchService.class).setAction(OperationalWatchService.ACTION_LOCK_WATCH),
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            var view = new android.widget.RemoteViews(context.getPackageName(), R.layout.unlocked_notice);
+            view.setOnClickPendingIntent(R.id.unlocked_notice_lock, lock);
+            var notice = new android.app.Notification.Builder(context, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_watch_status)
+                    .setContentTitle(context.getString(R.string.unlocked_notice_title))
+                    .setColor(0xffff9f0a)
+                    .setCategory(android.app.Notification.CATEGORY_STATUS)
+                    .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                    .setAutoCancel(true)
+                    .setTimeoutAfter(SHOW_MS)
+                    // Text on the left, a red Lock pill on the right, like the iPhone banner.
+                    .setStyle(new android.app.Notification.DecoratedCustomViewStyle())
+                    .setCustomContentView(view)
+                    .setCustomHeadsUpContentView(view)
+                    .build();
+            try { manager.notify(TAG, 1, notice); } catch (SecurityException noPermission) { }
+        }
+
+        static void cancel(Context context) {
+            var manager = context.getSystemService(android.app.NotificationManager.class);
+            if (manager != null) manager.cancel(TAG, 1);
+        }
+    }
 
     /** Backup-excluded, pair-bound, Android Keystore sealed. */
     private static final class Store {

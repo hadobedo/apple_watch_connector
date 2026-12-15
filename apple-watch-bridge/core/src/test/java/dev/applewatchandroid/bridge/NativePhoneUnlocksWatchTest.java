@@ -273,6 +273,22 @@ public class NativePhoneUnlocksWatchTest {
         }
     }
 
+    @Test public void lockSendsTheRelockRequestAndKeepsTheKeys() {
+        try (var watch = new FakeWatch(); var phone = new NativePhoneUnlocksWatch(null, random)) {
+            assertEquals("lock ignored; not set up", phone.relock().log());
+            setUp(phone, watch);
+            assertEquals("watch unlocked", unlock(phone, watch, 1000));
+            var out = phone.relock();
+            assertArrayEquals(new byte[]{8, 1}, only(out, 111).payload());
+            assertNull(out.keys());
+            assertFalse(out.clearKeys());
+            assertTrue(phone.enabled());
+            assertTrue(OperationalCommandPolicy.isAllowed(NativePhoneUnlocksWatch.command(out.messages().get(0))));
+            assertEquals(NativePairedUnlockStatus.TOPIC, NativePhoneUnlocksWatch.topic(111));
+            assertEquals("watch unlocked", unlock(phone, watch, 2000));
+        }
+    }
+
     @Test public void commandsCarryOnlyPhoneSideMessages() {
         var message = new NativePhoneUnlocksWatch.Message(103, new byte[]{8, 1, 16, 5});
         String command = NativePhoneUnlocksWatch.command(message);

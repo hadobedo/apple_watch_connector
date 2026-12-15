@@ -2,4 +2,7 @@
 <resources>
     <string name="unlock_title">Unlock phone with Apple Watch</string>
     <string name="unlock_credential">Verify your phone PIN, pattern or password.</string>
+    <string name="unlocked_notice_title">Watch unlocked with this phone</string>
+    <string name="unlocked_notice_lock">Lock</string>
+    <string name="unlocked_notice_channel">Watch unlocked</string>
 </resources>

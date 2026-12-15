@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/unlocked_notice_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginEnd="12dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/unlocked_notice_title"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+
+    <TextView
+        android:id="@+id/unlocked_notice_lock"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:background="@drawable/unlocked_notice_lock_pill"
+        android:gravity="center"
+        android:minWidth="72dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:text="@string/unlocked_notice_lock"
+        android:textColor="#FFFFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+</LinearLayout>

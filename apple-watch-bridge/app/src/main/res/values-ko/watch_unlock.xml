@@ -3,4 +3,7 @@
     <!-- TODO: Review translation with a native speaker. -->
     <string name="unlock_title">Apple Watch로 휴대전화 잠금 해제</string>
     <string name="unlock_credential">휴대전화 PIN, 패턴 또는 비밀번호를 확인하세요.</string>
+    <string name="unlocked_notice_title">이 휴대전화로 Watch 잠금 해제됨</string>
+    <string name="unlocked_notice_lock">잠금</string>
+    <string name="unlocked_notice_channel">Watch 잠금 해제됨</string>
 </resources>

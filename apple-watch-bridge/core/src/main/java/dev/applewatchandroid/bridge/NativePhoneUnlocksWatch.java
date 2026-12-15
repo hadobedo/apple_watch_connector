@@ -21,7 +21,7 @@ final class NativePhoneUnlocksWatch implements AutoCloseable {
     static final String TOPIC = NativePairedUnlockStatus.TOPIC;
     static final int RESET = 1, DISABLE = 2;
     static final int SETUP_SESSION_CREATED = 101, SETUP_CREATE_RECORD = 102,
-            KEY_EXCHANGE_REQUEST = 103, AUTH_TOKEN = 104, CLASS_A_KEY_RESPONSE = 109;
+            KEY_EXCHANGE_REQUEST = 103, AUTH_TOKEN = 104, CLASS_A_KEY_RESPONSE = 109, RELOCK = 111;
     static final int WATCH_LOCK_STATE = 1001, SETUP_REQUEST = 1002, CREATE_ESCROW_SECRET = 1003,
             KEY_EXCHANGE_RESPONSE = 1004, SESSION_CONFIRMATION = 1005, CLASS_A_KEY_REQUEST = 1009;
     /** 1009/109 travel on the class-A service; IDS seals only their protobuf body ({ekd, sed}). */
@@ -67,7 +67,7 @@ final class NativePhoneUnlocksWatch implements AutoCloseable {
         // Class-A bodies must already be IDS-sealed ({ekd, sed}); never send them in the clear.
         if (type == CLASS_A_KEY_RESPONSE && payload != null) HealthDataEventCodec.requireEncryptedDictionary(payload);
         if (type != DISABLE && type != SETUP_SESSION_CREATED && type != SETUP_CREATE_RECORD
-                && type != KEY_EXCHANGE_REQUEST && type != AUTH_TOKEN && type != CLASS_A_KEY_RESPONSE || payload == null
+                && type != KEY_EXCHANGE_REQUEST && type != AUTH_TOKEN && type != CLASS_A_KEY_RESPONSE && type != RELOCK || payload == null
                 || payload.length == 0 || payload.length > MAX_PAYLOAD) throw invalid();
     }
 
@@ -238,6 +238,13 @@ final class NativePhoneUnlocksWatch implements AutoCloseable {
             clearUnlock();
             return Output.none("unlock could not start");
         }
+    }
+
+    /** Lock the watch again (the "Lock" button after an unlock). Keys are unchanged. */
+    Output relock() {
+        clearUnlock();
+        if (!enabled()) return Output.none("lock ignored; not set up");
+        return new Output(List.of(new Message(RELOCK, new byte[]{8, 1})), null, false, "lock sent");
     }
 
     /** Turn Unlock with iPhone off on the watch. The long-term keys stay, as they do on the watch. */

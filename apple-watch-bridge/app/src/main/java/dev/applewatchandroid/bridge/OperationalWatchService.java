@@ -36,6 +36,7 @@ public final class OperationalWatchService extends Service implements Operationa
     static final String ACTION_START = "dev.applewatchandroid.bridge.START_OPERATIONAL";
     static final String ACTION_STOP = "dev.applewatchandroid.bridge.STOP_OPERATIONAL";
     static final String ACTION_STOP_PHONE_PING = "dev.applewatchandroid.bridge.STOP_PHONE_PING";
+    static final String ACTION_LOCK_WATCH = "dev.applewatchandroid.bridge.LOCK_WATCH";
     private static final String CHANNEL = BridgeConnectionNotification.CHANNEL;
     private static final int NOTIFICATION = 1;
     private static final String COMPANION = "dev.applewatchandroid.companion.apple_watch_companion";
@@ -422,7 +423,7 @@ public final class OperationalWatchService extends Service implements Operationa
     }
     private java.util.UUID phoneUnlocksWatchPair;
 
-    /** Unlock with iPhone controls: "setup" (passcodeType 0/2), "unlock", "disable". Main thread. */
+    /** Unlock with iPhone controls: "setup" (passcodeType 0/2), "unlock", "lock", "disable". Main thread. */
     static boolean phoneUnlocksWatch(String step, int passcodeType) {
         var service = active;
         if (service == null || service.phoneUnlocksWatch == null || !service.connected) return false;
@@ -431,6 +432,7 @@ public final class OperationalWatchService extends Service implements Operationa
             case "setup" -> { return controller.startSetup(passcodeType); }
             case "unlock" -> { controller.unlockNow(); return true; }
             case "disable" -> { controller.disable(); return true; }
+            case "lock" -> { controller.lockNow(); return true; }
             default -> { return false; }
         }
     }
@@ -765,6 +767,12 @@ public final class OperationalWatchService extends Service implements Operationa
                     log("APPLICATION SERVICE DISCOVERY: command queue full.");
                 }
             } else log("APPLICATION SERVICE DISCOVERY: no ready operating session.");
+            if (!sessionRunning.get()) { stopSelf(startId); return START_NOT_STICKY; }
+            return START_STICKY;
+        }
+        if (intent != null && ACTION_LOCK_WATCH.equals(intent.getAction())) {
+            if (phoneUnlocksWatch != null && connected) phoneUnlocksWatch.lockNow();
+            else log("UNLOCK WATCH: lock skipped: watch not connected; key material logged=false.");
             if (!sessionRunning.get()) { stopSelf(startId); return START_NOT_STICKY; }
             return START_STICKY;
         }

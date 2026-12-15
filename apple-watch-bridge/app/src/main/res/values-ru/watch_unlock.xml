@@ -3,4 +3,7 @@
     <!-- TODO: Review translation with a native speaker. -->
     <string name="unlock_title">Разблокировка телефона с Apple Watch</string>
     <string name="unlock_credential">Подтвердите PIN-код, графический ключ или пароль телефона.</string>
+    <string name="unlocked_notice_title">Часы разблокированы этим телефоном</string>
+    <string name="unlocked_notice_lock">Заблокировать</string>
+    <string name="unlocked_notice_channel">Часы разблокированы</string>
 </resources>
