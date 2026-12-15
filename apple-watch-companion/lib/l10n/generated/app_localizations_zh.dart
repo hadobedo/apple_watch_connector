@@ -2271,8 +2271,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wifiCredentialsTitle => '手表 Wi-Fi';
 
   @override
-  String get wifiCredentialsHint =>
-      '输入 WPA2 或 WPA3 Wi-Fi 名称和密码。Bridge 会将其加密保存在 Android Keystore 中，并在配对设置和同步时发送给手表。';
+  String get wifiCredentialsHint => '输入 Wi-Fi 名称和密码（WPA2 或 WPA3）。手表会用它们连接网络。';
 
   @override
   String get wifiSsidPlaceholder => 'Wi-Fi 名称 (SSID)';
@@ -2304,7 +2303,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wifiClearedHint => '已从 Bridge 中删除保存的 Wi-Fi 凭据。';
 
   @override
-  String get wifiInvalidPasswordHint => '请输入网络名称（1–32 字节）和 ASCII 密码（8–63 位字符）。';
+  String get wifiInvalidPasswordHint => '网络名称需为 1–32 个字符，密码需为 8–63 个字符。';
 
   @override
   String get searchSettings => '搜索设置';
@@ -2382,14 +2381,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthSharingSettings => '健康数据共享';
 
   @override
-  String get healthSharingUnavailable => '无法完成请求。';
+  String get healthSharingUnavailable => '无法更改健康数据共享，请重试。';
 
   @override
   String get healthConnectTitle => '共享到健康平台';
 
   @override
   String get healthConnectDescription =>
-      '将获准的手表数据共享至健康平台。可在 Android 设置中管理访问权限或删除共享记录。';
+      '让其他 App 通过健康平台读取你的手表数据。可在 Android 设置中管理访问权限或删除共享的数据。';
 
   @override
   String get healthConnectPermissions => '管理权限';
@@ -2401,7 +2400,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthConnectSharing => '正在共享记录…';
 
   @override
-  String get healthConnectRetry => '需要重试共享';
+  String get healthConnectRetry => '共享未完成';
 
   @override
   String get healthConnectRetryAction => '重试共享';
@@ -2440,7 +2439,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneSmsSend => '从手表发送短信';
 
   @override
-  String get phoneCallReady => '已启用 Android 通话访问';
+  String get phoneCallReady => '通话已就绪';
 
   @override
   String get phoneCallAccess => '接听手机来电需在 Android 上启用 Bridge 手表通话服务。';
@@ -2452,7 +2451,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneCallNotificationAccess => '允许访问来电通知';
 
   @override
-  String get phoneGrantPermission => '授予 Android 访问权限';
+  String get phoneGrantPermission => '允许访问';
 
   @override
   String get phoneSyncNow => '立即同步';
@@ -2479,13 +2478,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneSyncConfirmed => '已同步';
 
   @override
-  String get phoneSyncTransferred => '手表已确认接收';
+  String get phoneSyncTransferred => '已发送到手表';
 
   @override
   String get phoneSyncRetry => '同步未完成，请重试。';
 
   @override
-  String get phoneSettingsUnavailable => '电话设置不可用，请重试。';
+  String get phoneSettingsUnavailable => '无法加载电话设置，请重试。';
 
   @override
   String get androidWatchUnlock => '用 Apple Watch 解锁手机';
@@ -2501,37 +2500,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockCheckWatch => '仅验证手表，不解锁手机';
 
   @override
-  String get unlockNeedsPrivilege => '需要具有特权的 Bridge 模块。';
+  String get unlockNeedsPrivilege => '需要 Bridge root 模块。';
 
   @override
-  String get unlockConnectWatch => '请在 Companion 中连接已配对的手表。';
+  String get unlockConnectWatch => '请先连接手表。';
 
   @override
-  String get unlockEnrollHint => '打开手表解锁并验证手机凭据以注册。';
+  String get unlockEnrollHint => '打开此项并输入手机 PIN 码即可设置。';
 
   @override
   String get unlockCredentialNeeded => '请验证手机 PIN 码、图案或密码。';
 
   @override
-  String get unlockEnrolled => '手表已注册。';
+  String get unlockEnrolled => '已开启';
 
   @override
-  String get unlockCheckFailed => '验证失败。请佩戴已解锁的手表，靠近手机后重试。';
+  String get unlockCheckFailed => '无法连接手表。请戴好手表、保持解锁并放在附近，然后重试。';
 
   @override
-  String get unlockEnabled => '已启用手表解锁。';
+  String get unlockEnabled => '已开启';
 
   @override
-  String get unlockVerified => '手表验证成功。手机锁定状态未改变。';
+  String get unlockVerified => '手表已响应。手机锁定状态未改变。';
 
   @override
-  String get unlockUnsupportedAndroid => '手表解锁需要 Android 14 或更高版本。';
+  String get unlockUnsupportedAndroid => '需要 Android 14 或更高版本。';
 
   @override
-  String get unlockReset => '重置手表解锁注册';
+  String get unlockReset => '重置手表解锁';
 
   @override
-  String get unlockResetDone => '已清除手表解锁注册。无需取消配对即可重新注册。';
+  String get unlockResetDone => '已重置手表解锁。无需重新配对即可重新设置。';
 
   @override
   String get unlockWatchWithPhoneDetails =>
@@ -2544,7 +2543,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockWatchWhenWorn => '使用此手机时戴上手表也自动解锁';
 
   @override
-  String get unlockWatchWhenWornHint => '关闭时与 iPhone 相同：只有解锁此手机时手表才会解锁。';
+  String get unlockWatchWhenWornHint => '关闭时，只有解锁此手机时手表才会解锁，和 iPhone 一样。';
 
   @override
   String get unlockWatchConnect => '请先连接手表再进行设置。';
@@ -2553,10 +2552,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockWatchEnterPasscode => '请现在在手表上输入密码。';
 
   @override
-  String get unlockWatchOn => '已开启。戴着手表时，解锁此手机应会解锁手表。';
+  String get unlockWatchOn => '已开启';
 
   @override
-  String get unlockWatchOff => '已关闭。';
+  String get unlockWatchOff => '已关闭';
 
   @override
   String get unlockWatchSetupFailed => '设置未完成。请戴好手表并保持解锁，然后重试。';
@@ -3737,7 +3736,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginRecoveryDeviceRequired => '需要受信任设备的密码';
 
   @override
-  String get applePluginRecoveryVerifiedShort => '恢复已验证。请检查手表注册。';
+  String get applePluginRecoveryVerifiedShort => '设备已验证。接下来请完成手表设置。';
 
   @override
   String get applePluginRecoveryNeedsVerification => '已保存的恢复需要验证';
@@ -3756,66 +3755,62 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get applePluginAuthDeveloperAuthenticated =>
-      '你的 Apple 账户同时用于 App 签名和“查找”设置。已保存的授权会在需要时刷新。Apple 仍可能要求你验证登录。';
+      '已登录。用于手表 App 和“查找”。Apple 可能会不时要求你再次验证。';
 
   @override
-  String get applePluginAuthStorageRefresh => '无法打开已保存的 Apple 账户。请重新准备登录以刷新。';
+  String get applePluginAuthStorageRefresh => '无法打开已保存的 Apple 账户。请重新登录。';
 
   @override
   String applePluginAuthRefused(String reason) {
-    return 'Apple 拒绝了身份验证（$reason）。';
+    return 'Apple 拒绝了登录（$reason）。';
   }
 
   @override
-  String get applePluginAuthConflict =>
-      '之前的登录使用了不同的 Apple 账户。请登录以选择一个共用账户。现有的手表配对会保留。';
+  String get applePluginAuthConflict => '你用两个不同的 Apple 账户登录过。请用你想使用的那个账户重新登录。';
 
   @override
-  String get applePluginAuthFreshRequired => 'Apple 需要重新授权。请在下方刷新共用登录。';
+  String get applePluginAuthFreshRequired => 'Apple 要求你重新登录。';
 
   @override
-  String get applePluginAuthDeviceReady =>
-      '此 Android 设备已准备就绪。请输入你的 Apple 账户和密码。';
+  String get applePluginAuthDeviceReady => '请输入 Apple 账户邮箱和密码。';
 
   @override
-  String get applePluginAuthDeveloperSignIn => '登录一次即可用于 App 签名、“查找”设置和手表服务。';
+  String get applePluginAuthDeveloperSignIn => '登录一次即可使用手表 App 和“查找”。';
 
   @override
   String get applePluginAuthTwoFactor =>
       '请输入受信任 Apple 设备上显示的六位验证码。你可以在下方请求验证码。';
 
   @override
-  String get applePluginAuthSavedOnAndroid => '你的 Apple 账户已安全保存在 Android 上。';
+  String get applePluginAuthSavedOnAndroid => '你的 Apple 账户已保存在此手机上。';
 
   @override
-  String get applePluginAuthStorageRemove =>
-      '无法打开已保存的 Apple 账户。请先移除已保存的登录，再重新登录。';
+  String get applePluginAuthStorageRemove => '无法打开已保存的 Apple 账户。请将其移除，然后重新登录。';
 
   @override
-  String get applePluginAuthLocalDeviceFailed =>
-      '无法准备本地 Apple 设备认证。你的手表配对未受影响。';
+  String get applePluginAuthLocalDeviceFailed => '无法让此手机准备好登录 Apple。请重试。';
 
   @override
-  String get applePluginAuthFailed => '登录未完成。请重新准备此 Android 设备后再重试。';
+  String get applePluginAuthFailed => '登录未完成，请重试。';
 
   @override
-  String get applePluginAuthProcessStopped => '身份验证进程已停止。手表连接独立运行。请重新准备后重试。';
+  String get applePluginAuthProcessStopped => '登录已停止，请重试。';
 
   @override
-  String get applePluginAuthExpired => '登录会话已过期。请重新准备此 Android 设备。';
+  String get applePluginAuthExpired => '登录超时，请重试。';
 
   @override
-  String get applePluginAuthServiceUnavailable => '身份验证服务不可用。请检查 Bridge 是否已更新。';
+  String get applePluginAuthServiceUnavailable => '无法连接登录服务。请确保 Bridge 是最新版本。';
 
   @override
-  String get applePluginAuthPrepare => '准备此 Android 设备以直接登录 Apple。';
+  String get applePluginAuthPrepare => '从此手机登录 Apple。';
 
   @override
-  String get applePluginOneAccount => '一个 Apple 账户';
+  String get applePluginOneAccount => 'Apple 账户';
 
   @override
   String get applePluginOneAccountFooter =>
-      '安全保存在此手机上，用于 App 签名、“查找”设置和手表服务。Apple 可能会再次要求验证。手表配对会保留。';
+      '保存在此手机上，用于手表 App 和“查找”。Apple 可能会不时要求你再次验证。';
 
   @override
   String get applePluginAccountSaved => '已保存 Apple 账户';
@@ -3834,7 +3829,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get applePluginSignInFooter =>
-      '凭据会直接发送给 Apple。受信任设备上的提示可能会将其显示为 Mac 登录。';
+      '你的密码会直接发送给 Apple。你的其他 Apple 设备可能会将此显示为 Mac 登录。';
 
   @override
   String get applePluginVerifyAccount => '验证你的账户';
@@ -3885,45 +3880,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginCheckingAccount => '正在检查 Apple 账户…';
 
   @override
-  String get applePluginAppsConflict => '已保存的账户不一致。请登录一次以选择共用的 Apple 账户。';
+  String get applePluginAppsConflict => '你用过两个不同的 Apple 账户。请用你想要的那个重新登录。';
 
   @override
-  String get applePluginAppsFreshSignIn => 'Apple 需要重新登录。请在下方刷新你的 Apple 账户。';
+  String get applePluginAppsFreshSignIn => 'Apple 要求你重新登录。';
 
   @override
   String get applePluginCertificateLimit => '已达到 Apple 证书数量上限。请先检查签名证书再重试。';
 
   @override
-  String get applePluginStepFailed => '无法完成此步骤，请重试。';
+  String get applePluginStepFailed => '操作失败，请重试。';
 
   @override
   String applePluginStepFailedCode(String code) {
-    return '无法完成此步骤（Apple $code），请重试。';
+    return '操作失败（Apple $code），请重试。';
   }
 
   @override
-  String get applePluginAppsSignInOnce => '登录一次即可用于手表 App 和“查找”设置。';
+  String get applePluginAppsSignInOnce => '登录一次即可使用手表 App 和“查找”。';
 
   @override
-  String get applePluginAppsAccountReady => '使用一个已保存的 Apple 账户。签名授权会在需要时刷新。';
+  String get applePluginAppsAccountReady => '已登录。';
 
   @override
-  String get applePluginAppsBridgeUnavailable => 'Bridge 不可用。请检查连接后重试。';
+  String get applePluginAppsBridgeUnavailable => '无法连接 Bridge。请确保它正在运行，然后重试。';
 
   @override
   String get applePluginAppsReview => '请检查 App 和开发团队，然后签名并安装。';
 
   @override
-  String get applePluginAppsPickerFailed => '无法打开 IPA 选择器。请更新 Bridge 后重试。';
+  String get applePluginAppsPickerFailed => '无法打开文件选择器。请更新 Bridge 后重试。';
 
   @override
   String get applePluginAppsConnectWatch => '安装前请连接手表。';
 
   @override
-  String get applePluginAppsInstallUnconfirmed => '无法确认安装请求。请先查看进度再重试。';
+  String get applePluginAppsInstallUnconfirmed => '不确定安装是否已开始。请先查看进度再重试。';
 
   @override
-  String get applePluginAppsCancelUnconfirmed => '无法确认取消。请检查连接。';
+  String get applePluginAppsCancelUnconfirmed => '不确定安装是否已取消。请检查连接。';
 
   @override
   String get applePluginInstallSending => '正在将 App 发送到手表…';
@@ -3937,10 +3932,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get applePluginInstallVerifying => '正在检查手表上已安装的版本…';
+  String get applePluginInstallVerifying => '正在检查手表上的 App…';
 
   @override
-  String get applePluginInstallDone => '已安装到手表并完成验证。';
+  String get applePluginInstallDone => '已安装到手表。';
 
   @override
   String get applePluginInstallCancelled => '安装已取消。';
@@ -3949,7 +3944,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginInstallTrust => '请解锁手表并接受其“信任”请求。';
 
   @override
-  String get applePluginInstallConnecting => '正在连接手表的开发者安装程序…';
+  String get applePluginInstallConnecting => '正在连接手表…';
 
   @override
   String get applePluginInstallPreparing => '正在准备并签名 App…';
@@ -3968,7 +3963,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginInstallBluetoothSlow => '蓝牙传输可能需要几分钟。';
 
   @override
-  String get applePluginSharedWithFindMy => '与“查找”和手表设置共用';
+  String get applePluginSharedWithFindMy => '也用于“查找”';
 
   @override
   String get applePluginRefreshAuthorization => '刷新授权';
@@ -3984,10 +3979,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get applePluginInstallAppFooter =>
-      '请选择独立运行的 watchOS 10 IPA。请将手表放在附近并保持解锁，同时启用开发者模式。个人团队的 App 在描述文件过期后需要重新签名。';
+      '请选择独立的 watchOS 10 IPA。请将手表放在附近并保持解锁，同时打开开发者模式。已签名的 App 会过期，之后需要重新安装。';
 
   @override
-  String get applePluginImportPrivateCopy => '导入一份私有副本用于签名';
+  String get applePluginImportPrivateCopy => '选择要签名并安装的 App';
 
   @override
   String get applePluginChooseTeam => '选择团队';
@@ -3999,57 +3994,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get applePluginCertificatesFooter =>
-      '证书会影响使用同一签名身份的其他 App。请仅吊销不再需要的证书。';
+      '吊销证书后，用同一证书签名的其他 App 将无法打开。请只吊销不需要的证书。';
 
   @override
   String get applePluginEnterTrustedCode => '请输入受信任 Apple 设备上的六位验证码。';
 
   @override
   String get applePluginRecoveryChooseDevice =>
-      '请选择你认识的设备。输入保存此恢复记录时该设备使用的锁屏密码或登录密码。';
+      '请选择你的一台设备，然后输入保存此恢复时该设备使用的锁屏密码或登录密码。';
 
   @override
-  String get applePluginRecoveryVerified =>
-      '受信任设备恢复已验证，并已加密保存在此 Android 设备上，最长保留 24 小时。手表注册仍未完成，“查找物品”尚未启用。';
+  String get applePluginRecoveryVerified => '设备已验证。接下来请在 24 小时内在手表上完成“查找物品”设置。';
 
   @override
-  String get applePluginRecoveryReplyPending =>
-      '恢复资料已加密保存，但验证尚未完成。请重新检查已保存的恢复，无需再次提交验证码。';
+  String get applePluginRecoveryReplyPending => '操作未完成。请点按“重新检查”，不要再次输入验证码。';
 
   @override
-  String get applePluginRecoveryAuthExpired => 'Apple 授权已过期。请先重新授权，再选择设备。';
+  String get applePluginRecoveryAuthExpired => '登录超时。请先重新输入密码，再选择设备。';
 
   @override
-  String get applePluginRecoveryNoDevice => '没有恢复设备能与已验证的钥匙串对等设备匹配。未提交任何设备密码。';
+  String get applePluginRecoveryNoDevice => '你的设备都无法用于恢复。';
 
   @override
-  String get applePluginRecoveryAccountRequired =>
-      '请先在 Android 上保存你的 Apple 账户。';
+  String get applePluginRecoveryAccountRequired => '请先登录你的 Apple 账户。';
 
   @override
-  String get applePluginRecoveryClosed => '恢复已取消。已保存的 Android 登录和手表配对会保留。';
+  String get applePluginRecoveryClosed => '恢复已取消。';
 
   @override
-  String get applePluginRecoveryFailed => '恢复未完成。未进行自动重试。';
+  String get applePluginRecoveryFailed => '恢复未完成。';
 
   @override
-  String get applePluginRecoveryUnavailable => '恢复不可用。请先重新检查已保存的恢复，再进行尝试。';
+  String get applePluginRecoveryUnavailable => '目前无法恢复。请先点按“重新检查”再重试。';
 
   @override
   String get applePluginRecoveryIntro =>
-      '使用 Apple 账户密码授权以列出受信任的恢复设备。下一步将使用所选设备的锁屏密码或登录密码。';
+      '输入 Apple 账户密码以查看你的设备。接下来你需要输入其中一台设备的锁屏密码。';
 
   @override
-  String get applePluginRecoveryTitle => '恢复加密物品访问权限';
+  String get applePluginRecoveryTitle => '恢复“查找物品”访问权限';
 
   @override
   String get applePluginTrustedDevice => '受信任设备';
 
   @override
-  String get applePluginDeviceCodePlaceholder => '所选设备的密码或登录密码';
+  String get applePluginDeviceCodePlaceholder => '该设备的锁屏密码或登录密码';
 
   @override
-  String get applePluginRecheckRecovery => '重新检查已保存的恢复';
+  String get applePluginRecheckRecovery => '重新检查';
 
   @override
   String get applePluginCancelRemoveRecovery => '取消并移除恢复';
@@ -4058,27 +4050,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get applePluginEnrollChecking => '正在检查手表设置…';
 
   @override
-  String get applePluginEnrollAuthorize =>
-      '请授权你的 Apple 账户，以使用已保存的恢复完成加密的“查找物品”设置。';
+  String get applePluginEnrollAuthorize => '输入 Apple 账户密码以完成“查找物品”设置。';
 
   @override
-  String get applePluginEnrollWaiting => '正在等待手表加入你的加密账户…';
+  String get applePluginEnrollWaiting => '正在等待手表加入你的账户…';
 
   @override
-  String get applePluginEnrollRegistered =>
-      '手表已注册到你的加密账户。请在手表上打开“查找物品”查看你的物品；加密同步可能需要一些时间。';
+  String get applePluginEnrollRegistered => '已完成。请在手表上打开“查找物品”。物品可能需要一点时间才会显示。';
 
   @override
-  String get applePluginEnrollRecoveryRequired => '已保存的恢复已过期或不可用。请先返回“查找物品”恢复。';
+  String get applePluginEnrollRecoveryRequired => '恢复已过期。请先返回重新完成恢复。';
 
   @override
-  String get applePluginEnrollAuthExpired => '临时授权已过期。请先在手表上检查“查找物品”，再授权新的尝试。';
+  String get applePluginEnrollAuthExpired => '登录超时。请先在手表上检查“查找物品”，再重试。';
 
   @override
-  String get applePluginEnrollReconnect => '授权设置前请重新连接手表。';
+  String get applePluginEnrollReconnect => '请先重新连接手表。';
 
   @override
-  String get applePluginEnrollFailed => '设置未完成。配对和已保存的登录会保留。';
+  String get applePluginEnrollFailed => '设置未完成，请重试。';
 
   @override
   String applePluginEnrollReference(String reference) {

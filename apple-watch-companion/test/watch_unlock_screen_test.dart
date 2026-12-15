@@ -101,7 +101,12 @@ void main() {
     provider.state['unlockWatchSetupPending'] = false;
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text(strings.unlockWatchOn), findsOneWidget);
+    expect(find.text(strings.unlockWatchEnterPasscode), findsNothing);
+    expect(
+      tester.widget<CupertinoSwitch>(_switchFor(strings.unlockWatchWithPhone)).value,
+      isTrue,
+    );
+    expect(find.text(strings.unlockWatchOn), findsWidgets);
   });
 
   testWidgets('Watch setup that times out says so', (tester) async {

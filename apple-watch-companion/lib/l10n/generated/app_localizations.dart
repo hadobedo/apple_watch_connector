@@ -4370,7 +4370,7 @@ abstract class AppLocalizations {
   /// Explanation shown in the Wi-Fi credentials dialog.
   ///
   /// In en, this message translates to:
-  /// **'Enter your WPA2 or WPA3 Wi-Fi name and password. Bridge stores them encrypted in Android Keystore and sends them to your watch during setup and sync.'**
+  /// **'Enter your Wi-Fi name and password (WPA2 or WPA3). Your Watch uses them to join the network.'**
   String get wifiCredentialsHint;
 
   /// Placeholder for Wi-Fi SSID input field.
@@ -4430,7 +4430,7 @@ abstract class AppLocalizations {
   /// Validation message shown when Wi-Fi SSID or password fails WPA2 rules.
   ///
   /// In en, this message translates to:
-  /// **'Enter a network name (1–32 bytes) and an ASCII password (8–63 characters).'**
+  /// **'The network name needs 1–32 characters and the password 8–63 characters.'**
   String get wifiInvalidPasswordHint;
 
   /// Placeholder text in the My Watch inline settings search bar.
@@ -4586,7 +4586,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthSharingUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The request could not be completed.'**
+  /// **'Couldn\'t change Health sharing. Try again.'**
   String get healthSharingUnavailable;
 
   /// No description provided for @healthConnectTitle.
@@ -4598,7 +4598,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectDescription.
   ///
   /// In en, this message translates to:
-  /// **'Share permitted Watch data with Health Connect. Use Android Settings to manage access or delete shared records.'**
+  /// **'Lets other apps read your Watch data through Health Connect. Manage access or delete shared data in Android settings.'**
   String get healthConnectDescription;
 
   /// No description provided for @healthConnectPermissions.
@@ -4622,7 +4622,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectRetry.
   ///
   /// In en, this message translates to:
-  /// **'Sharing needs a retry'**
+  /// **'Sharing didn\'t finish'**
   String get healthConnectRetry;
 
   /// No description provided for @healthConnectRetryAction.
@@ -4700,7 +4700,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneCallReady.
   ///
   /// In en, this message translates to:
-  /// **'Android call access is enabled'**
+  /// **'Calls are ready'**
   String get phoneCallReady;
 
   /// No description provided for @phoneCallAccess.
@@ -4724,7 +4724,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneGrantPermission.
   ///
   /// In en, this message translates to:
-  /// **'Grant Android access'**
+  /// **'Allow access'**
   String get phoneGrantPermission;
 
   /// No description provided for @phoneSyncNow.
@@ -4778,19 +4778,19 @@ abstract class AppLocalizations {
   /// No description provided for @phoneSyncTransferred.
   ///
   /// In en, this message translates to:
-  /// **'Delivery acknowledged by Watch'**
+  /// **'Sent to Watch'**
   String get phoneSyncTransferred;
 
   /// No description provided for @phoneSyncRetry.
   ///
   /// In en, this message translates to:
-  /// **'Sync incomplete. Try again.'**
+  /// **'Sync didn\'t finish. Try again.'**
   String get phoneSyncRetry;
 
   /// No description provided for @phoneSettingsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Phone settings unavailable. Try again.'**
+  /// **'Couldn\'t load phone settings. Try again.'**
   String get phoneSettingsUnavailable;
 
   /// No description provided for @androidWatchUnlock.
@@ -4820,19 +4820,19 @@ abstract class AppLocalizations {
   /// No description provided for @unlockNeedsPrivilege.
   ///
   /// In en, this message translates to:
-  /// **'Watch unlock requires the privileged Bridge module.'**
+  /// **'Needs the Bridge root module.'**
   String get unlockNeedsPrivilege;
 
   /// No description provided for @unlockConnectWatch.
   ///
   /// In en, this message translates to:
-  /// **'Connect your paired Watch in Companion.'**
+  /// **'Connect your Watch first.'**
   String get unlockConnectWatch;
 
   /// No description provided for @unlockEnrollHint.
   ///
   /// In en, this message translates to:
-  /// **'To enroll, turn on Watch unlock and verify your phone credential.'**
+  /// **'Turn this on and enter your phone PIN to set it up.'**
   String get unlockEnrollHint;
 
   /// No description provided for @unlockCredentialNeeded.
@@ -4844,43 +4844,43 @@ abstract class AppLocalizations {
   /// No description provided for @unlockEnrolled.
   ///
   /// In en, this message translates to:
-  /// **'Watch enrollment is ready.'**
+  /// **'On'**
   String get unlockEnrolled;
 
   /// No description provided for @unlockCheckFailed.
   ///
   /// In en, this message translates to:
-  /// **'Watch check failed. Keep your Watch worn, unlocked and nearby, then retry.'**
+  /// **'Couldn\'t reach your Watch. Keep it on, unlocked and nearby, then try again.'**
   String get unlockCheckFailed;
 
   /// No description provided for @unlockEnabled.
   ///
   /// In en, this message translates to:
-  /// **'Watch unlock is enabled.'**
+  /// **'On'**
   String get unlockEnabled;
 
   /// No description provided for @unlockVerified.
   ///
   /// In en, this message translates to:
-  /// **'Watch verified. The phone stayed in its current lock state.'**
+  /// **'Your Watch answered. The phone stayed locked as it was.'**
   String get unlockVerified;
 
   /// No description provided for @unlockUnsupportedAndroid.
   ///
   /// In en, this message translates to:
-  /// **'Watch unlock requires Android 14 or newer.'**
+  /// **'Needs Android 14 or newer.'**
   String get unlockUnsupportedAndroid;
 
   /// No description provided for @unlockReset.
   ///
   /// In en, this message translates to:
-  /// **'Reset Watch unlock enrollment'**
+  /// **'Reset Watch unlock'**
   String get unlockReset;
 
   /// No description provided for @unlockResetDone.
   ///
   /// In en, this message translates to:
-  /// **'Watch unlock enrollment cleared. You can enroll again without unpairing.'**
+  /// **'Watch unlock reset. You can set it up again without re-pairing.'**
   String get unlockResetDone;
 
   /// No description provided for @unlockWatchWithPhoneDetails.
@@ -4904,7 +4904,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockWatchWhenWornHint.
   ///
   /// In en, this message translates to:
-  /// **'Off works like an iPhone: the Watch only unlocks when you unlock this phone.'**
+  /// **'When off, the Watch only unlocks when you unlock this phone, like on an iPhone.'**
   String get unlockWatchWhenWornHint;
 
   /// No description provided for @unlockWatchConnect.
@@ -4922,13 +4922,13 @@ abstract class AppLocalizations {
   /// No description provided for @unlockWatchOn.
   ///
   /// In en, this message translates to:
-  /// **'On. Unlocking this phone should unlock your Watch while you wear it.'**
+  /// **'On'**
   String get unlockWatchOn;
 
   /// No description provided for @unlockWatchOff.
   ///
   /// In en, this message translates to:
-  /// **'Off.'**
+  /// **'Off'**
   String get unlockWatchOff;
 
   /// No description provided for @unlockWatchSetupFailed.
@@ -7184,7 +7184,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginRecoveryVerifiedShort.
   ///
   /// In en, this message translates to:
-  /// **'Recovery verified. Check Watch enrollment.'**
+  /// **'Device checked. Next, finish Watch setup.'**
   String get applePluginRecoveryVerifiedShort;
 
   /// No description provided for @applePluginRecoveryNeedsVerification.
@@ -7220,43 +7220,43 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginAuthDeveloperAuthenticated.
   ///
   /// In en, this message translates to:
-  /// **'Your Apple Account is shared by app signing and Find My setup. Saved authorization refreshes when needed. Apple may still ask you to verify your sign-in.'**
+  /// **'Signed in. Used for Watch apps and Find My. Apple may ask you to verify again now and then.'**
   String get applePluginAuthDeveloperAuthenticated;
 
   /// No description provided for @applePluginAuthStorageRefresh.
   ///
   /// In en, this message translates to:
-  /// **'The saved Apple Account could not be opened. Prepare sign-in again to refresh it.'**
+  /// **'Couldn\'t open your saved Apple Account. Sign in again.'**
   String get applePluginAuthStorageRefresh;
 
   /// No description provided for @applePluginAuthRefused.
   ///
   /// In en, this message translates to:
-  /// **'Apple refused authentication ({reason}).'**
+  /// **'Apple refused the sign-in ({reason}).'**
   String applePluginAuthRefused(String reason);
 
   /// No description provided for @applePluginAuthConflict.
   ///
   /// In en, this message translates to:
-  /// **'Previous sign-ins use different Apple Accounts. Sign in to choose one shared account. Existing Watch pairing stays saved.'**
+  /// **'You\'ve signed in with two different Apple Accounts. Sign in again with the one you want to use.'**
   String get applePluginAuthConflict;
 
   /// No description provided for @applePluginAuthFreshRequired.
   ///
   /// In en, this message translates to:
-  /// **'Apple needs fresh authorization. Refresh your shared sign-in below.'**
+  /// **'Apple wants you to sign in again.'**
   String get applePluginAuthFreshRequired;
 
   /// No description provided for @applePluginAuthDeviceReady.
   ///
   /// In en, this message translates to:
-  /// **'This Android is ready. Enter your Apple Account and password.'**
+  /// **'Enter your Apple Account email and password.'**
   String get applePluginAuthDeviceReady;
 
   /// No description provided for @applePluginAuthDeveloperSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign in once for app signing, Find My setup and Watch services.'**
+  /// **'Sign in once to use Watch apps and Find My.'**
   String get applePluginAuthDeveloperSignIn;
 
   /// No description provided for @applePluginAuthTwoFactor.
@@ -7268,61 +7268,61 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginAuthSavedOnAndroid.
   ///
   /// In en, this message translates to:
-  /// **'Your Apple Account is saved securely on Android.'**
+  /// **'Your Apple Account is saved on this phone.'**
   String get applePluginAuthSavedOnAndroid;
 
   /// No description provided for @applePluginAuthStorageRemove.
   ///
   /// In en, this message translates to:
-  /// **'The saved Apple Account could not be opened. Remove the saved sign-in before signing in again.'**
+  /// **'Couldn\'t open your saved Apple Account. Remove it, then sign in again.'**
   String get applePluginAuthStorageRemove;
 
   /// No description provided for @applePluginAuthLocalDeviceFailed.
   ///
   /// In en, this message translates to:
-  /// **'Local Apple device authentication could not be prepared. Your Watch pairing is unchanged.'**
+  /// **'Couldn\'t get this phone ready to sign in to Apple. Try again.'**
   String get applePluginAuthLocalDeviceFailed;
 
   /// No description provided for @applePluginAuthFailed.
   ///
   /// In en, this message translates to:
-  /// **'Sign-in did not complete. Prepare this Android again before retrying.'**
+  /// **'Sign-in didn\'t finish. Try again.'**
   String get applePluginAuthFailed;
 
   /// No description provided for @applePluginAuthProcessStopped.
   ///
   /// In en, this message translates to:
-  /// **'The authentication process stopped. Your Watch connection runs separately. Prepare again to retry.'**
+  /// **'Sign-in stopped. Try again.'**
   String get applePluginAuthProcessStopped;
 
   /// No description provided for @applePluginAuthExpired.
   ///
   /// In en, this message translates to:
-  /// **'Sign-in session expired. Prepare this Android again.'**
+  /// **'Sign-in timed out. Try again.'**
   String get applePluginAuthExpired;
 
   /// No description provided for @applePluginAuthServiceUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Authentication service unavailable. Check that Bridge is updated.'**
+  /// **'Couldn\'t reach sign-in. Make sure Bridge is up to date.'**
   String get applePluginAuthServiceUnavailable;
 
   /// No description provided for @applePluginAuthPrepare.
   ///
   /// In en, this message translates to:
-  /// **'Prepare this Android to sign in directly with Apple.'**
+  /// **'Sign in to Apple from this phone.'**
   String get applePluginAuthPrepare;
 
   /// No description provided for @applePluginOneAccount.
   ///
   /// In en, this message translates to:
-  /// **'One Apple Account'**
+  /// **'Apple Account'**
   String get applePluginOneAccount;
 
   /// No description provided for @applePluginOneAccountFooter.
   ///
   /// In en, this message translates to:
-  /// **'Saved securely on this phone for app signing, Find My setup and Watch services. Apple may require verification again. Your Watch pairing is retained.'**
+  /// **'Saved on this phone and used for Watch apps and Find My. Apple may ask you to verify again now and then.'**
   String get applePluginOneAccountFooter;
 
   /// No description provided for @applePluginAccountSaved.
@@ -7358,7 +7358,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginSignInFooter.
   ///
   /// In en, this message translates to:
-  /// **'Credentials go directly to Apple. The trusted-device prompt may describe this as a Mac sign-in.'**
+  /// **'Your password goes straight to Apple. Your other Apple devices may show this as a Mac signing in.'**
   String get applePluginSignInFooter;
 
   /// No description provided for @applePluginVerifyAccount.
@@ -7460,13 +7460,13 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginAppsConflict.
   ///
   /// In en, this message translates to:
-  /// **'Saved accounts differ. Sign in once to choose the shared Apple Account.'**
+  /// **'You\'ve used two different Apple Accounts. Sign in again with the one you want.'**
   String get applePluginAppsConflict;
 
   /// No description provided for @applePluginAppsFreshSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Apple needs a fresh sign-in. Refresh your Apple Account below.'**
+  /// **'Apple wants you to sign in again.'**
   String get applePluginAppsFreshSignIn;
 
   /// No description provided for @applePluginCertificateLimit.
@@ -7478,31 +7478,31 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginStepFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not complete this step. Try again.'**
+  /// **'That didn\'t work. Try again.'**
   String get applePluginStepFailed;
 
   /// No description provided for @applePluginStepFailedCode.
   ///
   /// In en, this message translates to:
-  /// **'Could not complete this step (Apple {code}). Try again.'**
+  /// **'That didn\'t work (Apple {code}). Try again.'**
   String applePluginStepFailedCode(String code);
 
   /// No description provided for @applePluginAppsSignInOnce.
   ///
   /// In en, this message translates to:
-  /// **'Sign in once for Watch apps and Find My setup.'**
+  /// **'Sign in once to use Watch apps and Find My.'**
   String get applePluginAppsSignInOnce;
 
   /// No description provided for @applePluginAppsAccountReady.
   ///
   /// In en, this message translates to:
-  /// **'One saved Apple Account. Signing authorization refreshes when needed.'**
+  /// **'Signed in.'**
   String get applePluginAppsAccountReady;
 
   /// No description provided for @applePluginAppsBridgeUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Bridge unavailable. Check the connection and retry.'**
+  /// **'Can\'t reach Bridge. Make sure it\'s running, then try again.'**
   String get applePluginAppsBridgeUnavailable;
 
   /// No description provided for @applePluginAppsReview.
@@ -7514,7 +7514,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginAppsPickerFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not open the IPA picker. Update Bridge and retry.'**
+  /// **'Couldn\'t open the file picker. Update Bridge and try again.'**
   String get applePluginAppsPickerFailed;
 
   /// No description provided for @applePluginAppsConnectWatch.
@@ -7526,13 +7526,13 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginAppsInstallUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Install request could not be confirmed. Check progress before retrying.'**
+  /// **'Not sure the install started. Check its progress before trying again.'**
   String get applePluginAppsInstallUnconfirmed;
 
   /// No description provided for @applePluginAppsCancelUnconfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Cancellation could not be confirmed. Check the connection.'**
+  /// **'Not sure the install was canceled. Check the connection.'**
   String get applePluginAppsCancelUnconfirmed;
 
   /// No description provided for @applePluginInstallSending.
@@ -7556,13 +7556,13 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginInstallVerifying.
   ///
   /// In en, this message translates to:
-  /// **'Checking installed version on Watch…'**
+  /// **'Checking the app on Watch…'**
   String get applePluginInstallVerifying;
 
   /// No description provided for @applePluginInstallDone.
   ///
   /// In en, this message translates to:
-  /// **'Installed and verified on Watch.'**
+  /// **'Installed on Watch.'**
   String get applePluginInstallDone;
 
   /// No description provided for @applePluginInstallCancelled.
@@ -7580,7 +7580,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginInstallConnecting.
   ///
   /// In en, this message translates to:
-  /// **'Connecting to Watch’s developer installer…'**
+  /// **'Connecting to Watch…'**
   String get applePluginInstallConnecting;
 
   /// No description provided for @applePluginInstallPreparing.
@@ -7610,7 +7610,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginSharedWithFindMy.
   ///
   /// In en, this message translates to:
-  /// **'Shared with Find My and Watch setup'**
+  /// **'Also used for Find My'**
   String get applePluginSharedWithFindMy;
 
   /// No description provided for @applePluginRefreshAuthorization.
@@ -7640,13 +7640,13 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginInstallAppFooter.
   ///
   /// In en, this message translates to:
-  /// **'Choose a standalone watchOS 10 IPA. Keep Watch nearby and unlocked, with Developer Mode enabled. Personal-team apps need signing again when their provisioning expires.'**
+  /// **'Choose a standalone watchOS 10 IPA. Keep your Watch nearby and unlocked, with Developer Mode on. Signed apps expire, so you\'ll need to install them again later.'**
   String get applePluginInstallAppFooter;
 
   /// No description provided for @applePluginImportPrivateCopy.
   ///
   /// In en, this message translates to:
-  /// **'Import a private copy for signing'**
+  /// **'Choose an app to sign and install'**
   String get applePluginImportPrivateCopy;
 
   /// No description provided for @applePluginChooseTeam.
@@ -7664,7 +7664,7 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginCertificatesFooter.
   ///
   /// In en, this message translates to:
-  /// **'Certificates affect other apps using the same signing identity. Revoke only certificates you no longer need.'**
+  /// **'Other apps signed with the same certificate stop opening if you revoke it. Only revoke ones you don\'t need.'**
   String get applePluginCertificatesFooter;
 
   /// No description provided for @applePluginEnterTrustedCode.
@@ -7676,67 +7676,67 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginRecoveryChooseDevice.
   ///
   /// In en, this message translates to:
-  /// **'Choose a device you recognize. Enter the screen-lock code or login password that device used when this recovery record was saved.'**
+  /// **'Choose one of your devices, then enter the passcode or login password it used when this recovery was saved.'**
   String get applePluginRecoveryChooseDevice;
 
   /// No description provided for @applePluginRecoveryVerified.
   ///
   /// In en, this message translates to:
-  /// **'Trusted-device recovery verified and saved encrypted on this Android for up to 24 hours. Watch enrollment is still pending; Find Items is not enabled yet.'**
+  /// **'Device checked. Next, finish Find Items setup on your Watch within 24 hours.'**
   String get applePluginRecoveryVerified;
 
   /// No description provided for @applePluginRecoveryReplyPending.
   ///
   /// In en, this message translates to:
-  /// **'Recovery material was saved encrypted, but verification is incomplete. Recheck saved recovery without submitting another code.'**
+  /// **'That didn\'t finish. Tap Recheck instead of entering the code again.'**
   String get applePluginRecoveryReplyPending;
 
   /// No description provided for @applePluginRecoveryAuthExpired.
   ///
   /// In en, this message translates to:
-  /// **'Apple authorization expired. Authorize again before selecting a device.'**
+  /// **'Sign-in timed out. Enter your password again before choosing a device.'**
   String get applePluginRecoveryAuthExpired;
 
   /// No description provided for @applePluginRecoveryNoDevice.
   ///
   /// In en, this message translates to:
-  /// **'No recovery device could be matched to a verified keychain peer. No device code was submitted.'**
+  /// **'None of your devices can be used for recovery.'**
   String get applePluginRecoveryNoDevice;
 
   /// No description provided for @applePluginRecoveryAccountRequired.
   ///
   /// In en, this message translates to:
-  /// **'Save your Apple Account on Android first.'**
+  /// **'Sign in to your Apple Account first.'**
   String get applePluginRecoveryAccountRequired;
 
   /// No description provided for @applePluginRecoveryClosed.
   ///
   /// In en, this message translates to:
-  /// **'Recovery cancelled. Saved Android sign-in and Watch pairing are retained.'**
+  /// **'Recovery canceled.'**
   String get applePluginRecoveryClosed;
 
   /// No description provided for @applePluginRecoveryFailed.
   ///
   /// In en, this message translates to:
-  /// **'Recovery did not complete. No automatic retry was made.'**
+  /// **'Recovery didn\'t finish.'**
   String get applePluginRecoveryFailed;
 
   /// No description provided for @applePluginRecoveryUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Recovery is unavailable. Recheck saved recovery before making another attempt.'**
+  /// **'Recovery isn\'t available right now. Tap Recheck before trying again.'**
   String get applePluginRecoveryUnavailable;
 
   /// No description provided for @applePluginRecoveryIntro.
   ///
   /// In en, this message translates to:
-  /// **'Authorize with your Apple Account password to list trusted recovery devices. The next step uses the selected device’s screen-lock code or login password.'**
+  /// **'Enter your Apple Account password to see your devices. Next, you\'ll enter the passcode of one of them.'**
   String get applePluginRecoveryIntro;
 
   /// No description provided for @applePluginRecoveryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recover encrypted item access'**
+  /// **'Recover Find Items access'**
   String get applePluginRecoveryTitle;
 
   /// No description provided for @applePluginTrustedDevice.
@@ -7748,13 +7748,13 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginDeviceCodePlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Selected device’s code or login password'**
+  /// **'That device\'s passcode or login password'**
   String get applePluginDeviceCodePlaceholder;
 
   /// No description provided for @applePluginRecheckRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Recheck saved recovery'**
+  /// **'Recheck'**
   String get applePluginRecheckRecovery;
 
   /// No description provided for @applePluginCancelRemoveRecovery.
@@ -7772,43 +7772,43 @@ abstract class AppLocalizations {
   /// No description provided for @applePluginEnrollAuthorize.
   ///
   /// In en, this message translates to:
-  /// **'Authorize your Apple Account to finish encrypted Find Items setup using your saved recovery.'**
+  /// **'Enter your Apple Account password to finish setting up Find Items.'**
   String get applePluginEnrollAuthorize;
 
   /// No description provided for @applePluginEnrollWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for Watch to join your encrypted account…'**
+  /// **'Waiting for your Watch to join your account…'**
   String get applePluginEnrollWaiting;
 
   /// No description provided for @applePluginEnrollRegistered.
   ///
   /// In en, this message translates to:
-  /// **'Watch registered with your encrypted account. Open Find Items on Watch to check your items; encrypted synchronization may take a moment.'**
+  /// **'Done. Open Find Items on your Watch. Your items may take a moment to show up.'**
   String get applePluginEnrollRegistered;
 
   /// No description provided for @applePluginEnrollRecoveryRequired.
   ///
   /// In en, this message translates to:
-  /// **'Saved recovery expired or is unavailable. Return to Find Items recovery first.'**
+  /// **'Recovery expired. Go back and do it again first.'**
   String get applePluginEnrollRecoveryRequired;
 
   /// No description provided for @applePluginEnrollAuthExpired.
   ///
   /// In en, this message translates to:
-  /// **'Temporary authorization expired. Check Find Items on Watch before authorizing another attempt.'**
+  /// **'Sign-in timed out. Check Find Items on your Watch before trying again.'**
   String get applePluginEnrollAuthExpired;
 
   /// No description provided for @applePluginEnrollReconnect.
   ///
   /// In en, this message translates to:
-  /// **'Reconnect Watch before authorizing setup.'**
+  /// **'Reconnect your Watch first.'**
   String get applePluginEnrollReconnect;
 
   /// No description provided for @applePluginEnrollFailed.
   ///
   /// In en, this message translates to:
-  /// **'Setup did not complete. Pairing and saved sign-in are retained.'**
+  /// **'Setup didn\'t finish. Try again.'**
   String get applePluginEnrollFailed;
 
   /// No description provided for @applePluginEnrollReference.
