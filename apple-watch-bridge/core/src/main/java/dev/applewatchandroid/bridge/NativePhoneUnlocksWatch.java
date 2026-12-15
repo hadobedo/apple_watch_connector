@@ -364,8 +364,8 @@ final class NativePhoneUnlocksWatch implements AutoCloseable {
             unlockSts = null;
             unlockNext = finish.peerSecret();
             unlockAwaitingConfirmation = true;
-            // The secret being proven becomes current; the watch's new one waits as pending, so a
-            // lost confirmation is recovered by the next attempt. Persist before the token leaves.
+            // The secret being proven becomes current and the watch's offered one waits as pending
+            // (tried last). Persist before the token leaves, so a lost confirmation changes nothing.
             byte[] older = !java.security.MessageDigest.isEqual(keys.escrow, unlockSecret) ? keys.escrow
                     : keys.previous;
             Keys pending = keys.with(unlockSecret, older, unlockNext);
@@ -386,11 +386,10 @@ final class NativePhoneUnlocksWatch implements AutoCloseable {
         if (!unlockAwaitingConfirmation || AppleKeychainWire.number(fields, 2) != unlockSession)
             return Output.none("confirmation ignored; other session");
         if (optionalNumber(fields, 3, 0) != 1) return retryOrFail(nowMs, "watch refused the token");
-        Keys next = keys.with(unlockNext, unlockSecret, null);
-        keys.close();
-        keys = next;
+        // Hardware keeps accepting the secret that just worked (watchOS doesn't rotate on unlock), so it
+        // stays current. The watch's offered secret stays last in line, for a watch that does rotate.
         clearUnlock();
-        return new Output(List.of(), next, false, "watch unlocked");
+        return new Output(List.of(), keys, false, "watch unlocked");
     }
 
     /** Try each other known secret once, in case a rotation or confirmation was lost. */

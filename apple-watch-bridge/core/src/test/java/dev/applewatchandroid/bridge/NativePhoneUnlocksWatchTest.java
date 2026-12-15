@@ -17,7 +17,8 @@ public class NativePhoneUnlocksWatchTest {
         byte[] phoneRecord, escrow, pendingEscrow;
         NativeAutoUnlockStsSession sts;
         long session;
-        boolean rotate = true;
+        boolean rotate; // real watches keep their escrow secret across unlocks
+        int keyExchanges;
 
         FakeWatch() {
             byte[] seed = new byte[32], opaque = new byte[32], pub = new byte[32], enc = new byte[106];
@@ -60,6 +61,7 @@ public class NativePhoneUnlocksWatchTest {
         NativePhoneUnlocksWatch.Message onKeyExchange(byte[] payload) {
             var f = AppleKeychainWire.fields(payload);
             session = AppleKeychainWire.number(f, 2);
+            keyExchanges++;
             assertEquals(1, AppleKeychainWire.number(f, 3));
             sts = new NativeAutoUnlockStsSession(NativeAutoUnlockStsSession.Role.RESPONDER, key.seed(), phoneRecord, random);
             pendingEscrow = new byte[32]; random.nextBytes(pendingEscrow);
@@ -110,18 +112,39 @@ public class NativePhoneUnlocksWatchTest {
         return out.log();
     }
 
-    @Test public void setupThenRepeatedUnlocksRotateTheEscrow() {
+    @Test public void repeatedUnlocksSucceedOnTheFirstTry() {
         try (var watch = new FakeWatch(); var phone = new NativePhoneUnlocksWatch(null, random)) {
             setUp(phone, watch);
-            for (int i = 0; i < 3; i++) assertEquals("watch unlocked", unlock(phone, watch, 1000L * (i + 1)));
+            for (int i = 0; i < 4; i++) {
+                watch.keyExchanges = 0;
+                assertEquals("watch unlocked", unlock(phone, watch, 1000L * (i + 1)));
+                assertEquals("unlock " + i, 1, watch.keyExchanges);
+            }
         }
     }
 
-    @Test public void watchThatDoesNotRotateStillUnlocksThroughTheRetry() {
+    @Test public void watchThatRotatesStillUnlocksThroughTheRetry() {
         try (var watch = new FakeWatch(); var phone = new NativePhoneUnlocksWatch(null, random)) {
             setUp(phone, watch);
-            watch.rotate = false;
-            for (int i = 0; i < 3; i++) assertEquals("watch unlocked", unlock(phone, watch, 1000L * (i + 1)));
+            watch.rotate = true;
+            for (int i = 0; i < 4; i++) assertEquals("watch unlocked", unlock(phone, watch, 1000L * (i + 1)));
+        }
+    }
+
+    @Test public void staleRotatedSecretHealsAfterOneRetry() {
+        try (var watch = new FakeWatch(); var phone = new NativePhoneUnlocksWatch(null, random)) {
+            var keys = setUp(phone, watch);
+            // Keys saved by the old build: current = an offered secret the watch never took.
+            byte[] bogus = new byte[32]; random.nextBytes(bogus);
+            var stale = NativePhoneUnlocksWatch.Keys.decode(keys.with(bogus, watch.escrow, null).encode());
+            try (var healed = new NativePhoneUnlocksWatch(stale, random)) {
+                watch.keyExchanges = 0;
+                assertEquals("watch unlocked", unlock(healed, watch, 1000));
+                assertEquals(2, watch.keyExchanges);
+                watch.keyExchanges = 0;
+                assertEquals("watch unlocked", unlock(healed, watch, 2000));
+                assertEquals(1, watch.keyExchanges);
+            }
         }
     }
 
