@@ -4811,12 +4811,6 @@ abstract class AppLocalizations {
   /// **'Unlock'**
   String get unlockScreenTitle;
 
-  /// No description provided for @unlockCheckWatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Check Watch without unlocking'**
-  String get unlockCheckWatch;
-
   /// No description provided for @unlockNeedsPrivilege.
   ///
   /// In en, this message translates to:
@@ -4840,12 +4834,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t reach your Watch. Keep it on, unlocked and nearby, then try again.'**
   String get unlockCheckFailed;
-
-  /// No description provided for @unlockVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Watch answered. The phone stayed locked as it was.'**
-  String get unlockVerified;
 
   /// No description provided for @unlockUnsupportedAndroid.
   ///

@@ -2496,9 +2496,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockScreenTitle => '解锁';
 
   @override
-  String get unlockCheckWatch => '仅验证手表，不解锁手机';
-
-  @override
   String get unlockNeedsPrivilege => '需要 Bridge root 模块。';
 
   @override
@@ -2509,9 +2506,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unlockCheckFailed => '无法连接手表。请戴好手表、保持解锁并放在附近，然后重试。';
-
-  @override
-  String get unlockVerified => '手表已响应。手机锁定状态未改变。';
 
   @override
   String get unlockUnsupportedAndroid => '需要 Android 14 或更高版本。';

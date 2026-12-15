@@ -2620,9 +2620,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockScreenTitle => 'Разблокировка';
 
   @override
-  String get unlockCheckWatch => 'Проверить часы без разблокировки';
-
-  @override
   String get unlockNeedsPrivilege => 'Нужен root-модуль Bridge.';
 
   @override
@@ -2635,10 +2632,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get unlockCheckFailed =>
       'Не удалось связаться с часами. Наденьте их, разблокируйте и держите рядом, затем повторите попытку.';
-
-  @override
-  String get unlockVerified =>
-      'Часы ответили. Блокировка телефона не изменилась.';
 
   @override
   String get unlockUnsupportedAndroid => 'Нужен Android 14 или новее.';

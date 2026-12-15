@@ -2546,9 +2546,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unlockScreenTitle => '잠금 해제';
 
   @override
-  String get unlockCheckWatch => '휴대전화를 잠금 해제하지 않고 시계 확인';
-
-  @override
   String get unlockNeedsPrivilege => 'Bridge 루트 모듈이 필요합니다.';
 
   @override
@@ -2560,9 +2557,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get unlockCheckFailed =>
       '시계에 연결할 수 없습니다. 시계를 착용하고 잠금을 해제한 채 가까이 두고 다시 시도하세요.';
-
-  @override
-  String get unlockVerified => '시계가 응답했습니다. 휴대전화 잠금 상태는 그대로입니다.';
 
   @override
   String get unlockUnsupportedAndroid => 'Android 14 이상이 필요합니다.';

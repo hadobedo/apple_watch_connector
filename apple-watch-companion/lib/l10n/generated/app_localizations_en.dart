@@ -2617,9 +2617,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockScreenTitle => 'Unlock';
 
   @override
-  String get unlockCheckWatch => 'Check Watch without unlocking';
-
-  @override
   String get unlockNeedsPrivilege => 'Needs the Bridge root module.';
 
   @override
@@ -2632,10 +2629,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unlockCheckFailed =>
       'Couldn\'t reach your Watch. Keep it on, unlocked and nearby, then try again.';
-
-  @override
-  String get unlockVerified =>
-      'Your Watch answered. The phone stayed locked as it was.';
 
   @override
   String get unlockUnsupportedAndroid => 'Needs Android 14 or newer.';

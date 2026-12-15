@@ -132,9 +132,9 @@ void main() {
     await tester.tap(find.text(strings.ok));
     await tester.pumpAndSettle();
     provider.available = true;
-    await tester.tap(find.text(strings.unlockCheckWatch));
+    await tester.tap(find.text(strings.unlockReset));
     await tester.pumpAndSettle();
-    expect(provider.prompts, ['enable', 'check']);
+    expect(provider.prompts, ['enable', 'reset']);
     expect(find.byType(CupertinoAlertDialog), findsNothing);
   });
 }

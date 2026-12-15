@@ -144,7 +144,6 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
 
   String? _phoneStatus(AppLocalizations s) {
     final result = switch (_promptResult) {
-      'VERIFIED' => s.unlockVerified,
       'FAILED' => s.unlockCheckFailed,
       'CREDENTIAL' => s.unlockCredentialNeeded,
       'PRIVILEGE' => s.unlockNeedsPrivilege,
@@ -270,14 +269,6 @@ class _WatchUnlockScreenState extends State<WatchUnlockScreen>
                                   : _run('disableWatchUnlock'),
                       ),
                     ),
-                    if (_flag('watchUnlockEnrolled'))
-                      IosListTile(
-                        title: s.unlockCheckWatch,
-                        showChevron: false,
-                        isAccentAction: true,
-                        enabled: !_busy && _flag('watchUnlockSupported'),
-                        onTap: () => _prompt('check'),
-                      ),
                   ],
                 ),
                 if (loaded && _flag('watchUnlockSupported'))

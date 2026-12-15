@@ -128,7 +128,7 @@ internal class CompanionFlutterBridge(private val activity: Activity, engine: Fl
         if (call.method == "openWatchUnlockSettings") {
             try {
                 val action = call.argument<String>("action")
-                if (action !in setOf("enable", "check", "reset")) {
+                if (action !in setOf("enable", "reset")) {
                     result.error("INVALID_ARGUMENT", "Unknown unlock action", null); return
                 }
                 activity.startActivity(Intent().setComponent(ComponentName(client.bridgePackage,

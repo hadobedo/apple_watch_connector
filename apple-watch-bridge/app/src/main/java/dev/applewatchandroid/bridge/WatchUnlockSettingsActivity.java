@@ -10,11 +10,11 @@ import android.view.WindowManager;
 
 /**
  * Same-signature, invisible step behind Companion's Unlock screen. It only shows Android's own
- * credential prompt; only that result can turn on, check or reset Watch unlock. The outcome is read
+ * credential prompt; only that result can turn on or reset Watch unlock. The outcome is read
  * back by Companion through {@link #lastResult}.
  */
 public final class WatchUnlockSettingsActivity extends Activity {
-    static final String ENABLED = "ENABLED", VERIFIED = "VERIFIED", FAILED = "FAILED", CREDENTIAL = "CREDENTIAL",
+    static final String ENABLED = "ENABLED", FAILED = "FAILED", CREDENTIAL = "CREDENTIAL",
             PRIVILEGE = "PRIVILEGE", CONNECT = "CONNECT", RESET_DONE = "RESET_DONE";
     private static final String PREFS = "watch-unlock-ui", RESULT = "lastResult";
     private CancellationSignal cancellation;
@@ -31,8 +31,7 @@ public final class WatchUnlockSettingsActivity extends Activity {
         if (state != null) { finish(); return; }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(RESULT).commit();
         String action = getIntent() == null ? null : getIntent().getStringExtra("action");
-        if ("enable".equals(action)) verify(true);
-        else if ("check".equals(action)) verify(false);
+        if ("enable".equals(action)) enable();
         else if ("reset".equals(action)) verifyReset();
         else finish();
     }
@@ -44,7 +43,7 @@ public final class WatchUnlockSettingsActivity extends Activity {
         finish();
     }
 
-    private void verify(boolean turnOn) {
+    private void enable() {
         if (busy) return;
         if (!OperationalWatchService.nativeUnlockProbeReady()) { finishCheck(CONNECT); return; }
         var requestedEpoch = OperationalWatchService.readyEpoch();
@@ -63,13 +62,13 @@ public final class WatchUnlockSettingsActivity extends Activity {
                                     || !AndroidWatchUnlockAgent.credentialVerified(WatchUnlockSettingsActivity.this)) {
                                 finishCheck(CREDENTIAL); return;
                             }
-                            if (turnOn && !AndroidWatchUnlockAgent.status(WatchUnlockSettingsActivity.this).getBoolean("watchUnlockEnrolled")) {
+                            if (!AndroidWatchUnlockAgent.status(WatchUnlockSettingsActivity.this).getBoolean("watchUnlockEnrolled")) {
                                 OperationalWatchService.enrollWatch(reply -> {
                                     if (destroyed) return;
-                                    if (reply.getBoolean("nativePairingSaved")) checkWatch(true);
+                                    if (reply.getBoolean("nativePairingSaved")) checkWatch();
                                     else finishCheck(FAILED);
                                 });
-                            } else checkWatch(turnOn);
+                            } else checkWatch();
                         }
                         @Override public void onAuthenticationError(int code, CharSequence message) {
                             finishCheck(CREDENTIAL);
@@ -101,12 +100,12 @@ public final class WatchUnlockSettingsActivity extends Activity {
         } catch (RuntimeException unavailable) { finishCheck(CREDENTIAL); }
     }
 
-    private void checkWatch(boolean turnOn) {
+    private void checkWatch() {
         OperationalWatchService.checkBluetoothUnlock(reply -> {
             if (destroyed) return;
             if (!reply.getBoolean("verified")) { finishCheck(FAILED); return; }
-            if (turnOn && !AndroidWatchUnlockAgent.enabled(this, true)) { finishCheck(PRIVILEGE); return; }
-            finishCheck(turnOn ? ENABLED : VERIFIED);
+            if (!AndroidWatchUnlockAgent.enabled(this, true)) { finishCheck(PRIVILEGE); return; }
+            finishCheck(ENABLED);
         });
     }
 
