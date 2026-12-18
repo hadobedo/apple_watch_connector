@@ -16,6 +16,9 @@ public final class AppleAuthenticationService extends Service {
     private AppleDeveloperTokens.Token developerToken;
     private boolean developerSession;
     private MacAppleAnisette developerAnisette;
+    /** Watch sign-in uses the same Mac identity as the account login; Apple refuses new Android-library provisioning. */
+    private static final String WATCH_PROFILE="MAC";
+    private MacAppleAnisette watchProof;
     private AppleAccountStore developerAccountStore;
     private AppleAccountSessions accountSessions;
     private AppleAuthenticationClient watchBuddySession;private NativeWatchBuddyContext watchBuddyContext;
@@ -130,7 +133,7 @@ public final class AppleAuthenticationService extends Service {
                         closeDeveloperToken();
                         closeRecovery();closeEnrollment();AppleRecoveredSponsorStore.clear(AppleAuthenticationService.this);
                         closeTrustAuthorization();
-                        closeWatchBuddy();
+                        closeWatchBuddy();closeWatchProof();
                         if(session!=null)session.close();session=null;closeDeveloperProof();developerSession=false;savedAccount=false;accountSessions.clear();AppleTrustReadSnapshot.clear(AppleAuthenticationService.this);result="CANCELLED";forgotten=true;
                     } else if("appleAuthPrepare".equals(method) || "appleAuthDeveloperPrepare".equals(method) || "appleAuthProbe".equals(method)) {
                         closeDeveloperProof();developerSession="appleAuthDeveloperPrepare".equals(method);
@@ -267,6 +270,11 @@ public final class AppleAuthenticationService extends Service {
             }
         }finally{if(mac!=null)mac.close();}
     }
+    private MacAppleAnisette watchProof() throws IOException {
+        if(watchProof==null){var proof=new MacAppleAnisette(this);try{proof.prepare();}catch(IOException failure){proof.close();throw failure;}watchProof=proof;}
+        return watchProof;
+    }
+    private void closeWatchProof(){var previous=watchProof;watchProof=null;if(previous!=null)previous.close();}
     private void closeDeveloperProof(){var previous=developerAnisette;developerAnisette=null;if(previous!=null)previous.close();}
     private String developerCurrent() {
         if("ACCOUNT_CONFLICT".equals(phase))return phase;
@@ -449,11 +457,11 @@ public final class AppleAuthenticationService extends Service {
         Bundle response=new Bundle();String status="WATCH_BUDDY_FAILED";var metadata=new org.json.JSONObject();
         char[] password=chars(arguments,"password",16384),code=chars(arguments,"verificationCode",6);NativeWatchBuddyContext fresh=null;
         boolean keep=false;watchBuddyRequestCount=0;
-        try(var host=accountSessions.load("ANDROID")) {
+        try(var host=accountSessions.load(WATCH_PROFILE)) {
             if(host==null){status="WATCH_ANDROID_SIGN_IN_REQUIRED";return watchBuddyResult(response,status);}
             if("appleAuthWatchBuddyProbe".equals(method) && watchBuddySession!=null){keep=true;status="BUSY";return watchBuddyResult(response,status);}
             try {fresh=readWatchBuddyContext(arguments);}catch(Exception unavailable){status="WATCH_CONTEXT_UNAVAILABLE";throw unavailable;}
-            if(anisette==null)anisette=new AndroidAppleAnisette(this);
+            var anisette=watchProof();
             var transport=new AppleAuthenticationHttps();
             AppleAuthenticationClient.Exchange exchange=(endpoint,headers,body)->{watchBuddyRequestCount++;return transport.execute(endpoint,headers,body);};
             if("appleAuthWatchBuddyProbe".equals(method)) {
@@ -469,7 +477,7 @@ public final class AppleAuthenticationService extends Service {
                 laterOnWorker(()->{if(watchBuddySession==observed)closeWatchBuddy();},300_000);
                 if(password!=null)watchBuddySession.login(watchBuddyUsername,password);
                 else {
-                    char[] token=accountSessions.authorized("ANDROID",freshAccount->AppleWatchSetupTokens.passwordless(freshAccount,anisette,exchange,System.currentTimeMillis()/1000));
+                    char[] token=accountSessions.authorized(WATCH_PROFILE,freshAccount->AppleWatchSetupTokens.passwordless(freshAccount,anisette,exchange,System.currentTimeMillis()/1000));
                     try{watchBuddySession.loginPasswordless(watchBuddyAltDsid,token);}finally{Arrays.fill(token,'\0');}
                 }
             } else {
@@ -542,11 +550,11 @@ public final class AppleAuthenticationService extends Service {
     private Bundle checkWatchInput(String username,char[] password) {
         Bundle response=new Bundle();
         String result="WATCH_INPUT_CHECK_UNAVAILABLE";var metadata=new org.json.JSONObject();
-        try(var saved=accountSessions.load("ANDROID")) {
+        try(var saved=accountSessions.load(WATCH_PROFILE)) {
             if(saved==null)result="WATCH_ANDROID_SIGN_IN_REQUIRED";
             else if(username==null || !saved.username().equalsIgnoreCase(username.strip()))result="WATCH_ACCOUNT_MISMATCH";
             else {
-                if(anisette==null){anisette=new AndroidAppleAnisette(this);anisette.prepare();}
+                var anisette=watchProof();
                 try(var check=new AppleAuthenticationClient(anisette,new AppleAuthenticationHttps(),SystemClock::elapsedRealtime,new SecureRandom())) {
                     check.login(username,password);
                     if(!check.passwordVerified())throw new IOException("Password proof unavailable");
@@ -692,7 +700,7 @@ public final class AppleAuthenticationService extends Service {
         Bundle response=new Bundle();response.putString("status","WATCH_PROOF_UNAVAILABLE");
         try {
             if(!savedAccount)return response;
-            if(anisette==null)anisette=new AndroidAppleAnisette(this);
+            var anisette=watchProof();
             response.putByteArray("watchAnisetteProof",NativeCompanionAnisette.archive(anisette.headers()));
             response.putString("status","WATCH_PROOF_READY");
         }catch(Exception ignored){ }
@@ -700,10 +708,10 @@ public final class AppleAuthenticationService extends Service {
     }
     private Bundle watchSetupTokens() {
         String status="WATCH_SETUP_TOKENS_UNAVAILABLE";var metadata=new org.json.JSONObject();int[] requests={0};
-        try(var account=accountSessions.load("ANDROID")) {
+        try(var account=accountSessions.load(WATCH_PROFILE)) {
             if(account==null)status="WATCH_ANDROID_SIGN_IN_REQUIRED";
             else {
-                if(anisette==null)anisette=new AndroidAppleAnisette(this);
+                var anisette=watchProof();
                 var transport=new AppleAuthenticationHttps();
                 AppleWatchSetupTokens.verifyAvailable(account,anisette,(endpoint,headers,body)->{
                     requests[0]++;return transport.execute(endpoint,headers,body);
@@ -732,10 +740,10 @@ public final class AppleAuthenticationService extends Service {
     private Bundle checkWatchPasswordless() {
         String status="WATCH_PLT_CHECK_UNAVAILABLE";var metadata=new org.json.JSONObject();int[] requests={0};
         char[] token=null;
-        try(var account=accountSessions.load("ANDROID")) {
+        try(var account=accountSessions.load(WATCH_PROFILE)) {
             if(account==null)status="WATCH_ANDROID_SIGN_IN_REQUIRED";
             else {
-                if(anisette==null)anisette=new AndroidAppleAnisette(this);
+                var anisette=watchProof();
                 var transport=new AppleAuthenticationHttps();
                 AppleAuthenticationClient.Exchange counted=(endpoint,headers,body)->{
                     if(endpoint!=AppleAuthenticationClient.Endpoint.GSA || ++requests[0]>3)throw new IOException("Passwordless check request limit");
@@ -774,11 +782,11 @@ public final class AppleAuthenticationService extends Service {
     }
     private Bundle prepareWatchSetup(boolean requestToken) {
         Bundle response=new Bundle();String status=requestToken?"WATCH_SETUP_TOKEN_UNAVAILABLE":"WATCH_PASSWORD_SOURCE_UNAVAILABLE";var metadata=new org.json.JSONObject();
-        try(var account=accountSessions.load("ANDROID")) {
+        try(var account=accountSessions.load(WATCH_PROFILE)) {
             if(account==null)status="WATCH_ANDROID_SIGN_IN_REQUIRED";
             else {
-                if(anisette==null)anisette=new AndroidAppleAnisette(this);
-                char[] token=requestToken?accountSessions.authorized("ANDROID",freshAccount->AppleWatchSetupTokens.passwordless(freshAccount,anisette,new AppleAuthenticationHttps(),System.currentTimeMillis()/1000)):null;
+                var anisette=watchProof();
+                char[] token=requestToken?accountSessions.authorized(WATCH_PROFILE,freshAccount->AppleWatchSetupTokens.passwordless(freshAccount,anisette,new AppleAuthenticationHttps(),System.currentTimeMillis()/1000)):null;
                 char[] identity=null;
                 try {
                     identity=NativeIdmsIdentity.masterToken(account);
@@ -868,5 +876,5 @@ public final class AppleAuthenticationService extends Service {
         });
     }
     @Override public IBinder onBind(Intent intent){return endpoint.getBinder();}
-    @Override public void onDestroy(){main.removeCallbacksAndMessages(null);var pending=findItemsRecovery;if(pending!=null)pending.requestCancel();var enrolling=watchEnrollment;if(enrolling!=null)enrolling.requestCancel();worker.execute(()->{closeDeveloperToken();closeDeveloperProof();if(session!=null)session.close();closeWatchBuddy();closeTrustAuthorization();closeRecovery();closeEnrollment();if(watchTrustSession!=null)watchTrustSession.close();});worker.shutdown();super.onDestroy();}
+    @Override public void onDestroy(){main.removeCallbacksAndMessages(null);var pending=findItemsRecovery;if(pending!=null)pending.requestCancel();var enrolling=watchEnrollment;if(enrolling!=null)enrolling.requestCancel();worker.execute(()->{closeDeveloperToken();closeDeveloperProof();if(session!=null)session.close();closeWatchBuddy();closeWatchProof();closeTrustAuthorization();closeRecovery();closeEnrollment();if(watchTrustSession!=null)watchTrustSession.close();});worker.shutdown();super.onDestroy();}
 }
